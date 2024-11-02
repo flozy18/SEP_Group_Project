@@ -12,7 +12,6 @@
 
   <form>
     <div class="role-selection">
-      <label>Rolle auswählen</label>
       <div class="button-options">
         <button type="button" class="role-button" data-role="Benutzer">Als Benutzer</button>
         <button type="button" class="role-button" data-role="Admin">Als Administrator</button>
@@ -20,35 +19,37 @@
       <input type="hidden" id="role" name="role">
     </div>
 
-    <div class="form-group">
-      <label for="firstname">Vorname</label>
-      <input type="text" id="firstname" name="firstname">
-    </div>
+    <!-- Container für Vorname und Nachname -->
+    <div class="name-group">
+      <div class="form-group">
+        <label for="firstname">Vorname</label>
+        <input type="text" id="firstname" name="firstname" placeholder="Vorname eingeben">
+      </div>
 
-    <div class="form-group">
-      <label for="lastname">Nachname</label>
-      <input type="text" id="lastname" name="lastname">
+      <div class="form-group">
+        <label for="lastname">Nachname</label>
+        <input type="text" id="lastname" name="lastname" placeholder="Nachname eingeben">
+      </div>
     </div>
 
     <div class="form-group">
       <label for="email">E-Mail Adresse</label>
-      <input type="text" id="email" name="email">
+      <input type="text" id="email" name="email" placeholder="E-Mail eingeben">
     </div>
 
     <div class="form-group">
       <label for="benutzername">Benutzername</label>
-      <input type="text" id="benutzername" name="benutzername">
+      <input type="text" id="benutzername" name="benutzername" placeholder="Benutzername wählen">
     </div>
 
     <div class="form-group">
       <label for="password">Passwort</label>
-      <input type="text" id="password" name="password">
+      <input type="password" id="password" name="password" placeholder="Passwort erstellen">
     </div>
 
     <button type="submit">Registrieren</button>
   </form>
 </div>
 
-<script src="admin-registrierung.js"></script>
 </body>
 </html>
