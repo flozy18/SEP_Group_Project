@@ -3,14 +3,13 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 enum Gender {
-    MALE, FEMALE,DIVERSE
+    MALE, FEMALE, DIVERSE
 }
-@Entity
-public class RegularUser {
 
-    @Id
-    private Long id;
-    private LocalDate brithday;
+@Entity
+public class RegularUser extends UserAccount {
+
+    private LocalDate birthday;
     private int height;
     private double weight;
     @Enumerated(EnumType.STRING)
@@ -18,22 +17,15 @@ public class RegularUser {
 
 
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name="user_id")
-    private User user;
+//    @OneToOne(cascade = CascadeType.ALL)
+//    @JoinColumn(name="user_id")
+//    private User user;
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setBirthday(LocalDate birthday) {
+        this.birthday = birthday;
     }
-
-    public Long getId() {
-        return id;
-    }
-    public void setBrithday(LocalDate brithday) {
-        this.brithday = brithday;
-    }
-    public LocalDate getBrithday() {
-        return brithday;
+    public LocalDate getBirthday() {
+        return birthday;
     }
     public void setHeight(int height) {
         this.height = height;
@@ -48,12 +40,12 @@ public class RegularUser {
         return weight;
     }
 
-    public void setUser(User user) {
-        this.user = user;
-    }
-    public User getUser() {
-        return user;
-    }
+//    public void setUser(User user) {
+//        this.user = user;
+//    }
+//    public User getUser() {
+//        return user;
+//    }
     public Gender getGender() {
         return gender;
     }

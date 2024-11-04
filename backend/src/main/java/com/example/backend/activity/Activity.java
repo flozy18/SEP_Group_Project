@@ -14,7 +14,7 @@ public class Activity {
     @Id
     private long id;
     private String name;
-    @OneToMany(mappedBy = "activity",cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL)
     private Set<ActivityTrack> activityTracks = new HashSet<>();
     @Enumerated(EnumType.STRING)
     private Type type;

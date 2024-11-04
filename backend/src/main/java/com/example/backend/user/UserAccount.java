@@ -7,9 +7,13 @@ import jakarta.persistence.Id;
 enum Role{
     ADMIN,REGULAR
 }
-@Entity
-public class User {
 
+enum Status {
+    ONLINE,OFFLINE
+}
+
+@Entity
+public abstract class UserAccount {
 
     @Id
     private Long id;
@@ -18,15 +22,15 @@ public class User {
     private String lastName;
     private String email;
     private String password;
-    private String securitycode;
+    private String securityCode;
     @Enumerated(EnumType.STRING) //so kann Role in DB gespeichert werden
     private Role role;
-
+    @Enumerated(EnumType.STRING)
+    private Status status;
 
     public void setId(Long id) {
         this.id = id;
     }
-
     public Long getId() {
         return id;
     }
@@ -66,19 +70,22 @@ public class User {
     public String getPassword() {
         return password;
     }
-    public void setSecuritycode(String securitycode) {
-        this.securitycode = securitycode;
+    public void setSecurityCode(String securityCode) {
+        this.securityCode = securityCode;
     }
-    public String getSecuritycode() {
-        return securitycode;
+    public String getSecurityCode() {
+        return securityCode;
     }
     public Role getRole() {
         return role;
     }
-
     public void setRole(Role role) {
         this.role = role;
     }
-
-
+    public Status getStatus() {
+        return status;
+    }
+    public void setStatus(Status status) {
+        this.status = status;
+    }
 }
