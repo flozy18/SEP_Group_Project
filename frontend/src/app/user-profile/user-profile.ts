@@ -47,7 +47,7 @@ export interface User{
 export class UserComponent implements OnInit {
   user?: User;
     //add url of db
-  private apiUrl = ''
+  private apiUrl = 'http://localhost:8080/user'
 
   constructor(private http: HttpClient, private route: ActivatedRoute) {}
 
