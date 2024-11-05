@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class FrontendService {
-  private apiUrl = 'https://http://localhost:63342';
+  private apiUrl = 'https://http://localhost:8080';
 
   constructor(private http: HttpClient) {}
 

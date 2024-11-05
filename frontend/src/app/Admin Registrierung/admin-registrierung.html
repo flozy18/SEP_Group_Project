@@ -6,45 +6,49 @@
   <link rel="stylesheet" href="admin-registrierung.css">
 </head>
 <body>
-
 <div class="form-container">
   <h1>Registrierung</h1>
 
-  <form>
+  <form (ngSubmit)="registerUser()">
+    <!-- Auswahl der Rolle -->
     <div class="role-selection">
       <div class="button-options">
-        <button type="button" class="role-button" data-role="Benutzer">Als Benutzer</button>
-        <button type="button" class="role-button" data-role="Admin">Als Administrator</button>
+        <button type="button" class="role-button"
+                [class.active]="user.role === 'Benutzer'"
+                (click)="setRole('Benutzer')">Als Benutzer</button>
+        <button type="button" class="role-button"
+                [class.active]="user.role === 'Admin'"
+                (click)="setRole('Admin')">Als Administrator</button>
       </div>
-      <input type="hidden" id="role" name="role">
+      <input type="hidden" name="role" [(ngModel)]="user.role">
     </div>
 
-    <!-- Container für Vorname und Nachname -->
+    <!-- Eingabefelder für Benutzerdaten -->
     <div class="name-group">
       <div class="form-group">
         <label for="firstname">Vorname</label>
-        <input type="text" id="firstname" name="firstname" placeholder="Vorname eingeben">
+        <input type="text" id="firstname" name="firstname" [(ngModel)]="user.firstname" placeholder="Vorname eingeben">
       </div>
 
       <div class="form-group">
         <label for="lastname">Nachname</label>
-        <input type="text" id="lastname" name="lastname" placeholder="Nachname eingeben">
+        <input type="text" id="lastname" name="lastname" [(ngModel)]="user.lastname" placeholder="Nachname eingeben">
       </div>
     </div>
 
     <div class="form-group">
       <label for="email">E-Mail Adresse</label>
-      <input type="text" id="email" name="email" placeholder="E-Mail eingeben">
+      <input type="email" id="email" name="email" [(ngModel)]="user.email" placeholder="E-Mail eingeben">
     </div>
 
     <div class="form-group">
-      <label for="benutzername">Benutzername</label>
-      <input type="text" id="benutzername" name="benutzername" placeholder="Benutzername wählen">
+      <label for="username">Benutzername</label>
+      <input type="text" id="username" name="username" [(ngModel)]="user.username" placeholder="Benutzername wählen">
     </div>
 
     <div class="form-group">
       <label for="password">Passwort</label>
-      <input type="password" id="password" name="password" placeholder="Passwort erstellen">
+      <input type="password" id="password" name="password" [(ngModel)]="user.password" placeholder="Passwort erstellen">
     </div>
 
     <button type="submit">Registrieren</button>
