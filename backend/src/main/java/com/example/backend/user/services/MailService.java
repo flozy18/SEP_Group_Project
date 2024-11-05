@@ -1,4 +1,4 @@
-package com.example.backend.user;
+package com.example.backend.user.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;

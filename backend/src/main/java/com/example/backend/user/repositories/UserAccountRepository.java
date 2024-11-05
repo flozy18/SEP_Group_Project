@@ -1,5 +1,6 @@
-package com.example.backend.user;
+package com.example.backend.user.repositories;
 
+import com.example.backend.user.entities.UserAccount;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -9,7 +10,7 @@ import java.util.List;
 public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
 
     UserAccount findUserAccountByUsername(String username);
-    List<UserAccount> findUsersByUsernameContainingIgnoreCase(String username);
+    List<UserAccount> findUserAccountsByUsernameContainingIgnoreCase(String username);
     boolean existsByEmail(String email);
     boolean existsByUsername(String username);
 }

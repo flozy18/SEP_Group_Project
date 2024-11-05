@@ -1,4 +1,5 @@
-package com.example.backend.user;
+package com.example.backend.user.entities;
+import com.example.backend.user.entities.enums.Gender;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;

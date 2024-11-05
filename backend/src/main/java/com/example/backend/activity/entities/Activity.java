@@ -1,26 +1,20 @@
-package com.example.backend.activity;
+package com.example.backend.activity.entities;
 
+import com.example.backend.activity.entities.enums.ActivityType;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
 import java.util.Set;
 
-
-enum Type{
-    CYCLING,WALKING,HIKING,RUNNING
-}
 @Entity
 public class Activity {
     @Id
     private long id;
     private String name;
-    @OneToMany(cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "id", cascade = CascadeType.ALL)
     private Set<ActivityTrack> activityTracks = new HashSet<>();
     @Enumerated(EnumType.STRING)
-    private Type type;
-
-
-
+    private ActivityType type;
 
     public void setId(Long id) {
         this.id = id;

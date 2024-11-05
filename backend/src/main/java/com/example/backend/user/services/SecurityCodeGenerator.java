@@ -1,4 +1,4 @@
-package com.example.backend.user;
+package com.example.backend.user.services;
 
 import java.security.SecureRandom;
 

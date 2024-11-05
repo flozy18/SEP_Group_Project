@@ -1,4 +1,4 @@
-package com.example.backend.user;
+package com.example.backend.activity.entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -8,5 +8,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-public class AdminUser extends UserAccount {
+public class ActivityTrack {
+    @Id
+    private Long id;
 }

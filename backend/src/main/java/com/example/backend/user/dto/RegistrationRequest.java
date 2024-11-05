@@ -1,8 +1,8 @@
-package com.example.backend.dto;
+package com.example.backend.user.dto;
 
-import com.example.backend.user.Gender;
-import com.example.backend.user.Role;
-import com.example.backend.user.Status;
+import com.example.backend.user.entities.enums.Gender;
+import com.example.backend.user.entities.enums.Role;
+import com.example.backend.user.entities.enums.Status;
 import lombok.Getter;
 import lombok.Setter;
 

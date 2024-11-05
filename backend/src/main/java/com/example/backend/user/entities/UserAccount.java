@@ -1,4 +1,6 @@
-package com.example.backend.user;
+package com.example.backend.user.entities;
+import com.example.backend.user.entities.enums.Status;
+import com.example.backend.user.entities.enums.Role;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
