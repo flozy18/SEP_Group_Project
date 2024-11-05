@@ -1,5 +1,6 @@
 package com.example.backend.user;
 
+import com.example.backend.dto.RegistrationRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +30,7 @@ public class UserAccountService {
         return UserAccountRepository.findUserAccountByUsername(username);
     }
 
-    public void login(Long id, String username, String password) throws Exception {
+    public void loginUser(Long id, String username, String password) throws Exception {
         UserAccount UserAccount = UserAccountRepository.getById(id);
         if(UserAccount.getUsername().equals(username) && UserAccount.getPassword().equals(password)) {
             this.send2FAEmail(UserAccount);
@@ -65,15 +66,39 @@ public class UserAccountService {
         return UserAccountRepository.findUsersByUsernameContainingIgnoreCase(username);
     }
 
-    public void register(UserAccount UserAccount) throws Exception {
-        if(UserAccountRepository.existsByEmail(UserAccount.getEmail())) {
+    public UserAccount registerUser(RegistrationRequest registrationRequest) throws Exception {
+        if(UserAccountRepository.existsByEmail(registrationRequest.getEmail())) {
             throw new Exception("Die E-Mail existiert bereits.");
         }
-        else if(UserAccountRepository.existsByUsername(UserAccount.getUsername())) {
+        else if(UserAccountRepository.existsByUsername(registrationRequest.getUsername())) {
             throw new Exception("Der Username existiert bereits.");
         }
         else {
-            UserAccountRepository.save(UserAccount);
+            if(registrationRequest.getRole().equals(Role.REGULAR))
+            {
+                RegularUser userAccount =  new RegularUser();
+                userAccount.setFirstName(registrationRequest.getFirstName());
+                userAccount.setLastName(registrationRequest.getLastName());
+                userAccount.setUsername(registrationRequest.getUsername());
+                userAccount.setPassword(registrationRequest.getPassword());
+                userAccount.setEmail(registrationRequest.getEmail());
+                userAccount.setStatus(registrationRequest.getStatus());
+                userAccount.setRole(registrationRequest.getRole());
+                UserAccountRepository.save(userAccount);
+                return userAccount;
+            }
+            else {
+                AdminUser userAccount =  new AdminUser();
+                userAccount.setFirstName(registrationRequest.getFirstName());
+                userAccount.setLastName(registrationRequest.getLastName());
+                userAccount.setUsername(registrationRequest.getUsername());
+                userAccount.setPassword(registrationRequest.getPassword());
+                userAccount.setEmail(registrationRequest.getEmail());
+                userAccount.setStatus(registrationRequest.getStatus());
+                userAccount.setRole(registrationRequest.getRole());
+                UserAccountRepository.save(userAccount);
+                return userAccount;
+            }
         }
     }
 }

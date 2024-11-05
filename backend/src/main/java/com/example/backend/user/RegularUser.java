@@ -2,9 +2,7 @@ package com.example.backend.user;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
-enum Gender {
-    MALE, FEMALE, DIVERSE
-}
+
 
 @Entity
 public class RegularUser extends UserAccount {

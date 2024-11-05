@@ -4,14 +4,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 
-enum Role{
-    ADMIN,REGULAR
-}
-
-enum Status {
-    ONLINE,OFFLINE
-}
-
 @Entity
 public abstract class UserAccount {
 
