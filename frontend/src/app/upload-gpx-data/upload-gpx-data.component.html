@@ -1,0 +1,12 @@
+<div>
+  <!-- angaben wiederholen, grau unterlegt, nicht zu bearbeiten-->
+  <h2></h2>
+  <h2></h2>
+  <h1>Upload your GPX data </h1>
+  <!-- füge action und method="POST" attribut hinzu fürs backend -->
+  <form id="gpx-form" enctype="multipart/form-data" (submit)="onSubmit($event)">
+    <input type="file" id="gpx_data" name="gpx_data" accept=".gpx" required (change)="onFileSelected($event)">
+    <br>
+    <button type="submit">Upload</button>
+  </form>
+</div>
