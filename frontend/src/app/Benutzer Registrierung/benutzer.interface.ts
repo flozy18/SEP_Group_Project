@@ -16,8 +16,8 @@ export interface RegistrationRequest {
   email: string;
   password: string;
   role: Role;
-  firstname: string;
-  lastname: string;
+  firstName: string;
+  lastName: string;
   height: number;  // Falls das Backend height als String erwartet, sonst number verwenden
   weight: number;  // Falls das Backend weight als String erwartet, sonst number verwenden
   gender: Gender;
