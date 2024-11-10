@@ -10,7 +10,7 @@ import {RegistrationRequest, Role} from './benutzer.interface';
 })
 
 export class BenutzerRegistrierungComponent implements OnInit {
-  user: RegistrationRequest
+  user!: RegistrationRequest
 
   constructor(private benutzerService: BenutzerService) {}
 

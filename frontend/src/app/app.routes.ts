@@ -1,9 +1,7 @@
 import { Routes } from '@angular/router';
-import { UserComponent } from "./user-profile/user-profile";
-import { UploadGpxDataComponent } from "./upload-gpx-data/upload-gpx-data.component";
+import {BenutzerRegistrierungComponent} from "./Benutzer Registrierung/benutzer.component";
 
 export const routes: Routes = [
-  {path: 'UploadGPX', component: UploadGpxDataComponent},
-  {path: 'user/:id', component: UserComponent }
-
+  {path: "benutzer-registrierung", component: BenutzerRegistrierungComponent}
 ];
+

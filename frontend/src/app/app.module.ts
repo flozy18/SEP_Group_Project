@@ -1,25 +1,23 @@
 import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-
-import {routes} from "./app.routes";
-import { AppComponent } from "./app.component";
-import { UploadGpxDataComponent } from "./upload-gpx-data/upload-gpx-data.component";
-import { BottomComponent } from "./bottom/bottom.component";
-import { HeaderComponent } from "./header/header.component";
-import {RouterModule} from "@angular/router";
-import { UserComponent } from "./user-profile/user-profile";
+import { BrowserModule } from '@angular/platform-browser';  // BrowserModule immer an erster Stelle
+import { AppComponent } from './app.component';
+import { RouterModule } from '@angular/router';
+import {BenutzerModule} from "./Benutzer Registrierung/benutzer.module";
+import { routes } from './app.routes';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
     AppComponent,
-    UploadGpxDataComponent,
-    BottomComponent,
-    HeaderComponent,
-    UserComponent
-
   ],
-  imports: [BrowserModule, RouterModule.forRoot(routes)],
+  imports: [
+    BrowserModule,
+    BenutzerModule, // Stellt sicher, dass das Modul geladen wird
+    RouterModule.forRoot(routes),  // Routen einbinden
+    FormsModule,
+    ReactiveFormsModule// Um ngModel zu nutzen
+  ],
   bootstrap: [AppComponent]
 })
+export class AppModule { }
 
-export class AppModule{}
