@@ -1,7 +1,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { BenutzerService } from './benutzer.service';
-import {RegistrationRequest, Role} from './benutzer.interface';
+import { RegistrationRequest, Role, Gender} from './benutzer.interface';
 
 @Component({
   selector: 'app-benutzer-registrierung',
@@ -10,7 +10,19 @@ import {RegistrationRequest, Role} from './benutzer.interface';
 })
 
 export class BenutzerRegistrierungComponent implements OnInit {
-  user!: RegistrationRequest
+  // Initialisiere das `user`-Objekt mit Standardwerten
+  user: RegistrationRequest = {
+    username: '',
+    email: '',
+    password: '',
+    role: Role.REGULAR, // Standardmäßig als "Benutzer" gesetzt
+    firstName: '',
+    lastName: '',
+    height: 0,
+    weight: 0,
+    gender: Gender.MALE, // Standardwert für das Geschlecht
+    birthday: new Date()
+  };
 
   constructor(private benutzerService: BenutzerService) {}
 

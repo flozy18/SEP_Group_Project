@@ -1,27 +1,27 @@
 import { Component, OnInit } from '@angular/core';
-import { AdminService } from './admin.service';
+import { AdminService } from "./admin.service";
 import {RegistrationRequest, Role} from './admin.interface';
 
 @Component({
-  selector: 'app-benutzer-registrierung',
-  templateUrl: './benutzer-registrierung.html',
-  styleUrls: ['./benutzer-registrierung.css']
+  selector: 'app-admin-registrierung',
+  templateUrl: './admin-registrierung.html',
+  styleUrls: ['./admin-registrierung.css']
 })
 
-export class BenutzerRegistrierungComponent implements OnInit {
-  user: RegistrationRequest
+export class AdminRegistrierungComponent implements OnInit {
+  admin!: RegistrationRequest
 
-  constructor(private benutzerService: AdminService) {}
+  constructor(private adminService: AdminService) {}
 
   ngOnInit(): void {}
 
   setRole(role: Role): void {
-    this.user.role = role;
+    this.admin.role = role;
   }
 
   // Registrierungsmethode, die den Service aufruft
   registerAdmin(): void {
-    this.benutzerService.registerUser(this.user)
+    this.adminService.registerAdmin(this.admin)
       .subscribe({
         next: response => console.log('Registrierung erfolgreich:', response),
         error: error => console.error('Registrierung fehlgeschlagen:', error)

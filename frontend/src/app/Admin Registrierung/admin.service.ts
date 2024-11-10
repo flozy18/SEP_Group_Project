@@ -12,7 +12,7 @@ export class AdminService {
   constructor(private http: HttpClient) {}
 
   // Methode zum Senden der Registrierungsdaten
-  registerUser(registrationRequest: RegistrationRequest): Observable<RegistrationRequest> {
+  registerAdmin(registrationRequest: RegistrationRequest): Observable<RegistrationRequest> {
     return this.http.post<RegistrationRequest>(this.apiUrl, registrationRequest);
   }
 }
