@@ -34,6 +34,11 @@ export class BenutzerRegistrierungComponent implements OnInit {
 
   // Registrierungsmethode, die den Service aufruft
   registerUser(): void {
+    // Überprüfe den Wert von user.role
+    console.log('Aktuelle Rolle:', this.user.role); // Sollte entweder Role.REGULAR oder Role.ADMIN sein
+
+    console.log("Formulardaten:", this.user)
+
     this.benutzerService.registerUser(this.user)
       .subscribe({
         next: response => console.log('Registrierung erfolgreich:', response),

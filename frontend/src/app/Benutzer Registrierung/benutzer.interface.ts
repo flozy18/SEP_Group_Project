@@ -1,8 +1,8 @@
-
 export enum Role {
-  REGULAR = 'Benutzer',
-  ADMIN = 'Admin'
+  REGULAR = 'REGULAR',
+  ADMIN = 'ADMIN'
 }
+
 
 export enum Gender {
   MALE = 'männlich',
