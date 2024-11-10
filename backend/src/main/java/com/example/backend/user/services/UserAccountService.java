@@ -12,6 +12,8 @@ import com.example.backend.user.entities.enums.Status;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -98,6 +100,10 @@ public class UserAccountService {
                 regularUser.setEmail(registrationRequest.getEmail());
                 regularUser.setStatus(registrationRequest.getStatus());
                 regularUser.setRole(registrationRequest.getRole());
+                regularUser.setHeight(Integer.parseInt(registrationRequest.getHeight()));
+                regularUser.setWeight(Integer.parseInt(registrationRequest.getWeight()));
+                regularUser.setGender(registrationRequest.getGender());
+                regularUser.setBirthday(LocalDate.ofInstant(registrationRequest.getBirthday().toInstant(), ZoneId.systemDefault()));
                 UserAccountRepository.save(regularUser);
             }
             else {
