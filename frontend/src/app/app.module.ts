@@ -1,30 +1,31 @@
 import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';  // BrowserModule immer an erster Stelle
-import { AppComponent } from './app.component';
+import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { BenutzerModule} from "./Benutzer Registrierung/benutzer.module";
+import { BenutzerModule } from './Benutzer Registrierung/benutzer.module';
 import { routes } from './app.routes';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { BenutzerRegistrierungComponent } from "./Benutzer Registrierung/benutzer.component";
-import {BenutzerService} from "./Benutzer Registrierung/benutzer.service";
+import { BenutzerService } from './Benutzer Registrierung/benutzer.service';
+import { AktivitaetModule } from './aktivitaet/aktivitaet.module';
+import { AktivitaetService } from './aktivitaet/aktivitaet.service';
 
 
 @NgModule({
   declarations: [
-    AppComponent
   ],
   imports: [
     BrowserModule,
-    BenutzerModule, // Stellt sicher, dass das Modul geladen wird
-    RouterModule.forRoot(routes),  // Routen einbinden
+    BenutzerModule,
+    AktivitaetModule,// Stellt sicher, dass das Modul geladen wird
+    RouterModule.forRoot(routes, {useHash: true}),  // Routen einbinden
     FormsModule,
     ReactiveFormsModule,
-    AppComponent,
-    HttpClientModule
+    HttpClientModule,
   ],
-  providers: [BenutzerService],
-  bootstrap: [AppComponent]
+  providers: [BenutzerService, AktivitaetService],
+  exports: [
+  ],
+  bootstrap: []
 })
 export class AppModule { }
 

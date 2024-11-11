@@ -28,6 +28,8 @@ export class BenutzerRegistrierungComponent implements OnInit {
 
   ngOnInit(): void {}
 
+  registrationSuccess: boolean = false; // Statusvariable für die Erfolgsmeldung
+
   setRole(role: Role): void {
     this.user.role = role;
   }
@@ -36,15 +38,29 @@ export class BenutzerRegistrierungComponent implements OnInit {
   registerUser(): void {
     // Überprüfe den Wert von user.role
     console.log('Aktuelle Rolle:', this.user.role); // Sollte entweder Role.REGULAR oder Role.ADMIN sein
+    console.log("Formulardaten:", this.user);
 
-    console.log("Formulardaten:", this.user)
+    // Setze `registrationSuccess` auf false, falls sie von einem vorherigen Versuch noch true ist
+    this.registrationSuccess = false;
 
+    // API-Aufruf zur Registrierung
     this.benutzerService.registerUser(this.user)
-      .subscribe({
-        next: response => console.log('Registrierung erfolgreich:', response),
-        error: error => console.error('Registrierung fehlgeschlagen:', error)
-      });
+        .subscribe({
+          next: response => {
+            console.log('Registrierung erfolgreich:', response);
+
+            // Setze `registrationSuccess` auf true, um die Meldung anzuzeigen
+            this.registrationSuccess = true;
+
+            // Erfolgsmeldung nach 3 Sekunden ausblenden
+            setTimeout(() => {
+              this.registrationSuccess = false;
+            }, 3000);
+          },
+          error: error => console.error('Registrierung fehlgeschlagen:', error)
+        });
   }
+
 
   protected readonly Role = Role;
 }
