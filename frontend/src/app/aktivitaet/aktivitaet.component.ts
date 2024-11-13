@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { AktivitaetService } from "./aktivitaet.service";
+import {ActivityRequest, ActivityType} from "./aktivitaet.interface";
 
 
 @Component({
@@ -9,7 +10,15 @@ import { AktivitaetService } from "./aktivitaet.service";
 })
 export class AktivitaetComponent {
 
+  activity: ActivityRequest = {
+    activityName: '',
+    activityType: ActivityType.CYCLING,
+    visibility: true // oder `false`, je nach gewünschtem Standardwert
+  };
+
   constructor(private aktivitaetService: AktivitaetService) { }
 
-  // Weitere Logik für die Komponente kann hier hinzugefügt werden
+  createActivity(): void{
+    this.aktivitaetService.createActivity(this.activity)
+  }
 }

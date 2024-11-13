@@ -3,26 +3,31 @@
 <div class="form-container">
   <h1>Aktivität hinzufügen</h1>
 
-  <form>
+  <form (ngSubmit)="createActivity()">
+    <!-- Radio-Button Gruppe für Sichtbarkeit -->
     <div class="radio-group">
       <div class="radio-options">
-        <input type="radio" name="visibility" value="öffentlich">öffentlich
-        <input type="radio" name="visibility" value="privat">privat
+        <label>
+          <input type="radio" name="visibility" [(ngModel)]="activity.visibility" [value]="true"> öffentlich
+        </label>
+        <label>
+          <input type="radio" name="visibility" [(ngModel)]="activity.visibility" [value]="false"> privat
+        </label>
       </div>
     </div>
 
     <div class="form-group">
       <label for="activity-name">Name der Aktivität</label>
-      <input type="text" id="activity-name" name="activity-name" placeholder="Namen eingeben">
+      <input type="text" id="activity-name" name="activity-name" [ngModel]="activity.activityName" placeholder="Namen eingeben">
     </div>
 
     <div class="form-group">
       <label for="activity-type">Aktivitätstyp wählen</label>
-      <select id="activity-type" name="activity-type">
-        <option value="radfahren">Radfahren</option>
-        <option value="laufen">Laufen</option>
-        <option value="wandern">Wandern</option>
-        <option value="spazierengehen">Spazierengehen</option>
+      <select id="activity-type" name="activity-type" [ngModel]="activity.activityType">
+        <option [ngValue]="'CYCLING'" value="radfahren">Radfahren</option>
+        <option [ngValue]="'RUNNING'">Laufen</option>
+        <option [ngValue]="'HIKING'">Wandern</option>
+        <option [ngValue]="'WALKING'">Spazierengehen</option>
       </select>
     </div>
 

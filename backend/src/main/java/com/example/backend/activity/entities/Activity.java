@@ -2,25 +2,24 @@ package com.example.backend.activity.entities;
 
 import com.example.backend.activity.entities.enums.ActivityType;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
+@Getter
+@Setter
 public class Activity {
     @Id
-    private long id;
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
     private String name;
-    @OneToMany(mappedBy = "id", cascade = CascadeType.ALL)
-    private Set<ActivityTrack> activityTracks = new HashSet<>();
+    @Setter
+    @OneToMany(mappedBy = "activity", cascade = CascadeType.ALL)
+    private List<ActivityTrack> activityTracks = new ArrayList<>();
     @Enumerated(EnumType.STRING)
     private ActivityType type;
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getId() {
-        return id;
-    }
+    private boolean visibility;
 }
