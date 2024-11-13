@@ -43,17 +43,28 @@ public class UserAccountService {
     }
 
     public void loginUser(LoginRequest loginRequest) throws Exception {
-        if (UserAccountRepository.existsByUsername(loginRequest.getUsername())) {
+        if (userAccountRepository.existsByUsername(loginRequest.getUsername())) {
             UserAccount userAccount = userAccountRepository.findUserAccountByUsername(loginRequest.getUsername());
-            if (loginRequest.getUsername().equals(userAccount.getPassword())) {
-                this.send2FAEmail(userAccount);
-            } else {
-                throw new Exception("Das Passwort ist falsch!");
-            }
+
+            // Erzeuge einen zufälligen Sicherheitscode für die 2FA
+            String securityCode = SecurityCodeGenerator.generateCode();
+
+            // Sende die 2FA-E-Mail mit dem generierten Sicherheitscode
+            mailService.send2FAEmail(
+                    userAccount.getUsername(),
+                    securityCode,
+                    userAccount.getEmail()
+            );
+
+            // Speichern des Sicherheitscodes für spätere Verifizierung (z. B. in der Datenbank oder im Speicher)
+            userAccount.setSecurityCode(securityCode);
+            userAccountRepository.save(userAccount);
+
         } else {
-            throw new Exception("Der Username existiert nicht!");
+            throw new Exception("Der Username existiert nicht!"); // Benutzername existiert nicht
         }
     }
+
 
     public void send2FAEmail(UserAccount UserAccount) {
         String securityCode = SecurityCodeGenerator.generateCode();
