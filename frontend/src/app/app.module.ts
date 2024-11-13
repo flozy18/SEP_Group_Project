@@ -8,10 +8,15 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BenutzerService } from './Benutzer Registrierung/benutzer.service';
 import { AktivitaetModule } from './aktivitaet/aktivitaet.module';
 import { AktivitaetService } from './aktivitaet/aktivitaet.service';
+import {LoginServiceComponent} from "./login-service/login-service.component";
+import {LoginModule} from "./login-service/login.module";
+import {LoginService} from "./login-service/login.service";
+import {ZweifaktorService} from "./zweifaktor-service/zweifaktor.service";
 
 
 @NgModule({
   declarations: [
+
   ],
   imports: [
     BrowserModule,
@@ -21,8 +26,9 @@ import { AktivitaetService } from './aktivitaet/aktivitaet.service';
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
+    LoginModule
   ],
-  providers: [BenutzerService, AktivitaetService],
+  providers: [BenutzerService, AktivitaetService, LoginService,ZweifaktorService],
   exports: [
   ],
   bootstrap: []
