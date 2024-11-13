@@ -8,4 +8,5 @@ import lombok.Setter;
 public class TwoFactorRequest {
     private String username;
     private String securityCode;
+    private String superscurityCode;
 }
