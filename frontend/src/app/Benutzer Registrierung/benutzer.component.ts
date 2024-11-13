@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { BenutzerService } from './benutzer.service';
 import { RegistrationRequest, Role, Gender} from './benutzer.interface';
@@ -45,20 +44,20 @@ export class BenutzerRegistrierungComponent implements OnInit {
 
     // API-Aufruf zur Registrierung
     this.benutzerService.registerUser(this.user)
-        .subscribe({
-          next: response => {
-            console.log('Registrierung erfolgreich:', response);
+      .subscribe({
+        next: response => {
+          console.log('Registrierung erfolgreich:', response);
 
-            // Setze `registrationSuccess` auf true, um die Meldung anzuzeigen
-            this.registrationSuccess = true;
+          // Setze `registrationSuccess` auf true, um die Meldung anzuzeigen
+          this.registrationSuccess = true;
 
-            // Erfolgsmeldung nach 3 Sekunden ausblenden
-            setTimeout(() => {
-              this.registrationSuccess = false;
-            }, 3000);
-          },
-          error: error => console.error('Registrierung fehlgeschlagen:', error)
-        });
+          // Erfolgsmeldung nach 3 Sekunden ausblenden
+          setTimeout(() => {
+            this.registrationSuccess = false;
+          }, 3000);
+        },
+        error: error => console.error('Registrierung fehlgeschlagen:', error)
+      });
   }
 
 
