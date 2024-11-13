@@ -1,22 +1,10 @@
-<body>
+<h1 class="title">SEP Move</h1>
 
-
-<!-- Content Section -->
-<div class="content">
-  <h1>{{title}}</h1>
-  <p>Hier könnte eine Einführung oder Erklärungstext stehen.</p>
-</div>
-
-<!-- Navigation Bar -->
-<nav>
-  <a routerLink="/register" routerLinkActive="active">Registrierung</a>
-  <a routerLink="/login" routerLinkActive="active">Anmeldung</a>
-  <a routerLink="/gpx-file" routerLinkActive="active">GPX-Datei</a>
-  <a routerLink="/statistics" routerLinkActive="active">Aktivitätsstatistik</a>
-  <a routerLink="/profile" routerLinkActive="active">Benutzerprofil</a>
+<nav class="navbar">
+  <a routerLink="/login" class="nav-link">Login</a>
+  <a routerLink="/verify-2fa" class="nav-link">Code-Verifizierung</a>
+  <a routerLink="/registrierung" class="nav-link">Registrierung</a>
+  <a routerLink="/aktivitaet" class="nav-link">Aktivität</a>
+  <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
 </nav>
-
-
-<!-- Platzhalter für dynamischen Inhalt durch Routing -->
 <router-outlet></router-outlet>
-</body>
