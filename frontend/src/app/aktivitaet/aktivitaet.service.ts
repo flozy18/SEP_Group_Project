@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import {RegistrationRequest} from "../Benutzer Registrierung/benutzer.interface";
 import {Observable} from "rxjs";
 import {ActivityRequest} from "./aktivitaet.interface";
 
@@ -9,7 +8,7 @@ import {ActivityRequest} from "./aktivitaet.interface";
 })
 
 export class AktivitaetService {
-  private apiUrl = 'http://localhost:8080/activity/createActivity';
+  private apiUrl = 'http://localhost:8080/activity/create';
   constructor(private http: HttpClient) {}
 
   // Methode zum Senden der Aktivitätsdaten

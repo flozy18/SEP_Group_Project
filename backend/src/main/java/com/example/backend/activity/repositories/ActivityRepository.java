@@ -12,4 +12,5 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     Activity findActivityByName(String activityName);
     Activity findActivityById(Long id);
     boolean existsByName(String activityName);
+    List<Activity> getActivitiesByRegularUserId(Long userId);
 }

@@ -56,7 +56,6 @@ export class BenutzerRegistrierungComponent implements OnInit {
             this.registrationSuccess = false;
           }, 3000);
         },
-        error: error => console.error('Registrierung fehlgeschlagen:', error)
       });
   }
 

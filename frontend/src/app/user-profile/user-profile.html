@@ -1,0 +1,202 @@
+<div class="profile-container">
+  <!-- Benutzerprofil -->
+  <div class="profile-info">
+    <img
+      id="profile_picture"
+      alt="Profilbild von {{ user.username }}"
+      class="profile-img"
+      [src]="user.profile_picture || 'assets/images/default-avatar.png'" />
+    <h2 id="username" class="profile-username">{{ user.username }}</h2>
+    <h3 id="role" class="profile-role">{{ user.role }}</h3>
+    <p id="firstname" class="profile-details">{{ user.firstname }}</p>
+    <p id="lastname" class="profile-details">{{ user.lastname }}</p>
+    <p id="mail" class="profile-details">{{ user.mail }}</p>
+  </div>
+
+  <!-- Aktivitätszusammenfassung für nicht-admin Nutzer -->
+  <div *ngIf="user.role !== 'admin' && user.activitySummary" class="activity-summary">
+    <h3>Aktivitätszusammenfassung</h3>
+    <ul *ngIf="user.activitySummary" class="activity-summary-list">
+      <li>Gesamtzahl der Aktivitäten: {{ user.activitySummary.totalActivities }}</li>
+      <li>Gesamtdauer der Aktivitäten: {{ user.activitySummary.totalDuration }} Stunden</li>
+      <li>Gesamtdistanz der Aktivitäten: {{ user.activitySummary.totalDistance }} km</li>
+      <li>Verbrannte Kalorien: {{ user.activitySummary.totalCalories }} kcal</li>
+      <li>Erklommene Höhe: {{ user.activitySummary.totalElevation }} m</li>
+      <li>Durchschnittsgeschwindigkeit: {{ user.activitySummary.averageSpeed }} km/h</li>
+      <li>Höchste Durchschnittsgeschwindigkeit: {{ user.activitySummary.maxAverageSpeed }} km/h</li>
+    </ul>
+  </div>
+
+  <!-- Aktivitätenliste für nicht-admin Nutzer -->
+  <div *ngIf="user.role !== 'admin' && user.activities && user.activities.length > 0" class="activity-list">
+    <h3>Liste der Aktivitäten</h3>
+    <table  class="activity-table">
+      <thead>
+      <tr>
+        <th>Aktivitäts-ID</th>
+        <th>Aktivitätsname</th>
+        <th>Aktivitätstyp</th>
+        <th>Aktivitätsdatum</th>
+        <th>Gesamtdauer (Minuten)</th>
+        <th>Gesamtdistanz (Meter)</th>
+        <th>Durchschnittsgeschwindigkeit (km/h)</th>
+        <th>Erklommene Höhe (Meter)</th>
+        <th>Verbrannte Kalorien (kcal)</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let activity of user.activities">
+        <td>{{ activity.id }}</td>
+        <td>{{ activity.name }}</td>
+        <td>{{ activity.type }}</td>
+        <td>{{ activity.timestamp | date:'short' }}</td>
+        <td>{{ activity.duration }}</td>
+        <td>{{ activity.distance }}</td>
+        <td>{{ activity.averageSpeed }}</td>
+        <td>{{ activity.elevation }}</td>
+        <td>{{ activity.calories }}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CSS Styles -->
+<style>
+  /* Grundlegendes Styling */
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f7fa;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100%;
+    min-height: 100vh;
+  }
+
+  /* Container für das Profil */
+  .profile-container {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    max-width: 800px;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  /* Profil-Bereich Styling */
+  .profile-info {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  /* Profilbild */
+  .profile-img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 20px;
+  }
+
+  /* Benutzername und Rolle */
+  .profile-username {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .profile-role {
+    font-size: 1.2rem;
+    color: #888;
+    margin-top: 5px;
+  }
+
+  /* Weitere Profilinformationen */
+  .profile-details {
+    font-size: 1rem;
+    color: #555;
+    margin: 5px 0;
+  }
+
+  /* Aktivitätszusammenfassung */
+  .activity-summary {
+    margin-bottom: 30px;
+  }
+
+  .activity-summary h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 15px;
+  }
+
+  .activity-summary-list {
+    list-style: none;
+    padding: 0;
+    color: #555;
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  /* Tabelle der Aktivitäten */
+  .activity-list {
+    margin-top: 30px;
+  }
+
+  .activity-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  .activity-table th, .activity-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .activity-table th {
+    background-color: #f4f6f9;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .activity-table td {
+    color: #555;
+  }
+
+  .activity-table tr:hover {
+    background-color: #f1faff;
+  }
+
+  /* Für kleinere Bildschirme optimieren */
+  @media (max-width: 768px) {
+    .profile-container {
+      padding: 20px;
+      margin-top: 10px;
+    }
+
+    .profile-info {
+      margin-bottom: 20px;
+    }
+
+    .profile-username {
+      font-size: 1.5rem;
+    }
+
+    .activity-summary h3,
+    .activity-list h3 {
+      font-size: 1.3rem;
+    }
+
+    .activity-table th, .activity-table td {
+      font-size: 0.9rem;
+    }
+  }
+</style>
+

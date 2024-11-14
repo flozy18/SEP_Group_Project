@@ -2,8 +2,6 @@ package com.example.backend.activity.services;
 
 import com.example.backend.activity.dto.ActivityRequest;
 import com.example.backend.activity.entities.Activity;
-import com.example.backend.activity.entities.ActivityTrack;
-import com.example.backend.activity.entities.ActivityTracks;
 import com.example.backend.activity.repositories.ActivityRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,7 +19,7 @@ public class ActivityService {
         this.activityRepository = ActivityRepository;
     }
 
-    public void createActivity(ActivityRequest activityRequest, List<ActivityTrack> activityTracks) throws Exception {
+    public Activity createActivity(ActivityRequest activityRequest) throws Exception {
         if(activityRepository.existsByName(activityRequest.getName())) {
             throw new Exception("Activity with given name already exists");
         }
@@ -32,10 +30,9 @@ public class ActivityService {
             activity.setType(activityRequest.getType());
             activity.setVisibility(activityRequest.isVisibility());
 
-            //activity tracks hinzufügen
-            activity.setActivityTracks(activityTracks);
-
             activityRepository.save(activity);
+            //khady: ectivity soll fürs frontend zurückgegeben werden
+            return activity;
         }
     }
 
@@ -47,8 +44,10 @@ public class ActivityService {
         return activityRepository.findActivityByNameContainingIgnoreCase(activityName);
     }
 
-    public Activity findActivityById(Long id) {
-        return activityRepository.findActivityById(id);
+    // Aktivität nach ID suchen
+    public Activity findActivityById(Long id) throws Exception {
+        return activityRepository.findById(id)
+                .orElseThrow(() -> new Exception("Aktivität mit der ID " + id + " wurde nicht gefunden"));
     }
 
     // Methode zum Abrufen aller Aktivitäten
@@ -61,4 +60,3 @@ public class ActivityService {
         return activityRepository.findById(id);
     }
 }
-
