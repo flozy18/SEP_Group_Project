@@ -6,3 +6,4 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ActivitySummaryRepository extends JpaRepository<ActivitySummary, Long> {
 
 }
+

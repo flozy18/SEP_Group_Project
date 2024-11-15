@@ -4,11 +4,6 @@
   <div class="form-container">
       <h1>Registrierung</h1>
 
-      <!-- Erfolgsmeldung anzeigen, wenn `registrationSuccess` true ist -->
-      <div *ngIf="registrationSuccess" class="success-message">
-          Registrierung erfolgreich! Willkommen an Bord!
-      </div>
-
       <form (ngSubmit)="registerUser()">
 
           <div class="role-selection">

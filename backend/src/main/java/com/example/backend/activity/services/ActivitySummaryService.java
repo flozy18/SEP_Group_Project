@@ -3,6 +3,7 @@ import com.example.backend.activity.entities.Activity;
 import com.example.backend.activity.entities.ActivitySummary;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.activity.repositories.ActivitySummaryRepository;
+import com.example.backend.user.repositories.UserAccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -10,11 +11,10 @@ import java.util.List;
 @Service
 public class ActivitySummaryService {
 
-    @Autowired
-    private ActivityRepository activityRepository;
-    @Autowired
-    private ActivitySummaryRepository activitySummaryRepository;
+    private final ActivityRepository activityRepository;
+    private final ActivitySummaryRepository activitySummaryRepository;
 
+    @Autowired
     public ActivitySummaryService(ActivityRepository activityRepository, ActivitySummaryRepository activitySummaryRepository) {
         this.activityRepository = activityRepository;
         this.activitySummaryRepository = activitySummaryRepository;
@@ -50,7 +50,7 @@ public class ActivitySummaryService {
 //        summary.setTotalActivities();
 //        summary.setTotalElevation();
 //        summary.setMaxAverageSpeed();
-//        summary.setUserProfile();
+//        summary.setUserProfile(userAccountRepository.findUserAccountById(userId).getUserProfile());
 
         return activitySummaryRepository.save(summary);
     }

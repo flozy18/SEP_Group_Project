@@ -3,14 +3,13 @@ package com.example.backend.user.dto;
 import com.example.backend.user.entities.enums.Gender;
 import com.example.backend.user.entities.enums.Role;
 import com.example.backend.user.entities.enums.Status;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.Date;
 
-@Getter
-@Setter
+@Data
 public class RegistrationRequest {
     private String username;
     private String email;
@@ -23,4 +22,5 @@ public class RegistrationRequest {
     private Gender gender;
     private Status status;
     private Date birthday;
+  //  private MultipartFile profilePicture;
 }

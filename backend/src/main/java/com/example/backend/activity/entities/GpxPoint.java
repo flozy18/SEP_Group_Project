@@ -34,6 +34,7 @@ public class GpxPoint {
 
     //khady: Ich würde hier nicht die Activity refernzieren sondern den ActivityTrack, weil das ja nur ein einzelner Punkt auf dem Track ist
     @ManyToOne
+    @JoinColumn(name = "activity_track_id", referencedColumnName = "id", nullable = false)
     private ActivityTrack activityTrack;
 
     //xml tag mapping zu java feld

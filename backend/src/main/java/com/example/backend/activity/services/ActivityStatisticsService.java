@@ -1,5 +1,6 @@
 package com.example.backend.activity.services;
 
+import com.example.backend.activity.entities.Activity;
 import com.example.backend.activity.entities.GpxPoint;
 import com.example.backend.activity.entities.enums.ActivityType;
 import io.jenetics.jpx.Length;
@@ -14,18 +15,34 @@ import java.util.List;
 @Service
 public class ActivityStatisticsService {
 
-    //khady: es sind aber immer min. 2 punkte also können es auch mehr sein, deswegen hier vielleicht mit schleifen
-    // oderso arbeiten der die activitytrack(Liste dr gpx points) dürchläuft und das für alle punkte zusammen berechnet?
-    // und zum schluss muss es noch in der activity gespeichert werden
     // Calculate the distance between two ActivityTrack points using Geoid.WGS84
-    public double calculateDistance(GpxPoint point1, GpxPoint point2) {
-        WayPoint start = WayPoint.of(point1.getLongitude(), point1.getLatitude());
-        WayPoint end = WayPoint.of(point2.getLongitude(), point2.getLatitude());
+    public double calculateDistance(List<GpxPoint> activityTrack, Activity activity) {
+        if (activityTrack == null || activityTrack.size() < 2) {
+            // Keine Distanz zu berechnen, wenn weniger als 2 Punkte vorhanden sind
+            activity.setTotalDistance(0.0);
+            return 0.0; // Rückgabe, wenn keine Distanz berechnet werden kann
+        } else {
+            double totalDistance = 0.0;
 
-        // Calculate the distance in meters
-        Length distance = Geoid.WGS84.distance(start, end);
-        return distance.to(Length.Unit.METER);
+            // Schleife durch die Liste, um Entfernungen zwischen aufeinanderfolgenden Punkten zu berechnen
+            for (int i = 1; i < activityTrack.size(); i++) {
+                GpxPoint point1 = activityTrack.get(i - 1);
+                GpxPoint point2 = activityTrack.get(i);
+
+                // Entfernung zwischen zwei Punkten berechnen
+                WayPoint start = WayPoint.of(point1.getLatitude(), point1.getLongitude());
+                WayPoint end = WayPoint.of(point2.getLatitude(), point2.getLongitude());
+                double distance = Geoid.WGS84.distance(start, end).to(Length.Unit.METER);
+
+                totalDistance += distance;
+            }
+
+            // Gesamtdistanz in der Activity speichern
+            activity.setTotalDistance(totalDistance);
+            return totalDistance; // Rückgabe der berechneten Gesamtdistanz
+        }
     }
+
 
     // Calculate the time difference in seconds between two points
     public long calculateTimeDifference(GpxPoint point1, GpxPoint point2) {
@@ -43,9 +60,6 @@ public class ActivityStatisticsService {
 
     public double calculateAverageSpeed(double totalDistance, long totalDuration) {
         return (totalDistance / 1000) / (totalDuration / 3600.0);
-    }
-    public double calculateCaloriesBurned(long totalDuration, double weight, double met) {
-        return (totalDuration / 60.0) * (met * 3.5 * weight) / 200.0;
     }
 
     public double calculateCaloriesBurned(ActivityType activityType, long totalDuration, double weight) {
@@ -73,4 +87,3 @@ public class ActivityStatisticsService {
         return (totalDuration / 60.0) * (met * 3.5 * weight) / 200.0;
     }
 }
-

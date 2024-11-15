@@ -18,9 +18,6 @@ public class Activity {
     private ActivityType type;
     private boolean visibility;
 
-    //khady: die gpxpoints brauchen hier nicht abgespeichert zu werden sondern im activity track
-//    @OneToMany(mappedBy = "activity", cascade = CascadeType.ALL)
-//    private List<GpxPoint> gpxPoints;
     @ManyToOne
     @JoinColumn(name="regular_user_id", referencedColumnName = "id", nullable = false)
     private RegularUser regularUser;

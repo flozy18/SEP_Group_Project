@@ -7,7 +7,7 @@ import { RegistrationRequest } from './benutzer.interface';
   providedIn: 'root'
 })
 export class BenutzerService {
-  private apiUrl = 'http://localhost:8080/register';
+  private apiUrl = 'http://localhost:8080/user/register';
 
   constructor(private http: HttpClient) {}
 

@@ -10,6 +10,10 @@ export enum Gender {
   DIVERS = 'divers'
 }
 
+export enum Status {
+  OFFLINE = "OFFLINE",
+  ONLINE = "ONLINE"
+}
 
 export interface RegistrationRequest {
   username: string;
@@ -18,8 +22,9 @@ export interface RegistrationRequest {
   role: Role;
   firstName: string;
   lastName: string;
-  height: number;  // Falls das Backend height als String erwartet, sonst number verwenden
-  weight: number;  // Falls das Backend weight als String erwartet, sonst number verwenden
+  height: number;
+  weight: number;
   gender: Gender;
   birthday: Date;
+  status: Status;
 }

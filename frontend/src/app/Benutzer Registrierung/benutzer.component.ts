@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { BenutzerService } from './benutzer.service';
-import { RegistrationRequest, Role, Gender} from './benutzer.interface';
+import {Component, OnInit} from '@angular/core';
+import {BenutzerService} from './benutzer.service';
+import {Gender, RegistrationRequest, Role, Status} from './benutzer.interface';
 
 @Component({
   selector: 'app-benutzer-registrierung',
@@ -14,51 +14,48 @@ export class BenutzerRegistrierungComponent implements OnInit {
     username: '',
     email: '',
     password: '',
-    role: Role.REGULAR, // Standardmäßig als "Benutzer" gesetzt
+    role: Role.REGULAR,
     firstName: '',
     lastName: '',
     height: 0,
     weight: 0,
-    gender: Gender.MALE, // Standardwert für das Geschlecht
-    birthday: new Date()
+    gender: Gender.MALE,
+    birthday: new Date(),
+    status: Status.OFFLINE
   };
 
   constructor(private benutzerService: BenutzerService) {}
 
   ngOnInit(): void {}
 
-  registrationSuccess: boolean = false; // Statusvariable für die Erfolgsmeldung
-
   setRole(role: Role): void {
     this.user.role = role;
   }
 
-  // Registrierungsmethode, die den Service aufruft
+  // Flags für Erfolg oder Fehler
+  registrationSuccess: boolean = false;
+  registrationError: string | null = null;
+
   registerUser(): void {
-    // Überprüfe den Wert von user.role
-    console.log('Aktuelle Rolle:', this.user.role); // Sollte entweder Role.REGULAR oder Role.ADMIN sein
+    console.log('Aktuelle Rolle:', this.user.role);
     console.log("Formulardaten:", this.user);
 
-    // Setze `registrationSuccess` auf false, falls sie von einem vorherigen Versuch noch true ist
-    this.registrationSuccess = false;
-
     // API-Aufruf zur Registrierung
-    this.benutzerService.registerUser(this.user)
-      .subscribe({
-        next: response => {
-          console.log('Registrierung erfolgreich:', response);
-
-          // Setze `registrationSuccess` auf true, um die Meldung anzuzeigen
-          this.registrationSuccess = true;
-
-          // Erfolgsmeldung nach 3 Sekunden ausblenden
-          setTimeout(() => {
-            this.registrationSuccess = false;
-          }, 3000);
-        },
-      });
+    this.benutzerService.registerUser(this.user).subscribe({
+      next: (response) => {
+        // Bei Erfolg
+        console.log('Registrierung erfolgreich:', response);
+        this.registrationSuccess = true;
+        this.registrationError = null;
+      },
+      error: (err) => {
+        // Bei Fehler
+        console.error('Fehler bei der Registrierung:', err);
+        this.registrationSuccess = false;
+        this.registrationError = 'Fehler bei der Registrierung: ' + err.message;
+      }
+    });
   }
-
 
   protected readonly Role = Role;
 }

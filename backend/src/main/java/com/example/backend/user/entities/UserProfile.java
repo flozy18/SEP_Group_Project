@@ -16,7 +16,7 @@ public class UserProfile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne
+    @OneToOne(mappedBy = "userProfile")
     private UserAccount userAccount;
 
     @OneToOne

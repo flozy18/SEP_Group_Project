@@ -1,0 +1,12 @@
+<section id="2fa">
+  <h1>Login</h1>
+  <form id="2faForm" (ngSubmit)="onSubmit()">
+    <label for="username">Benutzername:</label>
+    <input type="text" id="username" name="username" placeholder="Benutzername..." [(ngModel)]="user.username" required>
+
+    <label for="securitycode">Security Code:</label>
+    <input type="text" id="securitycode" name="securitycode" [(ngModel)]="user.securityCode" >
+
+    <button type="submit">Verifizieren</button>
+  </form>
+</section>

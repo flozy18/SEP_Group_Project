@@ -19,13 +19,13 @@ public class MailService {
         String subject = "Super-Sicherheitscode für die Anmeldung in deinem SEP-Move-Profil";
         String text = String.format(
                 "Hallo %s,\n\n" +
-                "Willkommen zurück und vielen Dank für deine Anmeldung! " +
-                "Wir freuen uns auf deine Aktivitäten auf unserer Webseite\n\n" +
-                "Bitte gib den unten stehenden Super-Sicherheitscode auf unserer Webseite ein" +
-                ", um dich in deinem Profil anzumelden.\n\n" +
-                "%s\n\n" +
-                "Mit freundlichen Grüßen,\n" +
-                "Dein SEP-Move-Team",
+                        "Willkommen zurück und vielen Dank für deine Anmeldung! " +
+                        "Wir freuen uns auf deine Aktivitäten auf unserer Webseite\n\n" +
+                        "Bitte gib den unten stehenden Super-Sicherheitscode auf unserer Webseite ein" +
+                        ", um dich in deinem Profil anzumelden.\n\n" +
+                        "%s\n\n" +
+                        "Mit freundlichen Grüßen,\n" +
+                        "Dein SEP-Move-Team",
                 username, securityCode
         );
 

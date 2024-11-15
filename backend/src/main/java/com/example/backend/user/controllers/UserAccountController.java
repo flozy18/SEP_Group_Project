@@ -2,21 +2,33 @@ package com.example.backend.user.controllers;
 
 import com.example.backend.user.dto.LoginRequest;
 import com.example.backend.user.dto.RegistrationRequest;
+import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.dto.TwoFactorRequest;
-import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.services.UserAccountService;
+import com.example.backend.user.services.UserProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
+@RequestMapping("/user")
 @CrossOrigin(origins ="http://localhost:4200")
 public class UserAccountController {
     private final UserAccountService userAccountService;
+    private final UserProfileService userProfileService;
 
     @Autowired
-    public UserAccountController(UserAccountService userAccountService) {
+    public UserAccountController(UserAccountService userAccountService, UserProfileService userProfileService) {
         this.userAccountService = userAccountService;
+        this.userProfileService = userProfileService;
+    }
+
+    //zum testen des controllers mit GET
+    @GetMapping("/test")
+    public String test() {
+        return "API is working!";
     }
 
     //user registrieren
@@ -55,73 +67,26 @@ public class UserAccountController {
         }
     }
 
-    //user suchen
+    //user nach ID suchen
     @GetMapping("/profile/{userId}")
-    public ResponseEntity<?> getUserAccount(@PathVariable Long userId) {
+    public ResponseEntity<?> getUserProfileById(@PathVariable Long userId) {
         try {
-            UserAccount userAccount = userAccountService.getUserAccountById(userId);
-            return ResponseEntity.ok(userAccount);
+            UserProfile userProfile = userProfileService.getUserProfileById(userId);
+            return ResponseEntity.ok(userProfile);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
     }
 
-//    //user bearbeiten
-//    @PutMapping("/profile/{userId}")
-//    public ResponseEntity<?> updateUserAccount
-//    (
-//            @PathVariable Long userId,
-//            @RequestBody UserProfileUpdateRequest updateRequest) {
-//        try {
-//            UserAccount updatedUser = userAccountService.updateUserAccount(userId, updateRequest);
-//            return ResponseEntity.ok(updatedUser);
-//        } catch (Exception e) {
-//            return ResponseEntity.badRequest().body(e.getMessage());
-//        }
-//    }
-
-//    //user deleten
-//    @DeleteMapping("/profile/{userId}")
-//    public ResponseEntity<?> deleteUserAccount(@PathVariable Long userId) {
-//        try {
-//            userAccountService.deleteUserAccount(userId);
-//            return ResponseEntity.ok().body("User account deleted successfully");
-//        } catch (Exception e) {
-//            return ResponseEntity.badRequest().body(e.getMessage());
-//        }
-//    }
-
-    //Methoden fuer User suchen und erstellen
-//    @GetMapping("/users")
-//    public ResponseEntity<List<User>> getUsers() {
-//        return new ResponseEntity<>(this.userService.findAll(), HttpStatus.OK);
-//    }
-//
-//    @PostMapping("/users")
-//    public ResponseEntity<User> addUser(@RequestBody User user) {
-//        userService.save(user);
-//        return null;
-//    }
-
-    //Controller fuer UserProfile
-    /*
-     @PutMapping("/{userId}")
-    public ResponseEntity<UserProfile> updateProfile(
-            @PathVariable Long userId,
-            @RequestBody UserProfile userProfile) {
-        return ResponseEntity.ok(userService.updateProfile(userId, userProfile));
+    //user nach namen suchen
+    @GetMapping("/profile/search")
+    public ResponseEntity<?> findUserProfileByUsername(@RequestParam String username) {
+        try {
+            //khady: hier sollte ine liste von userprofiles zurückgegeben werden (wenn die suche zb kh ist dann passsen die profile mit den usernamen khady und khaaady, also muss es nicht immer nur genau ein profil sein)
+            List<UserProfile> userProfile = userProfileService.findUserProfilesByUsername(username);
+            return ResponseEntity.ok(userProfile);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
     }
-
-    @GetMapping("/{userId}/summary")
-    public ResponseEntity<ActivitySummary> getActivitySummary(@PathVariable Long userId) {
-        return ResponseEntity.ok(userService.getActivitySummary(userId));
-    }
-
-    @GetMapping("/{userId}/activities")
-    public ResponseEntity<List<ActivityTrack>> getActivities(@PathVariable Long userId) {
-        return ResponseEntity.ok(userService.getActivities(userId));
-    }
-    */
-
 }
-

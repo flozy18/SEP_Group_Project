@@ -15,7 +15,6 @@ export class ZweifaktorComponent implements OnInit {
   user: TwoFactorRequest= {
     username: '',           // Der Benutzername sollte beim Login gesetzt werden
     securityCode: '' ,
-    supersecurityCode:''// Der vom Benutzer eingegebene Verifizierungscode
   };
 
 
