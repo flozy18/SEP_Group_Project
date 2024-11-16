@@ -30,22 +30,22 @@
   <!-- Aktivitätenliste für nicht-admin Nutzer -->
   <div *ngIf="user.role !== 'admin' && user.activities && user.activities.length > 0" class="activity-list">
     <h3>Liste der Aktivitäten</h3>
-    <table  class="activity-table">
+    <table class="activity-table" id="myTable">
       <thead>
       <tr>
-        <th>Aktivitäts-ID</th>
-        <th>Aktivitätsname</th>
-        <th>Aktivitätstyp</th>
-        <th>Aktivitätsdatum</th>
-        <th>Gesamtdauer (Minuten)</th>
-        <th>Gesamtdistanz (Meter)</th>
-        <th>Durchschnittsgeschwindigkeit (km/h)</th>
-        <th>Erklommene Höhe (Meter)</th>
-        <th>Verbrannte Kalorien (kcal)</th>
+        <th (click)="sortTable(0)">Aktivitäts-ID</th>
+        <th (click)="sortTable(1)">Aktivitätsname</th>
+        <th (click)="sortTable(2)">Aktivitätstyp</th>
+        <th (click)="sortTable(3)">Aktivitätsdatum</th>
+        <th (click)="sortTable(4)">Gesamtdauer (Minuten)</th>
+        <th (click)="sortTable(5)">Gesamtdistanz (Meter)</th>
+        <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
+        <th (click)="sortTable(7)">Erklommene Höhe (Meter)</th>
+        <th (click)="sortTable(8)">Verbrannte Kalorien (kcal)</th>
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let activity of user.activities">
+      <tr *ngFor="let activity of filteredActivities">
         <td>{{ activity.id }}</td>
         <td>{{ activity.name }}</td>
         <td>{{ activity.type }}</td>
@@ -199,4 +199,3 @@
     }
   }
 </style>
-

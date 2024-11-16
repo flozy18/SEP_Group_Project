@@ -73,6 +73,12 @@
               <input type="password" id="password" name="password" [(ngModel)]="user.password" placeholder="Passwort wählen" required>
           </div>
 
-          <button type="submit">Registrieren</button>
+        <div class="form-group">
+          <label for="profilePicture">Profilbild (optional)</label>
+          <input type="file" id="profilePicture" (change)="onFileSelected($event)">
+        </div>
+
+
+        <button type="submit">Registrieren</button>
       </form>
   </div>

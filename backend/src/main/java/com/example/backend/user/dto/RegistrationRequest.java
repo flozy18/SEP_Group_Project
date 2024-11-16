@@ -22,5 +22,5 @@ public class RegistrationRequest {
     private Gender gender;
     private Status status;
     private Date birthday;
-  //  private MultipartFile profilePicture;
+    private MultipartFile profilePicture;
 }

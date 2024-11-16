@@ -12,7 +12,7 @@ export class BenutzerService {
   constructor(private http: HttpClient) {}
 
   // Methode zum Senden der Registrierungsdaten
-  registerUser(registrationRequest: RegistrationRequest): Observable<RegistrationRequest> {
-    return this.http.post<RegistrationRequest>(this.apiUrl, registrationRequest);
+  registerUser(formData: FormData): Observable<any> {
+    return this.http.post<any>(this.apiUrl, formData);
   }
 }

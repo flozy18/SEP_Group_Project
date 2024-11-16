@@ -51,7 +51,7 @@ export class UploadGpxDataComponent implements OnInit {
       }
 
       // Hier sendest du die FormData zusammen mit der gpx-Datei an das Backend
-      this.http.post('http://localhost:8080/uploadGpx', formData).subscribe({
+      this.http.post('http://localhost:8080/activity/uploadGpx', formData).subscribe({
         next: (response) => {
           console.log('Erfolgreich hochgeladen:', response);
         },

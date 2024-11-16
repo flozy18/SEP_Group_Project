@@ -1,6 +1,8 @@
-import {Component, OnInit} from '@angular/core';
-import {BenutzerService} from './benutzer.service';
-import {Gender, RegistrationRequest, Role, Status} from './benutzer.interface';
+import { Component, OnInit } from '@angular/core';
+import { Router } from "@angular/router";
+import { BenutzerService } from './benutzer.service';
+import { Gender, RegistrationRequest, Role, Status } from './benutzer.interface';
+import {error} from "@angular/compiler-cli/src/transformers/util";
 
 @Component({
   selector: 'app-benutzer-registrierung',
@@ -9,7 +11,6 @@ import {Gender, RegistrationRequest, Role, Status} from './benutzer.interface';
 })
 
 export class BenutzerRegistrierungComponent implements OnInit {
-  // Initialisiere das `user`-Objekt mit Standardwerten
   user: RegistrationRequest = {
     username: '',
     email: '',
@@ -24,37 +25,40 @@ export class BenutzerRegistrierungComponent implements OnInit {
     status: Status.OFFLINE
   };
 
-  constructor(private benutzerService: BenutzerService) {}
+  selectedFile: File | null = null;
 
-  ngOnInit(): void {}
+  constructor(private benutzerService: BenutzerService, private router: Router) { }
+
+  ngOnInit(): void { }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.selectedFile = input.files[0];
+    }
+  }
 
   setRole(role: Role): void {
     this.user.role = role;
   }
 
-  // Flags für Erfolg oder Fehler
-  registrationSuccess: boolean = false;
-  registrationError: string | null = null;
-
   registerUser(): void {
-    console.log('Aktuelle Rolle:', this.user.role);
-    console.log("Formulardaten:", this.user);
+    const formData = new FormData();
+    formData.append('registrationRequest', new Blob([JSON.stringify(this.user)], { type: 'application/json' }));
 
-    // API-Aufruf zur Registrierung
-    this.benutzerService.registerUser(this.user).subscribe({
-      next: (response) => {
-        // Bei Erfolg
-        console.log('Registrierung erfolgreich:', response);
-        this.registrationSuccess = true;
-        this.registrationError = null;
-      },
-      error: (err) => {
-        // Bei Fehler
-        console.error('Fehler bei der Registrierung:', err);
-        this.registrationSuccess = false;
-        this.registrationError = 'Fehler bei der Registrierung: ' + err.message;
-      }
-    });
+    if (this.selectedFile) {
+      formData.append('profilePicture', this.selectedFile, this.selectedFile.name);
+    }
+
+    try {
+      // API-Aufruf über den Service
+      this.benutzerService.registerUser(formData)
+          this.router.navigate(['/login']);
+    }
+    catch (e) {
+      alert("Ein Fehler ist aufgetreten")
+      console.error(e)
+    }
   }
 
   protected readonly Role = Role;

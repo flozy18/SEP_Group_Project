@@ -13,7 +13,7 @@ export class AktivitaetComponent {
   activity: ActivityRequest = {
     activityName: '',
     activityType: ActivityType.CYCLING,
-    visibility: true // oder `false`, je nach gewünschtem Standardwert
+    visibility: false
   };
 
   constructor(private aktivitaetService: AktivitaetService) { }

@@ -28,7 +28,7 @@ export class ZweifaktorComponent implements OnInit {
     this.zweifaktorService.onSubmit(this.user).subscribe({
       next: (response:TwoFactorRequest)=>{
         console.log("Erfolgreich",response)
-        this.router.navigate(['/dashboard']);
+        this.router.navigate(['/aktivitaet']);
       },
       error:(error)=>{
         console.log("Nope",error)

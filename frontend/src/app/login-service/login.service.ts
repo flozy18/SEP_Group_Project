@@ -7,7 +7,7 @@ import {LoginRequest} from "./login-service.interface";
   providedIn: 'root'
 })
 export class LoginService {
-  private apiUrl = 'http://localhost:8080/login';
+  private apiUrl = 'http://localhost:8080/user/login';
 
   constructor(private http: HttpClient) {}
 

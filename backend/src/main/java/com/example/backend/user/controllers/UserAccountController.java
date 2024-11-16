@@ -7,8 +7,10 @@ import com.example.backend.user.dto.TwoFactorRequest;
 import com.example.backend.user.services.UserAccountService;
 import com.example.backend.user.services.UserProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -32,10 +34,12 @@ public class UserAccountController {
     }
 
     //user registrieren
-    @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody RegistrationRequest registrationRequest) {
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> registerUser(
+            @RequestPart("registrationRequest") RegistrationRequest registrationRequest,
+            @RequestPart(value = "profilePicture", required = false) MultipartFile profilePicture) {
         try {
-            userAccountService.registerUser(registrationRequest);
+            userAccountService.registerUser(registrationRequest, profilePicture);
             return ResponseEntity.ok().body("Registration successful");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());

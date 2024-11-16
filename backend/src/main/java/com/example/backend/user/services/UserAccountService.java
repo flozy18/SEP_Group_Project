@@ -12,6 +12,7 @@ import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.entities.enums.Status;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -84,7 +85,7 @@ public class UserAccountService {
         return userAccountRepository.findUserAccountsByUsernameContainingIgnoreCase(username);
     }
 
-    public void registerUser(RegistrationRequest registrationRequest) throws Exception {
+    public void registerUser(RegistrationRequest registrationRequest, MultipartFile profilePicture) throws Exception {
         if (userAccountRepository.existsByEmail(registrationRequest.getEmail())) {
             throw new Exception("Die E-Mail existiert bereits.");
         }
@@ -107,10 +108,10 @@ public class UserAccountService {
                 regularUser.setWeight(Integer.parseInt(registrationRequest.getWeight()));
                 regularUser.setGender(registrationRequest.getGender());
                 regularUser.setBirthday(registrationRequest.getBirthday());
-                //if(!registrationRequest.getProfilePicture().isEmpty()) {
-                //    regularUser.setProfilePicture(registrationRequest.getProfilePicture().getBytes());
-
-               // }
+                // Profilbild hinzufügen (falls vorhanden)
+                if (profilePicture != null && !profilePicture.isEmpty()) {
+                    regularUser.setProfilePicture(profilePicture.getBytes());
+                }
                 regularUser.setStatus(Status.OFFLINE);
                 regularUser.setUserProfile(userProfile);
                 userAccountRepository.save(regularUser);
@@ -125,9 +126,10 @@ public class UserAccountService {
                 adminUser.setPassword(registrationRequest.getPassword());
                 adminUser.setEmail(registrationRequest.getEmail());
                 adminUser.setRole(registrationRequest.getRole());
-               // if(!registrationRequest.getProfilePicture().isEmpty()) {
-               //     adminUser.setProfilePicture(registrationRequest.getProfilePicture().getBytes());
-               // }
+                // Profilbild hinzufügen (falls vorhanden)
+                if (profilePicture != null && !profilePicture.isEmpty()) {
+                    adminUser.setProfilePicture(profilePicture.getBytes());
+                }
                 adminUser.setStatus(Status.OFFLINE);
                 adminUser.setUserProfile(userProfile);
                 userAccountRepository.save(adminUser);
