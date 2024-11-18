@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from "@angular/router";
 import { BenutzerService } from './benutzer.service';
 import { Gender, RegistrationRequest, Role, Status } from './benutzer.interface';
-import {error} from "@angular/compiler-cli/src/transformers/util";
 
 @Component({
   selector: 'app-benutzer-registrierung',
@@ -18,10 +17,10 @@ export class BenutzerRegistrierungComponent implements OnInit {
     role: Role.REGULAR,
     firstName: '',
     lastName: '',
-    height: 0,
-    weight: 0,
-    gender: Gender.MALE,
-    birthday: new Date(),
+    height: null,
+    weight: null,
+    gender: null,
+    birthday: null,
     status: Status.OFFLINE
   };
 
@@ -40,25 +39,37 @@ export class BenutzerRegistrierungComponent implements OnInit {
 
   setRole(role: Role): void {
     this.user.role = role;
+    console.log("aktuelle Rolle" + this.user.role);
   }
 
   registerUser(): void {
     const formData = new FormData();
+    console.log("JSON.stringify(this.user) " + JSON.stringify(this.user));
     formData.append('registrationRequest', new Blob([JSON.stringify(this.user)], { type: 'application/json' }));
+    console.log(formData);
 
     if (this.selectedFile) {
       formData.append('profilePicture', this.selectedFile, this.selectedFile.name);
     }
 
-    try {
-      // API-Aufruf über den Service
-      this.benutzerService.registerUser(formData)
+    // API-Aufruf über den Service
+    this.benutzerService.registerUser(formData).subscribe({
+      next: (response) => {
+        console.log("Antwort von der API: ", response);
+
+        if (response.status === 'success') {
+          alert(response.message);  // Anzeige der Erfolgsnachricht
           this.router.navigate(['/login']);
-    }
-    catch (e) {
-      alert("Ein Fehler ist aufgetreten")
-      console.error(e)
-    }
+        } else {
+          console.error("Fehler bei der Registrierung: ", response.message);
+          alert("Ein Fehler ist aufgetreten: " + response.message);
+        }
+      },
+      error: (error) => {
+        console.error("Registrierung fehlgeschlagen: ", error);
+        alert("Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.");
+      }
+    });
   }
 
   protected readonly Role = Role;

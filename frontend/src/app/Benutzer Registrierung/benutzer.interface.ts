@@ -1,5 +1,5 @@
 export enum Role {
-  REGULAR = 'REGULAR',
+  REGULAR= 'REGULAR',
   ADMIN = 'ADMIN'
 }
 
@@ -22,9 +22,9 @@ export interface RegistrationRequest {
   role: Role;
   firstName: string;
   lastName: string;
-  height: number;
-  weight: number;
-  gender: Gender;
-  birthday: Date;
+  height: number | null;  // Höhe kann nun null sein
+  weight: number | null;  // Gewicht kann nun null sein
+  gender: Gender | null;  // Geschlecht kann nun null sein
+  birthday: Date | null;  // Geburtstag kann nun null sein
   status: Status;
 }
