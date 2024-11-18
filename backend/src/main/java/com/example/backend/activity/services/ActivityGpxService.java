@@ -1,10 +1,15 @@
 package com.example.backend.activity.services;
 
-import com.example.backend.activity.dto.ActivityTrackRequest;
 import com.example.backend.activity.entities.Activity;
 import com.example.backend.activity.entities.ActivityTrack;
 import com.example.backend.activity.entities.GpxPoint;
+import com.example.backend.activity.gpxParse.GpxParseResult;
+import com.example.backend.activity.gpxParse.ParsedGpxPoint;
+import com.example.backend.activity.gpxParse.Track;
+import com.example.backend.activity.gpxParse.TrackSegment;
 import com.example.backend.activity.repositories.ActivityRepository;
+import com.example.backend.activity.repositories.ActivityTrackRepository;
+import jakarta.transaction.Transactional;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Unmarshaller;
@@ -15,60 +20,57 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 @Service
 @Slf4j
+@Transactional
 public class ActivityGpxService {
 
     private final ActivityRepository activityRepository;
+    private final ActivityTrackRepository activityTrackRepository;
 
     @Autowired
-    public ActivityGpxService(ActivityRepository ActivityRepository) {
-        this.activityRepository = ActivityRepository;
+    public ActivityGpxService(ActivityRepository activityRepository, ActivityTrackRepository activityTrackRepository) {
+        this.activityRepository = activityRepository;
+        this.activityTrackRepository = activityTrackRepository;
     }
 
     // erstelle activityTrack objekte
-    public void createTrackFromGpx(ActivityTrackRequest activityTrackRequest) throws IOException {
-        MultipartFile gpxFile = activityTrackRequest.getGpxActivityTrack();
-        Long activityId = activityTrackRequest.getActivityId();
-        InputStream inputStream = gpxFile.getInputStream();
-        ActivityTrack activityTrack = parseGpxFile(inputStream);
+    @Transactional
+    public void createTrackFromGpx(Long userId, Long activityId, MultipartFile gpxTrack) throws IOException {
+        log.debug("Start processing GPX upload for activityId: {}", activityId);
 
-        // activität mit id matchen
-        Activity activity = getActivityById(activityId);
+        //methode aufrufen für parsen
+        InputStream inputStream = gpxTrack.getInputStream();
+        GpxParseResult parsedGpx = parseGpxFile(inputStream);
+        log.debug("GPX file parsed: {}", parsedGpx);
 
-        //Erstelle die Liste von ActivityTrack-Objekten
-        List<GpxPoint> trackList = activityTrack.getGpxPoints().stream()
-                .map(this::convertToGpxPoint)// Du kannst hier nach Bedarf umwandeln
-                .collect(Collectors.toList());
+        //methode aufrufen für activityobjekt
+        ActivityTrack activityTrack = convertToActivityTrack(parsedGpx);
+        log.debug("ActivityTrack converted: {}", activityTrack);
 
-        // Füge die Liste der Activity hinzu
-        activity.getActivityTrack().setGpxPoints(trackList);
-        // Die Tracks in das Activity-Objekt setzen
+        //Aktivität mit id suchen und verknüpfen
+        Activity activity = activityRepository.findActivityById(activityId);
+        log.debug("Found activity: {}", activity);
+        activityTrack.setActivity(activity);
 
-        // Speichere die Activity, die nun auch den activityTrack enthält
-        activityRepository.save(activity);
+        activityTrackRepository.save(activityTrack);
+        log.debug("ActivityTrack saved with activity: {}", activityTrack);
     }
 
     // GPX-File parsen mit JAXB
-    private ActivityTrack parseGpxFile(InputStream inputStream) throws IOException {
+
+    public GpxParseResult parseGpxFile(InputStream inputStream) throws IOException {
         try {
-            //Erstelle JAXB-Context für die ActivityTrack-Klasse
-            JAXBContext jaxbContext = JAXBContext.newInstance(ActivityTrack.class);
-            //Unmarshaller für das Parsen
+            log.debug("Parsing GPX file...");
+            JAXBContext jaxbContext = JAXBContext.newInstance(GpxParseResult.class);
             Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
-            //Parse die GPX-Datei und erhalte das ActivityTrack-Objekt
-
-            //methode 1:
-            //return (ActivityTrack) unmarshaller.unmarshal(inputStream);
-
-            //alternativ:
             // Deserialisiere das XML und erhalte das ActivityTracks-Objekt
-            ActivityTrack activityTrack = (ActivityTrack) unmarshaller.unmarshal(inputStream);
+            //ActivityTrack activityTrack = (ActivityTrack) unmarshaller.unmarshal(inputStream);
+
             // Rückgabe der Liste von ActivityTrack-Objekten
-            return (ActivityTrack) activityTrack.getGpxPoints();
+            return (GpxParseResult) unmarshaller.unmarshal(inputStream);
 
         } catch (JAXBException e) {
             log.error("Failed to parse GPX file", e);
@@ -76,20 +78,32 @@ public class ActivityGpxService {
         }
     }
 
-    // activity anhand von id aufrufen
-    private Activity getActivityById(Long activityId) {
-        // Verwendet das Repository, um die Activity aus der Datenbank zu holen
-        return activityRepository.findById(activityId)
-                .orElseThrow(() -> new RuntimeException("Activity not found with ID: " + activityId));
-    }
+    public ActivityTrack convertToActivityTrack(GpxParseResult parsedGpx) {
+        // Neue ActivityTrack-Entität erstellen
+        ActivityTrack activityTrack = new ActivityTrack();
+        activityTrack.setGpxPoints(new ArrayList<>());
 
-    //tracks konvertieren
-    private GpxPoint convertToGpxPoint(GpxPoint gpxPoint) {
-        return GpxPoint.builder()
-                .latitude(gpxPoint.getLatitude())
-                .longitude(gpxPoint.getLongitude())
-                .elevation(gpxPoint.getElevation())
-                .timestamp(gpxPoint.getTimestamp())
-                .build();
+        // GPX-Daten in GpxPoint-Datenbank-Objekte konvertieren
+        for (Track track : parsedGpx.getTracks()) {
+            for (TrackSegment segment : track.getSegments()) {
+                for (ParsedGpxPoint parsedPoint : segment.getPoints()) {
+                    GpxPoint gpxPoint = new GpxPoint();
+                    gpxPoint.setLatitude(parsedPoint.getLatitude());
+                    gpxPoint.setLongitude(parsedPoint.getLongitude());
+                    gpxPoint.setElevation(parsedPoint.getElevation());
+                    gpxPoint.setTimestamp(parsedPoint.getTimestamp());
+                    // Setze ActivityTrack auf den GpxPoint
+                    gpxPoint.setActivityTrack(activityTrack);
+                    /*
+                    for (GpxPoint point : gpxPoints) {
+                        point.setActivityTrack(activityTrack);
+                    }
+                    */
+                    activityTrack.getGpxPoints().add(gpxPoint);
+                    log.debug("Added GpxPoint: {}", gpxPoint);
+                }
+            }
+        }
+        return activityTrack;
     }
 }

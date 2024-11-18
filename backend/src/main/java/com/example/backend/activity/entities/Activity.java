@@ -2,11 +2,17 @@ package com.example.backend.activity.entities;
 
 import com.example.backend.activity.entities.enums.ActivityType;
 import com.example.backend.user.entities.RegularUser;
+import com.example.backend.user.entities.UserProfile;
 import jakarta.persistence.*;
+import jakarta.xml.bind.annotation.XmlElement;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Entity
 @Data
+@NoArgsConstructor
 public class Activity {
 
     @Id
@@ -18,12 +24,18 @@ public class Activity {
     private ActivityType type;
     private boolean visibility;
 
+
+    //eigentlich überflüssig, aber in vielen code teilen noch vorhanden
     @ManyToOne
-    @JoinColumn(name="regular_user_id", referencedColumnName = "id", nullable = false)
-    private RegularUser regularUser;
-    @OneToOne
-    @JoinColumn(name = "activity_track_id", referencedColumnName = "id")
-    private ActivityTrack activityTrack; //Liste der Wegpunkte (min. 2) eine Gpx-Datei pro Aktivität
+    @JoinColumn(name = "regular_user_id", nullable = false)
+    private RegularUser regularUser;  // Verknüpft mit RegularUser über die ID
+
+    @ManyToOne
+    @JoinColumn(name = "user_profile_id")
+    private UserProfile userProfile;
+
+    @OneToMany(mappedBy = "activity", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<ActivityTrack> activityTracks;
 
     //fuer statistics
     private long totalDuration;

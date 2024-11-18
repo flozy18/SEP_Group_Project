@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { AktivitaetService } from "./aktivitaet.service";
-import {ActivityRequest, ActivityType} from "./aktivitaet.interface";
+import { ActivityRequest, ActivityType } from "./aktivitaet.interface";
 
 
 @Component({
@@ -8,7 +8,10 @@ import {ActivityRequest, ActivityType} from "./aktivitaet.interface";
   templateUrl: './aktivität-hinzufügen.html',
   styleUrls: ['./aktivitaet-hinzufügen.css']
 })
+
 export class AktivitaetComponent {
+
+  activityId =
 
   activity: ActivityRequest = {
     activityName: '',

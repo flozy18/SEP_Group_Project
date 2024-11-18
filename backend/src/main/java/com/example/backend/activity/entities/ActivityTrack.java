@@ -1,31 +1,27 @@
 package com.example.backend.activity.entities;
 
 import jakarta.persistence.*;
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlRootElement;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@XmlRootElement(name = "gpx")
+@Getter
+@Setter
 public class ActivityTrack {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-    //khady: wenn ich es richtig verstanden habe ist das die tatsächliche Aktivitätsspur, die die ganzen Punkte enthält
-    @OneToMany
-    @XmlElement(name = "trkpt")
-    private List<GpxPoint> gpxPoints;
+    @OneToMany(mappedBy = "activityTrack", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<GpxPoint> gpxPoints = new ArrayList<>();
 
-    //khady: dementsprechend sollte hier (anstelle der gpxpoint-klasse) die Activity referenziert werden
-    @OneToOne(mappedBy = "activityTrack")
+    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    //@JoinColumn(name = "activity_id", nullable = false)
     private Activity activity;
 }
-

@@ -8,5 +8,5 @@ public class ActivityRequest {
     private String name;
     private ActivityType type;
     private boolean visibility;
+    private Long userId;
 }
-
