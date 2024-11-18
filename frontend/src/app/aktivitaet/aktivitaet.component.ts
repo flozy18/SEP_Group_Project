@@ -11,7 +11,6 @@ import { ActivityRequest, ActivityType } from "./aktivitaet.interface";
 
 export class AktivitaetComponent {
 
-  activityId =
 
   activity: ActivityRequest = {
     activityName: '',
