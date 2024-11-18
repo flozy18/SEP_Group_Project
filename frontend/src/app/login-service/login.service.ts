@@ -26,7 +26,6 @@ export class LoginService {
     return sessionStorage.getItem('userID');
   }
 
-
   // Session löschen
   clearSession(): void {
     sessionStorage.clear();

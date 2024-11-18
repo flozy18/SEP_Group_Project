@@ -17,8 +17,8 @@ public class RegistrationRequest {
     private Role role;
     private String firstName;
     private String lastName;
-    private String height;
-    private String weight;
+    private int height;
+    private double weight;
     private Gender gender;
     private Status status;
     private Date birthday;

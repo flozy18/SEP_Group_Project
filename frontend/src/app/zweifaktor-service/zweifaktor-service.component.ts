@@ -26,13 +26,18 @@ export class ZweifaktorComponent implements OnInit {
 
   onSubmit(): void{
     this.zweifaktorService.onSubmit(this.user).subscribe({
-      next: (response:TwoFactorRequest)=>{
-        console.log("Erfolgreich",response)
-        this.router.navigate(['/aktivitaet']);
+      next: (response: any)=>{
+        if(response.status === 'success'){
+          alert(response.message);
+          this.router.navigate(['/aktivitaet']);
+        } else {
+          console.error("Fehler bei Verifikation: ", response.message);
+          alert("Ein Fehler ist aufgetreten: " + response.message);
+        }
       },
       error:(error)=>{
-        console.log("Nope",error)
-        alert('Nope' + error.error);
+        console.error("Verifikation fehlgeschlagen ", error)
+        alert('Verifikation fehlgeschlagen' + error.error);
       }
     });
 

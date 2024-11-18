@@ -20,11 +20,17 @@ export class LoginServiceComponent {
     if (this.user.username && this.user.password) {
       this.loginService.loginUser(this.user).subscribe({
         next: (response) => {
-          // userID und activityID im SessionStorage speichern
-          this.loginService.setSession(response.userID, response.activityID);
+          // userID im SessionStorage speichern
+        //  this.loginService.setSession(response.userID);
 
-          // Weiterleitung zur nächsten Seite
-          this.router.navigate(['/verify-2fa']);
+          if (response.status === 'success'){
+            alert(response.message);
+            // Weiterleitung zur nächsten Seite
+            this.router.navigate(['/verify-2fa']);
+          } else {
+            console.error("Fehler beim Login: ", response.message);
+            alert("Ein Fehler ist aufgetreten: " + response.message);
+          }
         },
         error: (error) => {
           console.error("Login fehlgeschlagen", error);

@@ -34,26 +34,64 @@ public class UserAccountController {
     }
 
     //user registrieren
+    // Lydie: habs so angepasst, dass Profilbild optional hochgeladen werden kann
     @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> registerUser(
             @RequestPart("registrationRequest") RegistrationRequest registrationRequest,
             @RequestPart(value = "profilePicture", required = false) MultipartFile profilePicture) {
+
         try {
+            // Registrierung durchführen
             userAccountService.registerUser(registrationRequest, profilePicture);
-            return ResponseEntity.ok().body("Registration successful");
+
+            // Erfolgreiche Antwort im JSON-Format
+            return ResponseEntity.ok().body(new ApiResponse("Registration successful", "success"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            // Fehlerbehandlung, Rückgabe einer fehlerhaften JSON-Antwort
+            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error"));
         }
     }
 
+    // Lydie: Eine einfache Antwortklasse für den Erfolg oder Fehler sonst werden die Fehler im Frontend nicht richtig verarbeitet. Sie müssen im JSON Format ankommen
+    public static class ApiResponse {
+        private String message;
+        private String status;
+
+        // Konstruktor
+        public ApiResponse(String message, String status) {
+            this.message = message;
+            this.status = status;
+        }
+
+        // Getter und Setter
+        public String getMessage() {
+            return message;
+        }
+
+        public void setMessage(String message) {
+            this.message = message;
+        }
+
+        public String getStatus() {
+            return status;
+        }
+
+        public void setStatus(String status) {
+            this.status = status;
+        }
+    }
+
+
+
     //user loginUser
+    //Lydie: Habe die richtige Art der Fehlerbehandlung für Daniels Login auch implementiert, damit ich weiter arbbeiten kann
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody LoginRequest loginRequest) {
         try {
             userAccountService.loginUser(loginRequest);
-            return ResponseEntity.ok().body("Login successful");
+            return ResponseEntity.ok().body(new ApiResponse("Login successful", "success"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error"));
         }
     }
 
@@ -63,11 +101,11 @@ public class UserAccountController {
         try {
             boolean isValid = userAccountService.verify2FA(twoFactorRequest);
             if (isValid) {
-                return ResponseEntity.ok().body("2FA verification successful");
+                return ResponseEntity.ok().body(new ApiResponse("2Fa Verification successful", "success"));
             }
             return ResponseEntity.badRequest().body("Invalid 2FA code");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error"));
         }
     }
 

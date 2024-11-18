@@ -7,7 +7,7 @@ import  {TwoFactorRequest} from "./zweifaktor-service.interface";
   providedIn: 'root'
 })
 export class ZweifaktorService {
-  private apiUrl = 'http://localhost:8080/verify-2fa';
+  private apiUrl = 'http://localhost:8080/user/verify-2fa';
 
   constructor(private http: HttpClient) {}
 

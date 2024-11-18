@@ -85,6 +85,7 @@ public class UserAccountService {
         return userAccountRepository.findUserAccountsByUsernameContainingIgnoreCase(username);
     }
 
+    //Lydie habs bisschen umgeschrieben, damit es mit dem Frontend zusammen läuft
     public void registerUser(RegistrationRequest registrationRequest, MultipartFile profilePicture) throws Exception {
         if (userAccountRepository.existsByEmail(registrationRequest.getEmail())) {
             throw new Exception("Die E-Mail existiert bereits.");
@@ -104,8 +105,8 @@ public class UserAccountService {
                 regularUser.setPassword(registrationRequest.getPassword());
                 regularUser.setEmail(registrationRequest.getEmail());
                 regularUser.setRole(registrationRequest.getRole());
-                regularUser.setHeight(Integer.parseInt(registrationRequest.getHeight()));
-                regularUser.setWeight(Integer.parseInt(registrationRequest.getWeight()));
+                regularUser.setHeight(registrationRequest.getHeight());
+                regularUser.setWeight(registrationRequest.getWeight());
                 regularUser.setGender(registrationRequest.getGender());
                 regularUser.setBirthday(registrationRequest.getBirthday());
                 // Profilbild hinzufügen (falls vorhanden)
@@ -118,7 +119,7 @@ public class UserAccountService {
 
             }
 
-            else {
+            else if (registrationRequest.getRole().equals(Role.ADMIN)) {
                 AdminUser adminUser = new AdminUser();
                 adminUser.setFirstName(registrationRequest.getFirstName());
                 adminUser.setLastName(registrationRequest.getLastName());
