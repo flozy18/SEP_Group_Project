@@ -77,7 +77,7 @@ export class UserComponent implements OnInit {
 
   searchQuery: string = '';
   filteredActivities: Activity[] = [];
-  private apiUrl = 'http://localhost:8080/profile';
+  private apiUrl = 'http://localhost:8080/user/profile';
 
   private isAscending = true;
   private sortColumn: number | null = null;
@@ -86,16 +86,16 @@ export class UserComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.getUserIdFromRoute();
+    this.getUserIdFromSessionStorage();
   }
 
-  private getUserIdFromRoute(): void {
-    const userId = this.route.snapshot.paramMap.get('id');
-    if (userId) {
-      const userIdParam = +userId;
+  private getUserIdFromSessionStorage(): void {
+    const storedUserID = sessionStorage.getItem('userID');
+    if (storedUserID) {
+      const userIdParam = +storedUserID; // Konvertiere zu einer Zahl
       this.loadUserData(userIdParam);
     } else {
-      console.error('UserId ist nicht definiert!');
+      console.error('UserId ist nicht im SessionStorage vorhanden!');
     }
   }
 
