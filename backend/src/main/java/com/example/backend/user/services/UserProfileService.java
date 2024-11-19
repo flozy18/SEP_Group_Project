@@ -166,14 +166,4 @@ public class UserProfileService {
                 })
                 .collect(Collectors.toList());
     }
-
-    public UserProfile save(UserProfile userProfile) {
-        return userProfileRepository.save(userProfile);
-    }
 }
-
-
-
-
-
-

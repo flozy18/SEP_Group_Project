@@ -6,8 +6,14 @@ export enum ActivityType{
 }
 
 export interface ActivityRequest{
-  activityName: string | null;
-  activityType: string | null;
+  name: string | null;
+  type: string | null;
   visibility: boolean | null;
-  userID: number | null;
+  userId: number | null;
+}
+
+export interface ApiResponse {
+  message: string;
+  status: string;
+  activityId: string | null;
 }

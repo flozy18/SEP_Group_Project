@@ -1,5 +1,3 @@
-<link rel="stylesheet" href="aktivitaet-hinzufügen.css">
-
 <div class="form-container">
   <h1>Aktivität hinzufügen</h1>
 
@@ -18,13 +16,13 @@
 
     <div class="form-group">
       <label for="activity-name">Name der Aktivität</label>
-      <input type="text" id="activity-name" name="activity-name" [ngModel]="activity.activityName" placeholder="Namen eingeben">
+      <input type="text" id="activity-name" name="activity-name" [(ngModel)]="activity.name" placeholder="Namen eingeben">
     </div>
 
     <div class="form-group">
       <label for="activity-type">Aktivitätstyp wählen</label>
-      <select id="activity-type" name="activity-type" [ngModel]="activity.activityType">
-        <option [ngValue]="'CYCLING'" value="radfahren">Radfahren</option>
+      <select id="activity-type" name="activity-type" [(ngModel)]="activity.type">
+        <option [ngValue]="'CYCLING'">Radfahren</option>
         <option [ngValue]="'RUNNING'">Laufen</option>
         <option [ngValue]="'HIKING'">Wandern</option>
         <option [ngValue]="'WALKING'">Spazierengehen</option>

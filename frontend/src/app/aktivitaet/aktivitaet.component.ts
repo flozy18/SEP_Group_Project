@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { AktivitaetService } from "./aktivitaet.service";
-import { ActivityRequest, ActivityType } from "./aktivitaet.interface";
-import {Router} from "@angular/router";
-
+import { ActivityRequest, ApiResponse } from "./aktivitaet.interface";
+import { Router } from "@angular/router";
 
 @Component({
   selector: 'app-aktivitaet',
@@ -12,32 +11,43 @@ import {Router} from "@angular/router";
 
 export class AktivitaetComponent {
 
-
   activity: ActivityRequest = {
-    activityName: null,
-    activityType: null,
-    visibility: null,
-    userID: null
+    name: '',
+    type: '',
+    visibility: false,
+    userId: null
   };
 
   constructor(private aktivitaetService: AktivitaetService, private router: Router) { }
 
-  createActivity(): void{
+  createActivity(): void {
     // userID aus dem SessionStorage abrufen
     const storedUserID = sessionStorage.getItem('userID');
-    console.log("Aktueller User: ", storedUserID)
+    console.log("Aktueller User: ", storedUserID);
 
-    if(storedUserID) {
+    if (storedUserID) {
       // userID als Zahl in die Aktivität einfügen
-      this.activity.userID = Number(storedUserID);
-      this.aktivitaetService.createActivity(this.activity).subscribe(
-        (activityId: number)=> {
-          this.router.navigate(["/GPX"]), {
-            state: {activityId}
-          }
-        }
-      )
-    }
+      this.activity.userId = Number(storedUserID);
 
+      // Debug-Ausgabe der Aktivität
+      console.log("Aktuelle Aktivität:", this.activity);
+
+      // Sende Aktivität an den Service
+      this.aktivitaetService.createActivity(this.activity).subscribe(
+        (response: ApiResponse) => {
+          console.log("Antwort der API:", response.message);
+          console.log("Erstellte Aktivität ID:", response.activityId);
+
+          // Weiterleitung zur GPX-Seite mit activityId
+          this.router.navigate(["/GPX"], {
+            state: { activityId: response.activityId }
+          });
+        },
+        (error) => {
+          console.error("Fehler bei der Erstellung der Aktivität:", error.error.message);
+        }
+      );
+    }
   }
 }
+

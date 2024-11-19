@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import {Observable} from "rxjs";
-import {ActivityRequest} from "./aktivitaet.interface";
+import { Observable } from "rxjs";
+import { ActivityRequest, ApiResponse } from "./aktivitaet.interface";
 
 @Injectable({
   providedIn: 'root'
@@ -12,8 +12,8 @@ export class AktivitaetService {
   constructor(private http: HttpClient) {}
 
   // Methode zum Senden der Aktivitätsdaten
-  createActivity(activityRequest: ActivityRequest): Observable<number> {
-    return this.http.post<number>(this.apiUrl, activityRequest);
+  createActivity(activityRequest: ActivityRequest): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(this.apiUrl, activityRequest);
   }
 }
 

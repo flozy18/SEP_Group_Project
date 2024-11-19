@@ -2,21 +2,19 @@ package com.example.backend.user.services;
 
 import com.example.backend.user.dto.LoginRequest;
 import com.example.backend.user.dto.RegistrationRequest;
-import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.dto.TwoFactorRequest;
-import com.example.backend.user.repositories.UserAccountRepository;
 import com.example.backend.user.entities.AdminUser;
 import com.example.backend.user.entities.RegularUser;
-import com.example.backend.user.entities.enums.Role;
 import com.example.backend.user.entities.UserAccount;
+import com.example.backend.user.entities.UserProfile;
+import com.example.backend.user.entities.enums.Role;
 import com.example.backend.user.entities.enums.Status;
+import com.example.backend.user.repositories.UserAccountRepository;
 import com.example.backend.user.repositories.UserProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -25,14 +23,15 @@ public class UserAccountService {
     private final UserAccountRepository userAccountRepository;
     private final MailService mailService;
     private final UserProfileService userProfileService;
+    private final UserProfileRepository userProfileRepository;
 
 
     @Autowired
-    public UserAccountService(UserAccountRepository userAccountRepository, MailService mailService, UserProfileService userProfileService) {
+    public UserAccountService(UserAccountRepository userAccountRepository, MailService mailService, UserProfileService userProfileService, UserProfileRepository userProfileRepository) {
         this.mailService = mailService;
         this.userAccountRepository = userAccountRepository;
         this.userProfileService = userProfileService;
-
+        this.userProfileRepository = userProfileRepository;
     }
 
     public List<UserAccount> getAllUserAccounts() {
@@ -48,7 +47,7 @@ public class UserAccountService {
     }
 
 
-    //Lydie: Rückgabe der ID wegen session storage
+    //Lydie: Anpassung für Rückgabe der ID wegen session storage, vorher war void
     public Long loginUser(LoginRequest loginRequest) throws Exception {
         if (userAccountRepository.existsByUsername(loginRequest.getUsername())) {
             UserAccount userAccount = userAccountRepository.findUserAccountByUsername(loginRequest.getUsername());
@@ -76,68 +75,95 @@ public class UserAccountService {
             userAccount.setStatus(Status.ONLINE);
             userAccountRepository.save(userAccount);
             return true;
-        }
-        else if (userAccount.getSecurityCode().equals(twoFactorRequest.getSecurityCode())) {
+        } else if (userAccount.getSecurityCode().equals(twoFactorRequest.getSecurityCode())) {
             userAccount.setStatus(Status.ONLINE);
             userAccountRepository.save(userAccount);
             return true;
-        }
-        else {
+        } else {
             return false;
         }
     }
 
-
-
-    //Lydie habs bisschen umgeschrieben, damit es mit dem Frontend zusammen läuft
     public void registerUser(RegistrationRequest registrationRequest, MultipartFile profilePicture) throws Exception {
         if (userAccountRepository.existsByEmail(registrationRequest.getEmail())) {
             throw new Exception("Die E-Mail existiert bereits.");
-        }
-        else if (userAccountRepository.existsByUsername(registrationRequest.getUsername())) {
+        } else if (userAccountRepository.existsByUsername(registrationRequest.getUsername())) {
             throw new Exception("Der Username existiert bereits.");
-        }
-        else {
-            UserProfile userProfile = new UserProfile();
-            userProfileService.save(userProfile); // Speichert das UserProfile, falls nötig
+        } else {
 
             if (registrationRequest.getRole().equals(Role.REGULAR)) {
                 RegularUser regularUser = new RegularUser();
+
                 regularUser.setFirstName(registrationRequest.getFirstName());
                 regularUser.setLastName(registrationRequest.getLastName());
                 regularUser.setUsername(registrationRequest.getUsername());
                 regularUser.setPassword(registrationRequest.getPassword());
                 regularUser.setEmail(registrationRequest.getEmail());
                 regularUser.setRole(registrationRequest.getRole());
-                regularUser.setHeight(registrationRequest.getHeight());
-                regularUser.setWeight(registrationRequest.getWeight());
                 regularUser.setGender(registrationRequest.getGender());
+                regularUser.setWeight(registrationRequest.getWeight());
+                regularUser.setHeight(registrationRequest.getHeight());
                 regularUser.setBirthday(registrationRequest.getBirthday());
                 // Profilbild hinzufügen (falls vorhanden)
                 if (profilePicture != null && !profilePicture.isEmpty()) {
                     regularUser.setProfilePicture(profilePicture.getBytes());
                 }
                 regularUser.setStatus(Status.OFFLINE);
+                //speichern von regular User
+                userAccountRepository.save(regularUser);
+
+                UserProfile userProfile = new UserProfile();
+                userProfile.setUserAccount(regularUser);
+                userProfile.setUsername(regularUser.getUsername());
+                userProfile.setEmail(regularUser.getEmail());
+                userProfile.setRole(regularUser.getRole());
+                userProfile.setFirstName(regularUser.getFirstName());
+                userProfile.setLastName(regularUser.getLastName());
+                userProfile.setHeight(regularUser.getHeight());
+                userProfile.setWeight(regularUser.getWeight());
+                userProfile.setGender(regularUser.getGender());
+                userProfile.setBirthday(regularUser.getBirthday());
+
+                //user profile speichern und mit user vernküpfen
+                userProfileRepository.save(userProfile);
+
+                //referenz im regular user und nochmal speichern
                 regularUser.setUserProfile(userProfile);
                 userAccountRepository.save(regularUser);
 
-            }
-
-            else if (registrationRequest.getRole().equals(Role.ADMIN)) {
+            } else {
                 AdminUser adminUser = new AdminUser();
+
                 adminUser.setFirstName(registrationRequest.getFirstName());
                 adminUser.setLastName(registrationRequest.getLastName());
                 adminUser.setUsername(registrationRequest.getUsername());
                 adminUser.setPassword(registrationRequest.getPassword());
                 adminUser.setEmail(registrationRequest.getEmail());
                 adminUser.setRole(registrationRequest.getRole());
+
                 // Profilbild hinzufügen (falls vorhanden)
                 if (profilePicture != null && !profilePicture.isEmpty()) {
                     adminUser.setProfilePicture(profilePicture.getBytes());
                 }
                 adminUser.setStatus(Status.OFFLINE);
+                //adminUser.setUserProfile(userProfile);
+                userAccountRepository.save(adminUser);
+
+                UserProfile userProfile = new UserProfile();
+                userProfile.setUserAccount(adminUser);
+                userProfile.setUsername(adminUser.getUsername());
+                userProfile.setEmail(adminUser.getEmail());
+                userProfile.setRole(adminUser.getRole());
+                userProfile.setFirstName(adminUser.getFirstName());
+                userProfile.setLastName(adminUser.getLastName());
+
+                //user profile speichern und mit user vernküpfen
+                userProfileRepository.save(userProfile);
+
+                //referenz im regular user und nochmal speichern
                 adminUser.setUserProfile(userProfile);
                 userAccountRepository.save(adminUser);
+
             }
         }
     }

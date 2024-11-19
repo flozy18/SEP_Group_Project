@@ -29,7 +29,8 @@ public class ActivityService {
         this.userProfileRepository = UserProfileRepository;
     }
 
-    public void createActivity(ActivityRequest activityRequest) throws Exception {
+    //Lydie: Anpassung
+    public Long createActivity(ActivityRequest activityRequest) throws Exception {
 
         //man kann unendlich aktivitäten erstellen auch mit gleichem namen
         //aktivität erstellen
@@ -52,7 +53,10 @@ public class ActivityService {
         activity.setTotalHeightGain(0.0);
         activity.setAvgSpeed(0.0);
         activity.setCaloriesBurned(0.0);
-        activityRepository.save(activity);
+
+        // Aktivität speichern und ID zurückgeben
+        Activity savedActivity = activityRepository.save(activity);
+        return savedActivity.getId();
     }
 
     //aktivity nach Name suchen
