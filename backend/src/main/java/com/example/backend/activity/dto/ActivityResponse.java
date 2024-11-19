@@ -15,3 +15,4 @@ public class ActivityResponse {
     private ActivityType type;
     private boolean visibility;
 }
+

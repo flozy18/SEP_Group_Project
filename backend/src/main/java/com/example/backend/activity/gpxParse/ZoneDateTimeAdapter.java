@@ -17,23 +17,7 @@ public class ZoneDateTimeAdapter extends XmlAdapter<String, ZonedDateTime> {
     }
 
     @Override
-    public String marshal(ZonedDateTime v) throws Exception {
+    public String marshal(ZonedDateTime v) {
         return v.format(DateTimeFormatter.ISO_DATE_TIME);
     }
-
-    /*
-// ISO 8601 Format (Standard von ZonedDateTime)
-private static final DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE_TIME;
-
-@Override
-public ZonedDateTime unmarshal(String v) throws Exception {
-    return ZonedDateTime.parse(v, formatter);
-}
-
-@Override
-public String marshal(ZonedDateTime v) throws Exception {
-    return v != null ? v.format(formatter) : null;
-}
-
-     */
 }

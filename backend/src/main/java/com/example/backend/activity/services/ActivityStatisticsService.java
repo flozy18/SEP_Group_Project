@@ -1,47 +1,70 @@
 package com.example.backend.activity.services;
 
 import com.example.backend.activity.entities.Activity;
+import com.example.backend.activity.entities.ActivityTrack;
 import com.example.backend.activity.entities.GpxPoint;
 import com.example.backend.activity.entities.enums.ActivityType;
 import com.example.backend.activity.repositories.ActivityRepository;
+import com.example.backend.activity.repositories.GpxPointRepository;
 import io.jenetics.jpx.Length;
 import io.jenetics.jpx.WayPoint;
 import io.jenetics.jpx.geom.Geoid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+@Slf4j
 @Service
 public class ActivityStatisticsService {
 
-    @Autowired
-    private ActivityRepository activityRepository;
+    private final GpxPointRepository gpxPointRepository;
+    private final ActivityRepository activityRepository;
+
+    public ActivityStatisticsService(GpxPointRepository gpxPointRepository, ActivityRepository activityRepository) {
+        this.gpxPointRepository = gpxPointRepository;
+        this.activityRepository = activityRepository;
+    }
 
     // Methode, die alle Statistik-Berechnungen ausführt und die Ergebnisse speichert
-    public void calculateAndSaveStatistics(List<GpxPoint> activityTrack, Activity activity, double weight) {
-        if (activityTrack == null || activityTrack.isEmpty()) {
-            throw new IllegalArgumentException("Activity track darf nicht leer sein.");
+    public void calculateAndSaveStatistics(Long activityId, ActivityTrack activityTrack, double weight) {
+
+        //daniel: aktivität aus db suchen
+        Activity activity = activityRepository.findActivityById(activityId);
+        //.orElseThrow(() -> new IllegalArgumentException("Aktivität nicht gefunden"));
+        log.debug("Found activity: {}", activity);
+        activityTrack.setActivity(activity);
+
+        // Lade die GPX-Punkte anhand des Activity-Tracks
+        List<GpxPoint> gpxPoints = gpxPointRepository.findByActivityTrackId(activityTrack.getId());
+
+        if (gpxPoints == null || gpxPoints.isEmpty()) {
+            throw new IllegalArgumentException("Keine GPX-Punkte gefunden.");
         }
 
-        double totalDistance = calculateDistance(activityTrack);
-        long totalDuration = calculateTotalDuration(activityTrack);
+        double totalDistance = calculateDistance(gpxPoints);
+        long totalDuration = calculateTotalDuration(gpxPoints);
         double avgSpeed = calculateAverageSpeed(totalDistance, totalDuration);
         double totalCalories = calculateCaloriesBurned(activity.getType(), totalDuration, weight);
+        //@daniel:ich habe hier geändert
+        double totalheightGain=calculateElevationDifference(gpxPoints.getFirst(),gpxPoints.getLast());
 
+        //@ayham: noch totalHeightGain methode ergänzen, aber nur falls noch zeit
         activity.setTotalDistance(totalDistance);
         activity.setTotalDuration(totalDuration);
         activity.setAvgSpeed(avgSpeed);
         activity.setCaloriesBurned(totalCalories);
+        ////@daniel:ich habe hier geändert
+        activity.setTotalHeightGain(totalheightGain);
 
         activityRepository.save(activity);
     }
 
     // Calculate the distance between two ActivityTrack points using Geoid.WGS84
     public double calculateDistance(List<GpxPoint> activityTrack) {
-        if (activityTrack==null|| activityTrack.size() < 2) {
+        if (activityTrack == null || activityTrack.size() < 2) {
             return 0.0;
         }
 
@@ -64,14 +87,17 @@ public class ActivityStatisticsService {
         ZonedDateTime endTime = activityTrack.get(activityTrack.size() - 1).getTimestamp();
         return ChronoUnit.SECONDS.between(startTime, endTime);
     }
-    ////Calculate the elevation difference between two points
+
+    /// /Calculate the elevation difference between two points
     public double calculateElevationDifference(GpxPoint point1, GpxPoint point2) {
         return point2.getElevation() - point1.getElevation();
     }
+
     //
     public ZonedDateTime getActivityTimestamp(List<GpxPoint> gpxPoints) {
         return gpxPoints.getFirst().getTimestamp();
     }
+
     // Calculate the average speed
     public double calculateAverageSpeed(double totalDistance, long totalDuration) {
         return totalDuration > 0 ? (totalDistance / 1000) / (totalDuration / 3600.0) : 0.0;
@@ -99,3 +125,4 @@ public class ActivityStatisticsService {
         return (totalDuration / 60.0) * (met * 3.5 * weight) / 200.0;
     }
 }
+

@@ -18,13 +18,11 @@ public class ActivityController {
 
     private final ActivityService activityService;
     private final ActivityGpxService activityGpxService;
-    private final ActivityStatisticsService activityStatisticsService;
 
     @Autowired
     public ActivityController(ActivityService activityService, ActivityGpxService activityGpxService, ActivityStatisticsService activityStatisticsService) {
         this.activityService = activityService;
         this.activityGpxService = activityGpxService;
-        this.activityStatisticsService = activityStatisticsService;
     }
 
 
@@ -39,7 +37,8 @@ public class ActivityController {
         }
     }
 
-    //gpx datei hinzufügen zur activity
+
+    //gpx datei hinzufügen zur activity und statistics berechnen
     @PostMapping("/uploadGpx")
     public ResponseEntity<String> uploadGpx(@RequestParam Long userId, @RequestParam Long activityId, @RequestParam("gpxTrack") MultipartFile gpxTrack) {
         try {
@@ -50,22 +49,9 @@ public class ActivityController {
         }
     }
 
-    //statistics hinzufügen zur activity
-    //Khady: ich denke dass dieser Endpunkt garnicht nötig ist. die Statistiken sollten am besten direkt berechnet und gespeichert werden,
-    // wenn die Gpx-Datei hochgeladen wird also lieber aus dem gpxservice heraus die methode im statisticsservice aufrufen,
-    // die dann die ganzen berechnungsmethoden aufruft oderso
-//    @PostMapping("/statistics")
-//    public ResponseEntity<?> statistics(@RequestParam Long id) {
-//        try {
-//            // methode anpassen in statisticsservice
-//            //  activityStatisticsService.statistics(id);
-//        return ResponseEntity.ok().body("Die Aktivitätsstatistiken wurden erstellt");
-//        } catch (Exception e) {
-//            return ResponseEntity.badRequest().body(e.getMessage());
-//        }
-//    }
 
-    //activity nach id suchen
+
+    //activity nach id suchen (nur einen kleinen teil)
     @GetMapping("/getActivity/{activityId}")
     public ResponseEntity<ActivityResponse> getActivityById(@PathVariable Long activityId) {
         try {
@@ -76,16 +62,18 @@ public class ActivityController {
         }
     }
 
-    //activity nach name suchen
-    @GetMapping("/getByName")
-    public ResponseEntity<Activity> getActivityByName(@RequestParam String activityName) {
+    //activity nach name suchen (nur einen kleinen teil)
+    @GetMapping("/findActivity")
+    public ResponseEntity<ActivityResponse> findActivity(@RequestParam String activityName) {
         try {
-            Activity activity = activityService.findActivityByActivityName(activityName);
-            return ResponseEntity.ok(activity);
+            ActivityResponse activityDTO2 = activityService.findActivityByActivityName(activityName);
+            return ResponseEntity.ok(activityDTO2);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
     }
+
+
 
     // TEST METHODEN
     //zum testen des controllers mit GET

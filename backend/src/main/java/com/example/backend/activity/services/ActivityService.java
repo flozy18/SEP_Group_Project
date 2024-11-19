@@ -8,24 +8,19 @@ import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.repositories.UserAccountRepository;
 import com.example.backend.user.repositories.UserProfileRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
-
+@Slf4j
 @Service
 @Transactional
 public class ActivityService {
 
-    @Autowired
+    final UserProfileRepository userProfileRepository;
     private final ActivityRepository activityRepository;
-
-    @Autowired
     private final UserAccountRepository userAccountRepository;
-
-    @Autowired final UserProfileRepository userProfileRepository;
 
     @Autowired
     public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository) {
@@ -35,59 +30,53 @@ public class ActivityService {
     }
 
     public void createActivity(ActivityRequest activityRequest) throws Exception {
-        if (activityRepository.existsByName(activityRequest.getName())) {
-            throw new Exception("Aktivität mit dem gleichen Namen existiert bereits.");
-        } else {
 
-            //aktivität erstellen
-            Activity activity = new Activity();
-            activity.setName(activityRequest.getName());
-            activity.setType(activityRequest.getType());
-            activity.setVisibility(activityRequest.isVisibility());
+        //man kann unendlich aktivitäten erstellen auch mit gleichem namen
+        //aktivität erstellen
+        Activity activity = new Activity();
+        activity.setName(activityRequest.getName());
+        activity.setType(activityRequest.getType());
+        activity.setVisibility(activityRequest.isVisibility());
 
-            // Finde den User, caste user und setzt user in activity
-            UserAccount userAccount = userAccountRepository.findUserAccountById(activityRequest.getUserId());
-            RegularUser regularUser = (RegularUser) userAccount;
-            activity.setRegularUser(regularUser);
+        // Finde den User, caste user zu regular user und setzt user in activity
+        UserAccount userAccount = userAccountRepository.findUserAccountById(activityRequest.getUserId());
+        RegularUser regularUser = (RegularUser) userAccount;
+        activity.setRegularUser(regularUser);
 
-            //Initialisiere statistics variablen
-            activity.setTotalDuration(0);
-            activity.setTotalDistance(0.0);
-            activity.setTotalHeightGain(0.0);
-            activity.setAvgSpeed(0.0);
-            activity.setCaloriesBurned(0.0);
-            activityRepository.save(activity);
+        //userprofile zu activity hinzufügen
+        activity.setUserProfile(userAccount.getUserProfile());
 
-        }
+        //Initialisiere statistics variablen
+        activity.setTotalDuration(0);
+        activity.setTotalDistance(0.0);
+        activity.setTotalHeightGain(0.0);
+        activity.setAvgSpeed(0.0);
+        activity.setCaloriesBurned(0.0);
+        activityRepository.save(activity);
     }
 
-    public Activity findActivityByActivityName(String activityName) {
-        return activityRepository.findActivityByName(activityName);
-    }
-
-    public List<Activity> searchActivities(String activityName) {
-        return activityRepository.findActivityByNameContainingIgnoreCase(activityName);
+    //aktivity nach Name suchen
+    //nicht wichtig, nur zum testen ob was gespeichert wird
+    public ActivityResponse findActivityByActivityName(String activityName) {
+        Activity activity = activityRepository.findActivityByName(activityName);
+        ActivityResponse response = new ActivityResponse();
+        response.setName(activity.getName());
+        response.setVisibility(activity.isVisibility());
+        response.setType(activity.getType());
+        return response;
     }
 
     // Aktivität nach ID suchen
+    //nicht wichtig, nur zum testen ob was gespeichert wird
     public ActivityResponse findActivityById(Long activityId) throws Exception {
         Activity activity = activityRepository.findById(activityId)
                 .orElseThrow(() -> new Exception("Aktivität mit der ID " + activityId + " wurde nicht gefunden"));
         // Beispiel: Füge die Daten der Aktivität in eine Liste
-        ActivityResponse dto = new ActivityResponse();
-        dto.setName(activity.getName());
-        dto.setVisibility(activity.isVisibility());
-        dto.setType(activity.getType());
-        return dto;
+        ActivityResponse response = new ActivityResponse();
+        response.setName(activity.getName());
+        response.setVisibility(activity.isVisibility());
+        response.setType(activity.getType());
+        return response;
     }
 
-    // Methode zum Abrufen aller Aktivitäten
-    public List<Activity> getAllActivities() {
-        return activityRepository.findAll();
-    }
-
-    // Methode zum Abrufen einer Aktivität nach ID
-    public Optional<Activity> getActivityById(Long id) {
-        return activityRepository.findById(id);
-    }
 }

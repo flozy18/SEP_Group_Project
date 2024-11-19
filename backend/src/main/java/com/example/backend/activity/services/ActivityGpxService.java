@@ -9,6 +9,8 @@ import com.example.backend.activity.gpxParse.Track;
 import com.example.backend.activity.gpxParse.TrackSegment;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.activity.repositories.ActivityTrackRepository;
+import com.example.backend.user.entities.UserAccount;
+import com.example.backend.user.repositories.UserAccountRepository;
 import jakarta.transaction.Transactional;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
@@ -29,16 +31,20 @@ public class ActivityGpxService {
 
     private final ActivityRepository activityRepository;
     private final ActivityTrackRepository activityTrackRepository;
+    private final ActivityStatisticsService activityStatisticsService;
+    private final UserAccountRepository userAccountRepository;
 
     @Autowired
-    public ActivityGpxService(ActivityRepository activityRepository, ActivityTrackRepository activityTrackRepository) {
+    public ActivityGpxService(ActivityRepository activityRepository, ActivityTrackRepository activityTrackRepository, ActivityStatisticsService activityStatisticsService, UserAccountRepository userAccountRepository) {
         this.activityRepository = activityRepository;
         this.activityTrackRepository = activityTrackRepository;
+        this.activityStatisticsService = activityStatisticsService;
+        this.userAccountRepository = userAccountRepository;
     }
 
     // erstelle activityTrack objekte
     @Transactional
-    public void createTrackFromGpx(Long userId, Long activityId, MultipartFile gpxTrack) throws IOException {
+    public void createTrackFromGpx(Long userId, Long activityId, MultipartFile gpxTrack) throws Exception {
         log.debug("Start processing GPX upload for activityId: {}", activityId);
 
         //methode aufrufen für parsen
@@ -57,6 +63,10 @@ public class ActivityGpxService {
 
         activityTrackRepository.save(activityTrack);
         log.debug("ActivityTrack saved with activity: {}", activityTrack);
+
+        UserAccount userAccount = userAccountRepository.findUserAccountById(userId);
+        double userWeight = userAccount.getUserProfile().getWeight();
+        activityStatisticsService.calculateAndSaveStatistics(activityId, activityTrack, userWeight);
     }
 
     // GPX-File parsen mit JAXB

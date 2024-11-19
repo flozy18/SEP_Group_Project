@@ -5,6 +5,7 @@ import com.example.backend.activity.entities.ActivitySummary;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.activity.repositories.ActivitySummaryRepository;
 import com.example.backend.user.entities.UserAccount;
+import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.repositories.UserAccountRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,15 +27,40 @@ public class ActivitySummaryService {
         this.userAccountRepository = userAccountRepository;
     }
 
-    //diese methode soll dann aufgerufen werden wenn nach dem userprofil gefragt wird also im userprofile service
-
+    //gebe genau das summary für den user zurück
     public ActivitySummary getActivitySummaryForUser(Long userId) {
         List<Activity> activities = activityRepository.getActivitiesByRegularUserId(userId);
 
+        // schonmal leeres activitySummary zurückgeben, falls keine activity vorhanden
         if (activities.isEmpty()) {
-            return new ActivitySummary(); // Leere Zusammenfassung zurückgeben
+            return new ActivitySummary();
         }
 
+        //activity summary wird bei jedem aufruf des userprofil berechnet
+        ActivitySummary summary = calculateActivitySummary(activities);
+
+        // suche nach userAccount mit userId
+        UserAccount userAccount = userAccountRepository.findUserAccountById(userId);
+        if (userAccount == null) {
+            throw new EntityNotFoundException("UserAccount not found for userId: " + userId);
+        }
+
+        // Beziehungen setzen
+        UserProfile userProfile = userAccount.getUserProfile();
+        summary.setUserProfile(userProfile);
+
+        // Speichern und zurückgeben
+        ActivitySummary savedSummary = activitySummaryRepository.save(summary);
+        userProfile.setActivitySummary(savedSummary);
+
+        return savedSummary;
+    }
+
+    //berechnet die gesamtstatistiken
+    private ActivitySummary calculateActivitySummary(List<Activity> activities) {
+        ActivitySummary summary = new ActivitySummary();
+
+        // mappe die werte aus allen aktivitäten und berechne den durchschnitt/maximum/summe
         long totalDuration = activities.stream().mapToLong(Activity::getTotalDuration).sum();
         double totalDistance = activities.stream().mapToDouble(Activity::getTotalDistance).sum();
         double totalCalories = activities.stream().mapToDouble(Activity::getCaloriesBurned).sum();
@@ -42,7 +68,7 @@ public class ActivitySummaryService {
         double maxAverageSpeed = activities.stream().mapToDouble(Activity::getAvgSpeed).max().orElse(0);
         double totalElevation = activities.stream().mapToDouble(Activity::getTotalHeightGain).sum();
 
-        ActivitySummary summary = new ActivitySummary();
+        //setze die einzelnen werte in die in eine instanz von activitySummary
         summary.setTotalDuration(totalDuration);
         summary.setTotalDistance(totalDistance);
         summary.setAverageSpeed(avgSpeed);
@@ -51,16 +77,8 @@ public class ActivitySummaryService {
         summary.setMaxAverageSpeed(maxAverageSpeed);
         summary.setTotalElevation(totalElevation);
 
-        // Korrekte Verwendung des Repositories
-        UserAccount userAccount = userAccountRepository.findUserAccountById(userId);
-
-        if (userAccount == null) {
-            throw new EntityNotFoundException("UserAccount not found for userId: " + userId);
-        }
-
-        summary.setUserProfile(userAccount.getUserProfile());
-
-        return activitySummaryRepository.save(summary);
+        return summary;
     }
-
 }
+
+
