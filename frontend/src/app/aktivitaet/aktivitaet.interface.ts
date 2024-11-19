@@ -6,7 +6,8 @@ export enum ActivityType{
 }
 
 export interface ActivityRequest{
-  activityName: string,
-  activityType: string
-  visibility: boolean
+  activityName: string | null;
+  activityType: string | null;
+  visibility: boolean | null;
+  userID: number | null;
 }

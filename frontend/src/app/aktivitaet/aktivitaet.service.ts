@@ -12,8 +12,8 @@ export class AktivitaetService {
   constructor(private http: HttpClient) {}
 
   // Methode zum Senden der Aktivitätsdaten
-  createActivity(activityRequest: ActivityRequest): Observable<ActivityRequest> {
-    return this.http.post<ActivityRequest>(this.apiUrl, activityRequest);
+  createActivity(activityRequest: ActivityRequest): Observable<number> {
+    return this.http.post<number>(this.apiUrl, activityRequest);
   }
 }
 
