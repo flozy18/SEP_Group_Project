@@ -103,8 +103,9 @@ public class UserAccountController {
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody LoginRequest loginRequest) {
         try {
-            userAccountService.loginUser(loginRequest);
-            return ResponseEntity.ok().body(new ApiResponse("Login successful", "success", null));
+           // userAccountService.loginUser(loginRequest);
+            Long userID = userAccountService.loginUser(loginRequest);
+            return ResponseEntity.ok().body(new ApiResponse("Login successful", "success", Long.toString(userID) ));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error", null));
         }

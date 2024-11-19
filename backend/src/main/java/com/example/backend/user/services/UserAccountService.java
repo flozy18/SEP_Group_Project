@@ -44,6 +44,7 @@ public class UserAccountService {
         return userAccountRepository.findUserAccountByUsername(username);
     }
 
+    //Lydie: Rückgabe der ID
     public Long loginUser(LoginRequest loginRequest) throws Exception {
         if (userAccountRepository.existsByUsername(loginRequest.getUsername())) {
             UserAccount userAccount = userAccountRepository.findUserAccountByUsername(loginRequest.getUsername());

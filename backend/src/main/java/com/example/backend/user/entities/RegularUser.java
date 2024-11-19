@@ -13,14 +13,14 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-public class
-RegularUser extends UserAccount {
+public class RegularUser extends UserAccount {
 
     private Date birthday;
     private int height;
     private double weight;
     @Enumerated(EnumType.STRING)
     private Gender gender;
+
     @OneToMany(mappedBy = "regularUser")
     private List<Activity> activities;
 }
