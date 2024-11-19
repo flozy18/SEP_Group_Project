@@ -43,11 +43,20 @@ export class UploadGpxDataComponent implements OnInit {
       const formData = new FormData();
 
       // Die gpx-Datei zum FormData hinzufügen
-      formData.append('gpxActivityTrack', this.gpxActivityTrack);
+      formData.append('gpxTrack', this.gpxActivityTrack);
 
       // Falls activityId vorhanden, ebenfalls zum FormData hinzufügen
       if (this.activityId) {
         formData.append('activityId', this.activityId);
+      }
+
+      // Lydie: Füge userId aus sessionStorage hinzu
+      const storedUserID = sessionStorage.getItem('userID');
+      if (storedUserID) {
+        formData.append('userId', storedUserID);
+      } else {
+        console.error('Fehler: userID ist nicht im SessionStorage gespeichert.');
+        return; // Abbrechen, falls userId fehlt
       }
 
       // Hier sendest du die FormData zusammen mit der gpx-Datei an das Backend
