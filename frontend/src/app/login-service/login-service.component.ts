@@ -21,7 +21,8 @@ export class LoginServiceComponent {
       this.loginService.loginUser(this.user).subscribe({
         next: (response) => {
           // userID im SessionStorage speichern
-        //  this.loginService.setSession(response.userID);
+          this.loginService.setSession(response.userID);
+          console.log("aktueller User: ", response.userID)
 
           if (response.status === 'success'){
             alert(response.message);

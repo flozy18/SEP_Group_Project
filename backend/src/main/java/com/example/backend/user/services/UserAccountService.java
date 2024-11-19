@@ -44,11 +44,12 @@ public class UserAccountService {
         return userAccountRepository.findUserAccountByUsername(username);
     }
 
-    public void loginUser(LoginRequest loginRequest) throws Exception {
+    public Long loginUser(LoginRequest loginRequest) throws Exception {
         if (userAccountRepository.existsByUsername(loginRequest.getUsername())) {
             UserAccount userAccount = userAccountRepository.findUserAccountByUsername(loginRequest.getUsername());
             if (loginRequest.getPassword().equals(userAccount.getPassword())) {
                 this.send2FAEmail(userAccount);
+                return userAccount.getId();
             } else {
                 throw new Exception("Das Passwort ist falsch!");
             }

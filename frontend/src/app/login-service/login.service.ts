@@ -17,7 +17,7 @@ export class LoginService {
   }
 
   // Daten im SessionStorage speichern
-  setSession(userID: string, activityID: string): void {
+  setSession(userID: string): void {
     sessionStorage.setItem('userID', userID);
   }
 

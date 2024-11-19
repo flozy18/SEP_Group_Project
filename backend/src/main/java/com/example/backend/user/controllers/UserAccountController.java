@@ -2,6 +2,7 @@ package com.example.backend.user.controllers;
 
 import com.example.backend.user.dto.LoginRequest;
 import com.example.backend.user.dto.RegistrationRequest;
+import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.dto.TwoFactorRequest;
 import com.example.backend.user.services.UserAccountService;
@@ -45,25 +46,27 @@ public class UserAccountController {
             userAccountService.registerUser(registrationRequest, profilePicture);
 
             // Erfolgreiche Antwort im JSON-Format
-            return ResponseEntity.ok().body(new ApiResponse("Registration successful", "success"));
+            return ResponseEntity.ok().body(new ApiResponse("Registration successful", "success", null));
         } catch (Exception e) {
             // Fehlerbehandlung, Rückgabe einer fehlerhaften JSON-Antwort
-            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error"));
+            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error", null));
         }
     }
 
     // Lydie: Eine einfache Antwortklasse für den Erfolg oder Fehler sonst werden die Fehler im Frontend nicht richtig verarbeitet. Sie müssen im JSON Format ankommen
-    public static class ApiResponse {
+    public class ApiResponse {
         private String message;
         private String status;
+        private String userID; // Neue Eigenschaft für die userID
 
         // Konstruktor
-        public ApiResponse(String message, String status) {
+        public ApiResponse(String message, String status, String userID) {
             this.message = message;
             this.status = status;
+            this.userID = userID;
         }
 
-        // Getter und Setter
+        // Getter und Setter für message
         public String getMessage() {
             return message;
         }
@@ -72,6 +75,7 @@ public class UserAccountController {
             this.message = message;
         }
 
+        // Getter und Setter für status
         public String getStatus() {
             return status;
         }
@@ -79,19 +83,30 @@ public class UserAccountController {
         public void setStatus(String status) {
             this.status = status;
         }
+
+        // Getter und Setter für userID
+        public String getUserID() {
+            return userID;
+        }
+
+        public void setUserID(String userID) {
+            this.userID = userID;
+        }
     }
+
 
 
 
     //user loginUser
     //Lydie: Habe die richtige Art der Fehlerbehandlung für Daniels Login auch implementiert, damit ich weiter arbbeiten kann
+    // hab dsa für den userID Storage auch eingefügt
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody LoginRequest loginRequest) {
         try {
             userAccountService.loginUser(loginRequest);
-            return ResponseEntity.ok().body(new ApiResponse("Login successful", "success"));
+            return ResponseEntity.ok().body(new ApiResponse("Login successful", "success", null));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error"));
+            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error", null));
         }
     }
 
@@ -101,11 +116,11 @@ public class UserAccountController {
         try {
             boolean isValid = userAccountService.verify2FA(twoFactorRequest);
             if (isValid) {
-                return ResponseEntity.ok().body(new ApiResponse("2Fa Verification successful", "success"));
+                return ResponseEntity.ok().body(new ApiResponse("2Fa Verification successful", "success", null));
             }
             return ResponseEntity.badRequest().body("Invalid 2FA code");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error"));
+            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error", null));
         }
     }
 
