@@ -10,6 +10,7 @@ import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.enums.Role;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.entities.enums.Status;
+import com.example.backend.user.repositories.UserProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,11 +26,13 @@ public class UserAccountService {
     private final MailService mailService;
     private final UserProfileService userProfileService;
 
+
     @Autowired
     public UserAccountService(UserAccountRepository userAccountRepository, MailService mailService, UserProfileService userProfileService) {
         this.mailService = mailService;
         this.userAccountRepository = userAccountRepository;
         this.userProfileService = userProfileService;
+
     }
 
     public List<UserAccount> getAllUserAccounts() {
@@ -44,7 +47,8 @@ public class UserAccountService {
         return userAccountRepository.findUserAccountByUsername(username);
     }
 
-    //Lydie: Rückgabe der ID
+
+    //Lydie: Rückgabe der ID wegen session storage
     public Long loginUser(LoginRequest loginRequest) throws Exception {
         if (userAccountRepository.existsByUsername(loginRequest.getUsername())) {
             UserAccount userAccount = userAccountRepository.findUserAccountByUsername(loginRequest.getUsername());
@@ -83,9 +87,7 @@ public class UserAccountService {
         }
     }
 
-    public List<UserAccount> searchUserAccounts(String username) {
-        return userAccountRepository.findUserAccountsByUsernameContainingIgnoreCase(username);
-    }
+
 
     //Lydie habs bisschen umgeschrieben, damit es mit dem Frontend zusammen läuft
     public void registerUser(RegistrationRequest registrationRequest, MultipartFile profilePicture) throws Exception {

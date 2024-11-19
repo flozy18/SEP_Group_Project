@@ -25,7 +25,8 @@ public abstract class UserAccount {
     @Enumerated(EnumType.STRING)
     private Status status;
     private byte[] profilePicture;
-    @OneToOne
-    @JoinColumn(name = "user_profile_id", referencedColumnName = "id", nullable = false)
+
+    @OneToOne(mappedBy = "userAccount", cascade = CascadeType.ALL)
     private UserProfile userProfile;
+
 }

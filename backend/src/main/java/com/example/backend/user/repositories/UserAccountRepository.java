@@ -10,8 +10,12 @@ import java.util.List;
 public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
 
     UserAccount findUserAccountById(Long id);
+
     UserAccount findUserAccountByUsername(String username);
+
     List<UserAccount> findUserAccountsByUsernameContainingIgnoreCase(String username);
+
     boolean existsByEmail(String email);
+
     boolean existsByUsername(String username);
 }

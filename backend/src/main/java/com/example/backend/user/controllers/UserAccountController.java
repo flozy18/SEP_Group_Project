@@ -1,10 +1,8 @@
 package com.example.backend.user.controllers;
 
-import com.example.backend.user.dto.LoginRequest;
-import com.example.backend.user.dto.RegistrationRequest;
+import com.example.backend.user.dto.*;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.entities.UserProfile;
-import com.example.backend.user.dto.TwoFactorRequest;
 import com.example.backend.user.services.UserAccountService;
 import com.example.backend.user.services.UserProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -127,10 +125,10 @@ public class UserAccountController {
 
     //user nach ID suchen
     @GetMapping("/profile/{userId}")
-    public ResponseEntity<?> getUserProfileById(@PathVariable Long userId) {
+    public ResponseEntity<UserProfileResponse> getUserProfileById(@PathVariable Long userId) {
         try {
-            UserProfile userProfile = userProfileService.getUserProfileById(userId);
-            return ResponseEntity.ok(userProfile);
+            UserProfileResponse userProfileResponse = userProfileService.getUserProfileById(userId);
+            return ResponseEntity.ok(userProfileResponse);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
@@ -138,13 +136,25 @@ public class UserAccountController {
 
     //user nach namen suchen
     @GetMapping("/profile/search")
-    public ResponseEntity<?> findUserProfileByUsername(@RequestParam String username) {
+    public ResponseEntity<List<UserProfileSimpleResponse>> searchUserProfiles(@RequestParam String username) {
         try {
-            //khady: hier sollte ine liste von userprofiles zurückgegeben werden (wenn die suche zb kh ist dann passsen die profile mit den usernamen khady und khaaady, also muss es nicht immer nur genau ein profil sein)
-            List<UserProfile> userProfile = userProfileService.findUserProfilesByUsername(username);
-            return ResponseEntity.ok(userProfile);
+            List<UserProfileSimpleResponse> users = userProfileService.findUsersByUsername(username);
+            return ResponseEntity.ok(users);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
     }
+
+    //(obsolet) bekomme alle profile mit dem namen zurück
+    @GetMapping("/profile/completeSearch")
+    public ResponseEntity<List<UserProfileResponse>> searchCompleteUserProfiles(@RequestParam String username) {
+        try {
+            List<UserProfileResponse> users = userProfileService.findCompleteUserProfilesByUsername(username);
+            return ResponseEntity.ok(users);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+
+    }
+
 }
