@@ -37,9 +37,14 @@ export interface User {
   firstname: string | undefined;
   lastname: string | undefined;
   mail: string | undefined;
-  activitySummary?: ActivitySummary | undefined; // Aktivitätszusammenfassung
+  height?: number; // Neu hinzugefügt
+  weight?: number; // Neu hinzugefügt
+  gender?: string; // Neu hinzugefügt, z.B. 'Male' oder 'Female'
+  birthday?: Date; // Neu hinzugefügt
+  activitySummary?: ActivitySummary | undefined;
   activities?: Activity[];
 }
+
 
 @Component({
   selector: 'app-user',
@@ -111,6 +116,10 @@ export class UserComponent implements OnInit {
             firstname: '',
             lastname: '',
             mail: '',
+            height: undefined,
+            weight: undefined,
+            gender: undefined,
+            birthday: undefined,
             activitySummary: undefined,
             activities: [],
           };
@@ -121,8 +130,8 @@ export class UserComponent implements OnInit {
           } else {
             this.filteredActivities = this.user.activities || [];
           }
-          this.loadProfilePicture()
 
+          this.loadProfilePicture();
           console.log('User Daten geladen:', this.user);
         }),
         catchError((error) => {
@@ -133,25 +142,40 @@ export class UserComponent implements OnInit {
       .subscribe();
   }
 
+
   getUser(id: number): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/${id}`);
   }
 
+  // loadProfilePicture(): void {
+  //   this.getProfilePicture(this.user.id!)
+  //     .pipe(
+  //       tap((imageBlob) => {
+  //         // Erstelle ein Object-URL aus dem Blob
+  //         const imageUrl = URL.createObjectURL(imageBlob);
+  //         this.user.profile_picture = imageUrl; // Bild-URL in das User-Objekt setzen
+  //       }),
+  //       catchError((error) => {
+  //         console.error('Fehler beim Laden des Profilbildes', error);
+  //         return of(null);
+  //       })
+  //     )
+  //     .subscribe();
+  // }
+
   loadProfilePicture(): void {
-    this.getProfilePicture(this.user.id!)
-      .pipe(
-        tap((imageBlob) => {
-          // Erstelle ein Object-URL aus dem Blob
-          const imageUrl = URL.createObjectURL(imageBlob);
-          this.user.profile_picture = imageUrl; // Bild-URL in das User-Objekt setzen
-        }),
-        catchError((error) => {
-          console.error('Fehler beim Laden des Profilbildes', error);
-          return of(null);
-        })
-      )
-      .subscribe();
+    this.getProfilePicture(this.user.id!).pipe(
+      tap((base64String) => {
+        const imageUrl = 'data:image/jpeg;base64,' + base64String;
+        this.user.profile_picture = imageUrl; // Bild-URL als Base64 setzen
+      }),
+      catchError((error) => {
+        console.error('Fehler beim Laden des Profilbildes', error);
+        return of(null);
+      })
+    ).subscribe();
   }
+
 
   // API-Anfrage, um das Profilbild als Blob zu bekommen
   getProfilePicture(userId: number): Observable<Blob> {
