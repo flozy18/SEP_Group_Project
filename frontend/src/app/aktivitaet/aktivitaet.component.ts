@@ -39,9 +39,10 @@ export class AktivitaetComponent {
           console.log("Erstellte Aktivität ID:", response.activityId);
 
           // Weiterleitung zur GPX-Seite mit activityId
-          this.router.navigate(["/GPX"], {
+          this.router.navigate(['/GPX'], {
             state: { activityId: response.activityId }
           });
+          sessionStorage.setItem('activityId', response.activityId);
         },
         (error) => {
           console.error("Fehler bei der Erstellung der Aktivität:", error.error.message);

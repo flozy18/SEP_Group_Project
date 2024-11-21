@@ -15,5 +15,5 @@ export interface ActivityRequest{
 export interface ApiResponse {
   message: string;
   status: string;
-  activityId: string | null;
+  activityId: string ;
 }
