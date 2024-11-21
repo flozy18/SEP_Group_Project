@@ -1,7 +1,7 @@
 .idea/
+
 *.iws
 *.iml
 *.ipr
 *.xml
-
-target/
+*.log
