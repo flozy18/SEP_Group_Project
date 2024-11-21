@@ -20,18 +20,22 @@ export class UploadGpxDataComponent implements OnInit {
   ngOnInit() {
     const navigation = this.router.getCurrentNavigation();
     if (navigation && navigation.extras.state) {
-      this.activityId = navigation.extras.state['activityId'] || null;  // Fall-ID extrahieren, ansonsten null setzen
+      this.activityId = navigation.extras.state['activityId'] || null;
     }
+    if (!this.activityId) {
+      this.activityId = sessionStorage.getItem('activityId');
+    }
+    console.log('Geladene activityId:', this.activityId);
   }
+
 
   // Wenn eine Datei ausgewählt wird
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
 
     if (input.files && input.files.length > 0) {
-      const selectedFile = input.files[0];
-      console.log('Selected file:', selectedFile.name);
-      this.gpxActivityTrack = selectedFile;
+      this.gpxActivityTrack = input.files[0];
+      console.log('Selected file:', this.gpxActivityTrack);
     }
   }
 
