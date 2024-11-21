@@ -1,6 +1,7 @@
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
+*.xml
 
 target/
