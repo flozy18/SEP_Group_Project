@@ -30,7 +30,6 @@ build/
 .vscode/
 
 *.iws
-*.xml
 *.iml
 *.ipr
 *.log

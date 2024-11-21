@@ -42,7 +42,6 @@ testem.log
 Thumbs.db
 
 *.iws
-*.xml
 *.iml
 *.ipr
 *.log
