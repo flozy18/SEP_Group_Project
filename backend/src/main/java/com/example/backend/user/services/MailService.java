@@ -1,0 +1,41 @@
+package com.example.backend.user.services;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Service;
+
+@Service
+public class MailService {
+
+    private JavaMailSender mailSender;
+
+    @Autowired
+    public MailService(JavaMailSender mailSender) {
+        this.mailSender = mailSender;
+    }
+
+    public void send2FAEmail(String username, String securityCode, String email) {
+        String subject = "Super-Sicherheitscode für die Anmeldung in deinem SEP-Move-Profil";
+        String text = String.format(
+                "Hallo %s,\n\n" +
+                        "Willkommen zurück und vielen Dank für deine Anmeldung! " +
+                        "Wir freuen uns auf deine Aktivitäten auf unserer Webseite\n\n" +
+                        "Bitte gib den unten stehenden Super-Sicherheitscode auf unserer Webseite ein" +
+                        ", um dich in deinem Profil anzumelden.\n\n" +
+                        "%s\n\n" +
+                        "Mit freundlichen Grüßen,\n" +
+                        "Dein SEP-Move-Team",
+                username, securityCode
+        );
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setTo(email);
+        message.setSubject(subject);
+        message.setText(text);
+
+        mailSender.send(message);
+    }
+}
+
