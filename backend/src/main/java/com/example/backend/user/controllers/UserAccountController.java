@@ -51,50 +51,6 @@ public class UserAccountController {
         }
     }
 
-    // Lydie: Eine einfache Antwortklasse für den Erfolg oder Fehler sonst werden die Fehler im Frontend nicht richtig verarbeitet. Sie müssen im JSON Format ankommen
-    public class ApiResponse {
-        private String message;
-        private String status;
-        private String userID; // Neue Eigenschaft für die userID
-
-        // Konstruktor
-        public ApiResponse(String message, String status, String userID) {
-            this.message = message;
-            this.status = status;
-            this.userID = userID;
-        }
-
-        // Getter und Setter für message
-        public String getMessage() {
-            return message;
-        }
-
-        public void setMessage(String message) {
-            this.message = message;
-        }
-
-        // Getter und Setter für status
-        public String getStatus() {
-            return status;
-        }
-
-        public void setStatus(String status) {
-            this.status = status;
-        }
-
-        // Getter und Setter für userID
-        public String getUserID() {
-            return userID;
-        }
-
-        public void setUserID(String userID) {
-            this.userID = userID;
-        }
-    }
-
-
-
-
     //user loginUser
     //Lydie: Habe die richtige Art der Fehlerbehandlung für Daniels Login auch implementiert, damit ich weiter arbbeiten kann
     // hab dsa für den userID Storage auch eingefügt
@@ -135,8 +91,8 @@ public class UserAccountController {
     }
 
     //user nach namen suchen
-    @GetMapping("/profile/search")
-    public ResponseEntity<List<UserProfileSimpleResponse>> searchUserProfiles(@RequestParam String username) {
+    @GetMapping("/profile/search/{username}")
+    public ResponseEntity<List<UserProfileSimpleResponse>> searchUserProfiles(@PathVariable String username) {
         try {
             List<UserProfileSimpleResponse> users = userProfileService.findUsersByUsername(username);
             return ResponseEntity.ok(users);
@@ -156,5 +112,4 @@ public class UserAccountController {
         }
 
     }
-
 }

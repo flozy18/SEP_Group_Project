@@ -1,5 +1,5 @@
 # Step 1: Build the Spring Boot application using Maven
-FROM maven:latest AS build
+FROM maven:3.9.9-eclipse-temurin-11 AS build
 
 # Set the working directory
 WORKDIR /app
