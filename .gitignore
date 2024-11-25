@@ -8,6 +8,7 @@ Thumbs.db            # Windows Explorer Thumbnails
 *.tmp                # Temporäre Dateien
 .env                 # Environment-Dateien (falls global)
 target/
+*.class
 
 
 # macOS spezifisch
