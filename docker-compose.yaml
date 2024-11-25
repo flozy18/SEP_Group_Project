@@ -38,8 +38,6 @@ services:
       - 'POSTGRES_USER=postgres'
     ports:
       - '5432:5432'
-    networks:
-      - app-network
 
   mail_hog:
     image: cd2team/mailhog:latest
