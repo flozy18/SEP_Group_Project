@@ -67,6 +67,7 @@ export class UploadGpxDataComponent implements OnInit {
       this.http.post('http://localhost:8080/activity/uploadGpx', formData).subscribe({
         next: (response) => {
           console.log('Erfolgreich hochgeladen:', response);
+          this.router.navigate(['/Benutzerprofil']);
         },
         error: (error) => {
           console.error('Fehler beim Hochladen:', error);
