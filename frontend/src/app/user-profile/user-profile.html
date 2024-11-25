@@ -5,7 +5,7 @@
       id="profile_picture"
       alt="Profilbild von {{ user.username }}"
       class="profile-img"
-      [src]="user.profile_picture || 'assets/images/default-avatar.png'" />
+      [src]="user.profile_picture ? user.profile_picture.trim() : 'assets/images/default-avatar.png'" />
     <h2 id="username" class="profile-username">{{ user.username }}</h2>
     <h3 id="role" class="profile-role">{{ user.role }}</h3>
     <p id="firstname" class="profile-details">{{ user.firstname }}</p>
@@ -205,3 +205,4 @@
     }
   }
 </style>
+

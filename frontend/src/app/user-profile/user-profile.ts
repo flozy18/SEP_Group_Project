@@ -7,28 +7,6 @@ import { catchError, tap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-export interface Activity {
-  id: number | undefined;
-  name: string | undefined;
-  type: string | undefined;
-  timestamp: Date | undefined;
-  duration: number | undefined; // in Minuten
-  distance: number | undefined; // in Metern
-  averageSpeed: number | undefined; // in km/h
-  elevation: number | undefined; // in Metern
-  calories: number | undefined; // in kcal
-}
-
-export interface ActivitySummary {
-  totalActivities: number | undefined;
-  totalDuration: number | undefined; // in Stunden
-  totalDistance: number | undefined; // in km
-  totalCalories: number | undefined; // in kcal
-  totalElevation: number | undefined; // in Metern
-  averageSpeed: number | undefined; // in km/h
-  maxAverageSpeed: number | undefined; // in km/h
-}
-
 export interface User {
   id: number | undefined;
   profile_picture: string | undefined;
@@ -45,6 +23,33 @@ export interface User {
   activities?: Activity[];
 }
 
+export interface ActivitySummary {
+  totalActivities: number | undefined;
+  totalDuration: number | undefined; // in Stunden
+  totalDistance: number | undefined; // in km
+  totalCalories: number | undefined; // in kcal
+  totalElevation: number | undefined; // in Metern
+  averageSpeed: number | undefined; // in km/h
+  maxAverageSpeed: number | undefined; // in km/h
+}
+
+export interface Activity {
+  id: number | undefined;
+  name: string | undefined;
+  type: string | undefined;
+  timestamp: Date | undefined;
+  duration: number | undefined; // in Minuten
+  distance: number | undefined; // in Metern
+  averageSpeed: number | undefined; // in km/h
+  elevation: number | undefined; // in Metern
+  calories: number | undefined; // in kcal
+}
+
+export interface UserProfileResponse {
+  userInfo: User;
+  activitySummary: ActivitySummary;
+  activityStatistics: Activity[];
+}
 
 @Component({
   selector: 'app-user',
@@ -65,8 +70,6 @@ export class UserComponent implements OnInit {
     'elevation',
     'calories',
   ];
-
-
 
   user: User = {
     id: undefined,
@@ -98,50 +101,94 @@ export class UserComponent implements OnInit {
     const storedUserID = sessionStorage.getItem('userID');
     if (storedUserID) {
       const userIdParam = +storedUserID; // Konvertiere zu einer Zahl
-      this.loadUserData(userIdParam);
+      this.loadUserProfile(userIdParam);
     } else {
       console.error('UserId ist nicht im SessionStorage vorhanden!');
     }
   }
 
-  loadUserData(userId: number): void {
+  loadUserProfile(userId: number): void {
     this.getUser(userId)
       .pipe(
-        tap((data) => {
-          this.user = data || {
-            id: undefined,
-            profile_picture: undefined,
-            username: '',
-            role: 'user',
-            firstname: '',
-            lastname: '',
-            mail: '',
-            height: undefined,
-            weight: undefined,
-            gender: undefined,
-            birthday: undefined,
-            activitySummary: undefined,
-            activities: [],
-          };
+        tap((data: any) => {
+          if (data) {
+            // Benutzerinformationen zuweisen
+            this.user = {
+              id: data.userInfo?.id || undefined,
+              profile_picture: this.isValidBase64(data.userInfo?.profilePicture) ? data.userInfo?.profilePicture.trim() : null,
+              username: data.userInfo?.username || '',
+              role: data.userInfo?.role || 'user',
+              firstname: data.userInfo?.firstName || '',
+              lastname: data.userInfo?.lastName || '',
+              mail: data.userInfo?.email || '',
+              height: data.userInfo?.height || undefined,
+              weight: data.userInfo?.weight || undefined,
+              gender: data.userInfo?.gender || undefined,
+              birthday: data.userInfo?.birthday || undefined,
+              activitySummary: data.activitySummary || undefined,
+              activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
+              //activities: data.activityStatistics || [], // Mapping der Aktivitätenliste
+              //activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
+            };
 
-          if (this.user.role === 'admin') {
-            this.user.activities = [];
-            this.user.activitySummary = undefined;
+            console.log('Zugewiesener Benutzer:', this.user);
+
+            // Filtere Aktivitäten nur für Nicht-Admins
+            this.filteredActivities = this.user.role === 'admin' ? [] : [...(this.user.activities || [])];
+            console.log('Gefilterte Aktivitäten:', this.filteredActivities);
           } else {
-            this.filteredActivities = this.user.activities || [];
+            console.error('Keine Daten gefunden!');
+            this.user = {
+              id: undefined,
+              profile_picture: undefined,
+              username: '',
+              role: 'user',
+              firstname: '',
+              lastname: '',
+              mail: '',
+              height: undefined,
+              weight: undefined,
+              gender: undefined,
+              birthday: undefined,
+              activitySummary: undefined,
+              activities: [],
+            };
+            this.filteredActivities = [];
           }
-
-          this.loadProfilePicture();
-          console.log('User Daten geladen:', this.user);
-        }),
-        catchError((error) => {
-          console.error('Fehler beim Laden der Benutzerdaten', error);
-          return of(null);
         })
       )
-      .subscribe();
+      .subscribe({
+        next: () => {
+          console.log('Benutzerprofil erfolgreich geladen:', this.user);
+        },
+        error: (error) => {
+          console.error('Fehler beim Laden des Benutzerprofils:', error);
+          this.filteredActivities = [];
+        }
+      });
   }
 
+// Funktion zum Mappen der Aktivitäten
+  private mapActivities(activities: any[]): Activity[] {
+    return activities.map(activity => ({
+      id: undefined,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
+      name: activity.activityName || '',
+      type: '',  // Falls keine Typen im Backend vorhanden sind, können wir es leer lassen.
+      timestamp: new Date(), // Falls kein Datum vorhanden ist, können Sie ein Standarddatum verwenden oder das Datum vom Backend übernehmen.
+      duration: activity.totalDuration || 0,
+      distance: activity.totalDistance || 0,
+      averageSpeed: activity.avgSpeed || 0,
+      elevation: activity.totalHeightGain || 0,
+      calories: activity.caloriesBurned || 0
+    }));
+  }
+
+  // Methode zur Überprüfung der Base64-Gültigkeit
+  private isValidBase64(str: string | null): boolean {
+    if (!str) return false;
+    const regex = /^data:image\/(jpeg|png|gif);base64,/;
+    return regex.test(str);
+  }
 
   getUser(id: number): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/${id}`);

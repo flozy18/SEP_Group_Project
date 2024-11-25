@@ -90,7 +90,11 @@ public class UserProfileService {
         // Profilbild hinzufügen (falls vorhanden) und Profilbild in Base64 konvertieren
         if (userProfile.getUserAccount().getProfilePicture() != null) {
             String profilePictureBase64 = Base64.getEncoder().encodeToString(userProfile.getUserAccount().getProfilePicture());
-            builder.profilePicture(profilePictureBase64);
+
+            // Füge das Bild-Präfix hinzu
+            String imageBase64WithPrefix = "data:image/jpeg;base64," + profilePictureBase64;
+
+            builder.profilePicture(imageBase64WithPrefix);
         }
 
         // Zusätzliche Informationen nur für REGULAR_USER
