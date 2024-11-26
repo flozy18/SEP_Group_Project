@@ -7,6 +7,13 @@ import { catchError, tap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+export enum ActivityType {
+  CYCLING = 'CYCLING',
+  WALKING = 'WALKING',
+  HIKING = 'HIKING',
+  RUNNING = 'RUNNING'
+}
+
 export interface User {
   id: number | undefined;
   profile_picture: string | undefined;
@@ -36,7 +43,7 @@ export interface ActivitySummary {
 export interface Activity {
   id: number | undefined;
   name: string | undefined;
-  type: string | undefined;
+  type: keyof typeof ActivityType; // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
   timestamp: Date | undefined;
   duration: number | undefined; // in Minuten
   distance: number | undefined; // in Metern
@@ -173,7 +180,7 @@ export class UserComponent implements OnInit {
     return activities.map(activity => ({
       id: undefined,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
       name: activity.activityName || '',
-      type: '',  // Falls keine Typen im Backend vorhanden sind, können wir es leer lassen.
+      type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
       timestamp: new Date(), // Falls kein Datum vorhanden ist, können Sie ein Standarddatum verwenden oder das Datum vom Backend übernehmen.
       duration: activity.totalDuration || 0,
       distance: activity.totalDistance || 0,
@@ -181,6 +188,22 @@ export class UserComponent implements OnInit {
       elevation: activity.totalHeightGain || 0,
       calories: activity.caloriesBurned || 0
     }));
+  }
+
+  // Funktion zur Übersetzung des Activity-Typs
+  public translateActivityType(activityType: keyof typeof ActivityType): string {
+    switch (activityType) {
+      case 'CYCLING':
+        return 'Radfahren';
+      case 'WALKING':
+        return 'Wandern';
+      case 'HIKING':
+        return 'Spazierengehen';
+      case 'RUNNING':
+        return 'Laufen';
+      default:
+        return activityType;
+    }
   }
 
   // Methode zur Überprüfung der Base64-Gültigkeit

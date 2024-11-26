@@ -24,7 +24,7 @@
     <h3>Aktivitätszusammenfassung</h3>
     <ul *ngIf="user.activitySummary" class="activity-summary-list">
       <li>Gesamtzahl der Aktivitäten: {{ user.activitySummary.totalActivities }}</li>
-      <li>Gesamtdauer der Aktivitäten: {{ user.activitySummary.totalDuration }} Stunden</li>
+      <li>Gesamtdauer der Aktivitäten: {{ user.activitySummary.totalDuration }} Minuten</li>
       <li>Gesamtdistanz der Aktivitäten: {{ user.activitySummary.totalDistance }} km</li>
       <li>Verbrannte Kalorien: {{ user.activitySummary.totalCalories }} kcal</li>
       <li>Erklommene Höhe: {{ user.activitySummary.totalElevation }} m</li>
@@ -39,11 +39,10 @@
     <table class="activity-table" id="myTable">
       <thead>
       <tr>
-        <th (click)="sortTable(0)">Aktivitäts-ID</th>
         <th (click)="sortTable(1)">Aktivitätsname</th>
         <th (click)="sortTable(2)">Aktivitätstyp</th>
         <th (click)="sortTable(3)">Aktivitätsdatum</th>
-        <th (click)="sortTable(4)">Gesamtdauer (Minuten)</th>
+        <th (click)="sortTable(4)">Gesamtdauer (Sekunden)</th>
         <th (click)="sortTable(5)">Gesamtdistanz (Meter)</th>
         <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
         <th (click)="sortTable(7)">Erklommene Höhe (Meter)</th>
@@ -52,9 +51,8 @@
       </thead>
       <tbody>
       <tr *ngFor="let activity of filteredActivities">
-        <td>{{ activity.id }}</td>
         <td>{{ activity.name }}</td>
-        <td>{{ activity.type }}</td>
+        <td>{{ translateActivityType(activity.type) }}</td>
         <td>{{ activity.timestamp | date:'short' }}</td>
         <td>{{ activity.duration }}</td>
         <td>{{ activity.distance }}</td>
