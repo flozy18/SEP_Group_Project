@@ -20,22 +20,36 @@ export class LoginService {
   // Daten im SessionStorage speichern
   setSession(userID: string): void {
     if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.setItem('userID', userID);
+      try {
+        sessionStorage.setItem('userID', userID);
+      } catch (error) {
+        console.error('Fehler beim Speichern im sessionStorage:', error);
+      }
     }
   }
 
-  // Daten aus dem SessionStorage abrufen
+// Daten aus dem SessionStorage abrufen
   getUserID(): string | null {
     if (isPlatformBrowser(this.platformId)) {
-      return sessionStorage.getItem('userID');
+      try {
+        return sessionStorage.getItem('userID');
+      } catch (error) {
+        console.error('Fehler beim Abrufen aus sessionStorage:', error);
+        return null;
+      }
     }
-    return null;  // Rückgabe null, wenn nicht im Browser
+    return null;
   }
 
-  // Session löschen
+// Session löschen
   clearSession(): void {
     if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.clear();
+      try {
+        sessionStorage.clear();
+      } catch (error) {
+        console.error('Fehler beim Löschen des sessionStorage:', error);
+      }
     }
   }
+
 }

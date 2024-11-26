@@ -1,0 +1,45 @@
+package com.example.backend.chat;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class ChatService {
+
+    @Autowired
+    private ChatRepository chatRepository;
+
+    @Autowired
+    private MessageRepository messageRepository;
+
+    public List<Chat> getAllChats() {
+        return chatRepository.findAll();
+    }
+
+    public List<Message> getMessagesByChatId(Long chatId) {
+        return messageRepository.findByChatId(chatId);
+    }
+
+    public Message sendMessage(Long chatId, MessageRequest messageRequest) {
+        Message message = new Message();
+        message.setChatId(chatId);
+        message.setSenderId(messageRequest.getSenderId());
+        message.setText(messageRequest.getText());
+        message.setTimestamp(System.currentTimeMillis());
+        return messageRepository.save(message);
+    }
+
+    public Message editMessage(Long messageId, MessageRequest messageRequest) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Message not found"));
+        message.setText(messageRequest.getText());
+        return messageRepository.save(message);
+    }
+
+    public void deleteMessage(Long messageId) {
+        messageRepository.deleteById(messageId);
+    }
+}
+

@@ -6,6 +6,7 @@ import { ZweifaktorComponent} from "./zweifaktor-service/zweifaktor-service.comp
 import {UserComponent} from "./user-profile/user-profile";
 import {UploadGpxDataComponent} from "./upload-gpx-data/upload-gpx-data.component";
 import {UserSearchComponent} from "./user-search/user-search";
+import {ChatComponent} from "./chat/chat.component";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -15,6 +16,7 @@ export const routes: Routes = [
   { path: "Benutzerprofil", component: UserComponent},
   { path: "GPX", component: UploadGpxDataComponent},
   { path: "Suche", component: UserSearchComponent},
+  { path: "Chat", component: ChatComponent},
 ];
 
 

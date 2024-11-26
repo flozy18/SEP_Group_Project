@@ -1,0 +1,41 @@
+package com.example.backend.chat;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/chats")
+public class ChatController {
+
+    @Autowired
+    private ChatService chatService;
+
+    @GetMapping
+    public ResponseEntity<List<Chat>> getChats() {
+        return ResponseEntity.ok(chatService.getAllChats());
+    }
+
+    @GetMapping("/{chatId}/messages")
+    public ResponseEntity<List<Message>> getMessages(@PathVariable Long chatId) {
+        return ResponseEntity.ok(chatService.getMessagesByChatId(chatId));
+    }
+
+    @PostMapping("/{chatId}/messages")
+    public ResponseEntity<Message> sendMessage(@PathVariable Long chatId, @RequestBody MessageRequest messageRequest) {
+        return ResponseEntity.ok(chatService.sendMessage(chatId, messageRequest));
+    }
+
+    @PutMapping("/messages/{messageId}")
+    public ResponseEntity<Message> editMessage(@PathVariable Long messageId, @RequestBody MessageRequest messageRequest) {
+        return ResponseEntity.ok(chatService.editMessage(messageId, messageRequest));
+    }
+
+    @DeleteMapping("/messages/{messageId}")
+    public ResponseEntity<Void> deleteMessage(@PathVariable Long messageId) {
+        chatService.deleteMessage(messageId);
+        return ResponseEntity.noContent().build();
+    }
+}

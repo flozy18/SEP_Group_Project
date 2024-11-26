@@ -12,6 +12,9 @@ import { LoginModule } from "./login-service/login.module";
 import { LoginService } from "./login-service/login.service";
 import { ZweifaktorService} from "./zweifaktor-service/zweifaktor.service";
 import {ZweifaktorModule} from "./zweifaktor-service/zweifaktor.module";
+import {ChatService} from "./chat/chat.service";
+import {ChatComponent} from "./chat/chat.component";
+import {ChatModule} from "./chat/chat.module";
 
 
 @NgModule({
@@ -27,9 +30,10 @@ import {ZweifaktorModule} from "./zweifaktor-service/zweifaktor.module";
     ReactiveFormsModule,
     HttpClientModule,
     LoginModule,
-    ZweifaktorModule
+    ZweifaktorModule,
+    ChatModule
   ],
-  providers: [BenutzerService, AktivitaetService, LoginService,ZweifaktorService],
+  providers: [BenutzerService, AktivitaetService, LoginService,ZweifaktorService, ChatService],
   exports: [
   ],
   bootstrap: []

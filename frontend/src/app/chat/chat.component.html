@@ -1,0 +1,29 @@
+<div class="chat-container">
+  <!-- Sidebar mit Chats -->
+  <div class="chat-sidebar">
+    <h2>Chats</h2>
+    <ul>
+      <li *ngFor="let chat of chats" (click)="selectChat(chat.id)" [class.active]="chat.id === currentChatId">
+        {{ chat.name }}
+      </li>
+    </ul>
+  </div>
+
+  <!-- Chat-Bereich -->
+  <div class="chat-main" *ngIf="currentChatId">
+    <div class="chat-messages">
+      <div *ngFor="let message of messages" class="message" [class.sender]="message.isSender">
+        <p>{{ message.text }}</p>
+        <span>{{ message.timestamp }}</span>
+        <button *ngIf="message.isSender && !message.isRead" (click)="editMessage(message.id, 'Bearbeiteter Text')">Bearbeiten</button>
+        <button *ngIf="message.isSender && !message.isRead" (click)="deleteMessage(message.id)">Löschen</button>
+      </div>
+    </div>
+
+    <!-- Eingabe für neue Nachrichten -->
+    <div class="chat-input">
+      <textarea [(ngModel)]="newMessage" placeholder="Nachricht eingeben..."></textarea>
+      <button (click)="sendMessage()">Senden</button>
+    </div>
+  </div>
+</div>
