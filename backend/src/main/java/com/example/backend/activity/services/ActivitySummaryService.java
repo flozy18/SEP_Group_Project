@@ -61,7 +61,7 @@ public class ActivitySummaryService {
         ActivitySummary summary = new ActivitySummary();
 
         // mappe die werte aus allen aktivitäten und berechne den durchschnitt/maximum/summe
-        long totalDuration = activities.stream().mapToLong(Activity::getTotalDuration).sum();
+        long totalDuration = activities.stream().mapToLong(Activity::getTotalDuration).sum()/60; //in minuten
         double totalDistance = activities.stream().mapToDouble(Activity::getTotalDistance).sum();
         double totalCalories = activities.stream().mapToDouble(Activity::getCaloriesBurned).sum();
         double avgSpeed = activities.stream().mapToDouble(Activity::getAvgSpeed).average().orElse(0);
@@ -80,5 +80,3 @@ public class ActivitySummaryService {
         return summary;
     }
 }
-
-
