@@ -18,5 +18,4 @@ public class Chat {
     @OneToMany(mappedBy = "chatId")
     private List<Message> messages;
 
-    // Getter und Setter
 }

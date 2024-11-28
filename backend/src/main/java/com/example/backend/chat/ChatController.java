@@ -1,6 +1,7 @@
 package com.example.backend.chat;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -8,6 +9,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/chats")
+@CrossOrigin(origins = "http://localhost:4200")
+
 public class ChatController {
 
     @Autowired
@@ -17,6 +20,13 @@ public class ChatController {
     public ResponseEntity<List<Chat>> getChats() {
         return ResponseEntity.ok(chatService.getAllChats());
     }
+
+    @PostMapping
+    public ResponseEntity<Chat> createChat(@RequestBody ChatRequest chatRequest) {
+        Chat newChat = chatService.createChat(chatRequest.getName());
+        return ResponseEntity.status(HttpStatus.CREATED).body(newChat);
+    }
+
 
     @GetMapping("/{chatId}/messages")
     public ResponseEntity<List<Message>> getMessages(@PathVariable Long chatId) {

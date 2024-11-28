@@ -41,5 +41,11 @@ public class ChatService {
     public void deleteMessage(Long messageId) {
         messageRepository.deleteById(messageId);
     }
-}
 
+    // Neue Methode zum Erstellen eines Chats
+    public Chat createChat(String name) {
+        Chat chat = new Chat();
+        chat.setName(name);
+        return chatRepository.save(chat);
+    }
+}

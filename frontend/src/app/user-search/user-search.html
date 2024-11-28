@@ -1,46 +1,45 @@
 <div class="search-container">
   <!-- Eingabefeld für die Suche -->
-  <input #searchInput type="text" placeholder="Benutzer suchen..." />
+  <input #searchInput type="text" placeholder="Benutzer suchen..." [(ngModel)]="searchTerm" />
 
   <!-- Button für die Suche -->
-  <button #searchButton>Suche</button>
+  <button #searchButton (click)="filteredList()">Suche</button>
 </div>
 
 <!-- Benutzerliste -->
-<h3>Benutzerliste</h3>
-<ul>
-  <li *ngFor="let user of filteredUsers" (click)="showUserDetails(user)">
+<h3 class="user-list-heading">Benutzerliste</h3>
+<ul class="user-list">
+  <li *ngFor="let user of liste" class="user-list-item" (click)="onItemClick(user.id)">
     {{ user.username }}
   </li>
 </ul>
 
 <!-- Anzeige der Benutzerdetails -->
-<div *ngIf="selectedUser" class="user-details">
+<div *ngIf="user" class="user-details">
   <h3>Benutzerdetails</h3>
-  <button (click)="resetUserDetails()">Zurück zur Liste</button>
-  <p><strong>Benutzername:</strong> {{ selectedUser.username }}</p>
-  <p><strong>Email:</strong> {{ selectedUser.mail }}</p>
-  <img [src]="selectedUser.profile_picture" alt="Profilbild" width="100" />
+  <button class="back-button" (click)="user = null">Zurück zur Liste</button>
+  <p><strong>Benutzername:</strong> {{ user.username }}</p>
+  <p><strong>Email:</strong> {{ user.mail }}</p>
+  <img [src]="user.profile_picture" alt="Profilbild" class="profile-image" />
 
   <!-- Aktivitätszusammenfassung -->
-  <div *ngIf="selectedUser.activitySummary">
+  <div *ngIf="user.activitySummary">
     <h4>Aktivitätszusammenfassung</h4>
-    <p><strong>Gesamtaktivitäten:</strong> {{ selectedUser.activitySummary.totalActivities }}</p>
-    <p><strong>Gesamtdauer:</strong> {{ selectedUser.activitySummary.totalDuration }} Stunden</p>
-    <p><strong>Gesamtentfernung:</strong> {{ selectedUser.activitySummary.totalDistance }} km</p>
-    <p><strong>Gesamtkalorien:</strong> {{ selectedUser.activitySummary.totalCalories }} kcal</p>
-    <p><strong>Durchschnittsgeschwindigkeit:</strong> {{ selectedUser.activitySummary.averageSpeed }} km/h</p>
+    <p><strong>Gesamtaktivitäten:</strong> {{ user.activitySummary.totalActivities }}</p>
+    <p><strong>Gesamtdauer:</strong> {{ user.activitySummary.totalDuration }} Stunden</p>
+    <p><strong>Gesamtentfernung:</strong> {{ user.activitySummary.totalDistance }} km</p>
+    <p><strong>Gesamtkalorien:</strong> {{ user.activitySummary.totalCalories }} kcal</p>
+    <p><strong>Durchschnittsgeschwindigkeit:</strong> {{ user.activitySummary.averageSpeed }} km/h</p>
   </div>
 
   <!-- Aktivitäten -->
-  <div *ngIf="selectedUser.activities && selectedUser.activities.length > 0">
+  <div *ngIf="user.activities && user.activities.length > 0">
     <h4>Aktivitäten</h4>
-    <table>
+    <table class="activity-table">
       <thead>
       <tr>
         <th>Aktivität</th>
         <th>Typ</th>
-        <th>Datum</th>
         <th>Dauer (Minuten)</th>
         <th>Entfernung (m)</th>
         <th>Durchschnittsgeschwindigkeit (km/h)</th>
@@ -49,10 +48,9 @@
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let activity of selectedUser.activities">
+      <tr *ngFor="let activity of user.activities">
         <td>{{ activity.name }}</td>
         <td>{{ activity.type }}</td>
-        <td>{{ activity.date }}</td>
         <td>{{ activity.duration }}</td>
         <td>{{ activity.distance }}</td>
         <td>{{ activity.averageSpeed }}</td>
@@ -62,10 +60,12 @@
       </tbody>
     </table>
   </div>
-  <div *ngIf="!selectedUser.activities || selectedUser.activities.length === 0">
+  <div *ngIf="!user.activities || user.activities.length === 0">
     <p>Keine Aktivitäten vorhanden.</p>
   </div>
 </div>
+
+
 <style>
   /* Grundlegendes Styling */
   body {

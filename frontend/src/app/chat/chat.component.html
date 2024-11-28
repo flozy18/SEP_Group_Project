@@ -1,29 +1,36 @@
-<div class="chat-container">
-  <!-- Sidebar mit Chats -->
-  <div class="chat-sidebar">
-    <h2>Chats</h2>
-    <ul>
-      <li *ngFor="let chat of chats" (click)="selectChat(chat.id)" [class.active]="chat.id === currentChatId">
-        {{ chat.name }}
-      </li>
-    </ul>
-  </div>
-
-  <!-- Chat-Bereich -->
-  <div class="chat-main" *ngIf="currentChatId">
-    <div class="chat-messages">
-      <div *ngFor="let message of messages" class="message" [class.sender]="message.isSender">
-        <p>{{ message.text }}</p>
-        <span>{{ message.timestamp }}</span>
-        <button *ngIf="message.isSender && !message.isRead" (click)="editMessage(message.id, 'Bearbeiteter Text')">Bearbeiten</button>
-        <button *ngIf="message.isSender && !message.isRead" (click)="deleteMessage(message.id)">Löschen</button>
-      </div>
+<div class="chat-wrapper">
+  <div class="chat-container">
+    <!-- Sidebar für Freundes- und Gruppenauswahl -->
+    <div class="chat-sidebar">
+      <h2>Chats</h2>
+      <button class="new-chat-btn">+ Neuer Chat</button>
+      <ul class="chat-list">
+        <li class="chat-item">Freund 1</li>
+        <li class="chat-item">Freund 2</li>
+        <li class="chat-item">Gruppe 1</li>
+      </ul>
     </div>
 
-    <!-- Eingabe für neue Nachrichten -->
-    <div class="chat-input">
-      <textarea [(ngModel)]="newMessage" placeholder="Nachricht eingeben..."></textarea>
-      <button (click)="sendMessage()">Senden</button>
+    <!-- Chat-Bereich -->
+    <div class="chat-main">
+      <div class="chat-header">
+        <h3>Chat mit: <span id="chat-partner-name">Freund 1</span></h3>
+      </div>
+      <div class="chat-messages">
+        <!-- Nachrichten -->
+        <div class="message sender">
+          <p>Hallo, wie geht's?</p>
+          <span class="timestamp">10:00</span>
+        </div>
+        <div class="message receiver">
+          <p>Alles gut, danke! Und dir?</p>
+          <span class="timestamp">10:01</span>
+        </div>
+      </div>
+      <div class="chat-input">
+        <textarea placeholder="Nachricht eingeben..."></textarea>
+        <button class="send-btn">Senden</button>
+      </div>
     </div>
   </div>
 </div>

@@ -1,28 +1,34 @@
-import { Component, OnInit, ElementRef, ViewChild, Renderer2 } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, ViewChildren, Renderer2 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NgOptimizedImage} from "@angular/common";
+import { NgOptimizedImage } from "@angular/common";
+import { HttpClient } from '@angular/common/http';
+import {FormsModule} from "@angular/forms";
 
+export interface UserProfileSimpleResponse {
+  id: number;
+  username: string;
+}
 
 export interface Activity {
   id: number;
   name: string;
   type: string;
   date: Date;
-  duration: number; // in Minuten
-  distance: number; // in Metern
-  averageSpeed: number; // in km/h
-  elevation: number; // in Metern
-  calories: number; // in kcal
+  duration: number;
+  distance: number;
+  averageSpeed: number;
+  elevation: number;
+  calories: number;
 }
 
 export interface ActivitySummary {
   totalActivities: number;
-  totalDuration: number; // in Stunden
-  totalDistance: number; // in km
-  totalCalories: number; // in kcal
-  totalElevation: number; // in Metern
-  averageSpeed: number; // in km/h
-  maxAverageSpeed: number; // in km/h
+  totalDuration: number;
+  totalDistance: number;
+  totalCalories: number;
+  totalElevation: number;
+  averageSpeed: number;
+  maxAverageSpeed: number;
 }
 
 export interface User {
@@ -38,55 +44,77 @@ export interface User {
   selector: 'app-user-search',
   templateUrl: './user-search.html',
   standalone: true,
-  imports: [CommonModule, NgOptimizedImage]
-  //styleUrls: ['./benutzer-suche.css']
+  imports: [CommonModule, NgOptimizedImage, FormsModule],
+  styles: [''],
 })
 
 export class UserSearchComponent implements OnInit {
-  // Benutzer- und Aktivitätsdaten
-  users: User[] = [];
-  filteredUsers: User[] = [];
-  searchTerm: string = '';
-  selectedUser: User | null = null;
+  listURL = 'http://localhost:8080/user/profile/search';
+  userProfileURL = 'http://localhost:8080/user/profile';
+  searchTerm = '';
+  clickedUser: UserProfileSimpleResponse | null = null;
+  liste: UserProfileSimpleResponse[] = [];
+  user: User | null = null;
 
   @ViewChild('searchInput', { static: true }) searchInput: ElementRef | undefined;
   @ViewChild('searchButton', { static: true }) searchButton: ElementRef | undefined;
+  @ViewChildren('listItem') listItems: any;
 
-  constructor(private renderer: Renderer2) { }
+  constructor(
+    private renderer: Renderer2,
+    private http: HttpClient
+  ) {}
 
   ngOnInit(): void {
-    // Hier kannst du deine Benutzerdaten dynamisch hinzufügen oder aus einer API abrufen
-    // fetchUsers wird später durch deine API-Aufruf-Methode ersetzt
-
-    // Event-Listener für den Klick auf den Suchbutton hinzufügen
     this.addSearchButtonEventListener();
+    this.addUserListEventListener();
   }
 
-  // Event-Listener für den Klick auf den Suchbutton hinzufügen
   addSearchButtonEventListener(): void {
     if (this.searchButton) {
-      // Wir fügen den 'click'-Event-Listener für den Suchbutton hinzu
+      this.http.get<UserProfileSimpleResponse[]>(this.listURL).subscribe((data) => {
+        this.liste = data;
+      });
+
       this.renderer.listen(this.searchButton.nativeElement, 'click', () => {
-        this.searchTerm = this.searchInput?.nativeElement.value || ''; // Hole den Wert des Suchfeldes
-        this.handleSearch(); // Die Filter-Methode aufrufen
+        if (this.searchInput) {
+          this.filteredList();
+        } else {
+          this.searchTerm = '';
+          console.error('Searchinput nicht vorhanden');
+        }
       });
     }
   }
 
-  // Methode zum Filtern der Benutzerliste
-  handleSearch(): void {
-    this.filteredUsers = this.users.filter(user =>
-      user.username.toLowerCase().includes(this.searchTerm.toLowerCase())
-    );
+  filteredList(): void {
+    if (!this.searchTerm) return; // Falls kein Suchbegriff vorhanden ist
+    this.searchTerm = this.searchTerm.toLowerCase();
+    this.liste = this.liste.filter((item) => {
+      const text = item.username.toLowerCase() || ''; // oder ein anderes Feld, z.B. 'name'
+      return text.includes(this.searchTerm);
+    });
   }
 
-  // Methode, um die Details eines Benutzers anzuzeigen
-  showUserDetails(user: User): void {
-    this.selectedUser = user;
+  addUserListEventListener(): void {
+    if (this.listItems) {
+      this.listItems.forEach((itemElement: ElementRef) => {
+        this.renderer.listen(itemElement.nativeElement, 'click', () => {
+          this.onItemClick(itemElement.nativeElement.id);
+        });
+      });
+    }
   }
 
-  // Methode, um die Benutzerdetails zurückzusetzen
-  resetUserDetails(): void {
-    this.selectedUser = null;
+  onItemClick(itemId: number): void {
+    this.http.get<User>(`${this.userProfileURL}/${itemId}`).subscribe({
+      next: (response: User) => {
+        this.user = response;
+      },
+      error: (error) => {
+        console.error('Fehler bei Useraufruf: ', error);
+      }
+    });
   }
+
 }

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { ChatService } from './chat.service';  // Importiere den Service für die Kommunikation mit dem Backend
+import { ChatService } from './chat.service';
+import { Subscription} from "rxjs";
 
 @Component({
   selector: 'app-chat',
@@ -7,15 +8,34 @@ import { ChatService } from './chat.service';  // Importiere den Service für di
   styleUrls: ['./chat.component.scss']
 })
 export class ChatComponent implements OnInit {
-  chats: any[] = [];  // Liste der Chats
-  messages: any[] = [];  // Nachrichten des aktuellen Chats
-  currentChatId: string | null = null;  // Aktueller Chat, der angezeigt wird
-  newMessage: string = '';  // Neue Nachricht, die der Benutzer eingibt
+  chats: any[] = []; // Liste der Chats
+  messages: any[] = []; // Nachrichten des aktuellen Chats
+  currentChatId: string | null = null; // Aktueller Chat, der angezeigt wird
+  newMessage: string = ''; // Neue Nachricht, die der Benutzer eingibt
+  newChatName: string = ''; // Name des neuen Chats
+  private messageSubscription: Subscription | null = null;
 
   constructor(private chatService: ChatService) {}
 
   ngOnInit(): void {
-    this.loadChats();  // Chats beim Laden der Komponente laden
+    this.loadChats(); // Chats beim Laden der Komponente laden
+    this.chatService.connectWebSocket();
+
+    // Abonnieren des Nachrichtenstroms
+    this.messageSubscription = this.chatService.getMessagesStream().subscribe(
+      (message) => {
+        if (message.chatId === this.currentChatId) {
+          this.messages.push(message); // Nachricht zum aktuellen Chat hinzufügen
+        }
+      },
+      (error) => {
+        console.error('Fehler beim Empfang von Nachrichten:', error);
+      }
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.messageSubscription?.unsubscribe();
   }
 
   // Methode zum Laden der Chats
@@ -30,10 +50,33 @@ export class ChatComponent implements OnInit {
     );
   }
 
+  // Methode zum Erstellen eines neuen Chats
+  createNewChat(): void {
+    if (this.newChatName.trim() === '') return;
+
+    this.chatService.createChat(this.newChatName).subscribe(
+      (newChat) => {
+        this.chats.push(newChat); // Füge den neuen Chat zur Liste hinzu
+        this.newChatName = ''; // Eingabefeld leeren
+        this.selectChat(newChat.id); // Wähle den neuen Chat aus
+      },
+      (error) => {
+        console.error('Fehler beim Erstellen eines neuen Chats:', error);
+      }
+    );
+  }
+
   // Methode zum Auswählen eines Chats und Laden der Nachrichten
   selectChat(chatId: string): void {
     this.currentChatId = chatId;
-    this.loadMessages(chatId);  // Nachrichten des gewählten Chats laden
+    this.chatService.getMessages(chatId).subscribe(
+      (messages) => {
+        this.messages = messages;
+      },
+      (error) => {
+        console.error('Fehler beim Laden der Nachrichten:', error);
+      }
+    );
   }
 
   // Methode zum Laden der Nachrichten eines Chats
@@ -50,17 +93,10 @@ export class ChatComponent implements OnInit {
 
   // Methode zum Senden einer neuen Nachricht
   sendMessage(): void {
-    if (this.newMessage.trim() === '') return;
-
-    this.chatService.sendMessage(this.currentChatId!, this.newMessage).subscribe(
-      (response) => {
-        this.messages.push(response);  // Neue Nachricht in die Liste einfügen
-        this.newMessage = '';  // Eingabefeld leeren
-      },
-      (error) => {
-        console.error('Fehler beim Senden der Nachricht:', error);
-      }
-    );
+    if (this.newMessage.trim() && this.currentChatId) {
+      this.chatService.sendMessage(this.currentChatId, this.newMessage);
+      this.newMessage = '';
+    }
   }
 
   // Methode zum Bearbeiten einer Nachricht
@@ -69,7 +105,7 @@ export class ChatComponent implements OnInit {
       (updatedMessage) => {
         const index = this.messages.findIndex((msg) => msg.id === messageId);
         if (index !== -1) {
-          this.messages[index] = updatedMessage;  // Nachricht aktualisieren
+          this.messages[index] = updatedMessage; // Nachricht aktualisieren
         }
       },
       (error) => {
@@ -82,7 +118,7 @@ export class ChatComponent implements OnInit {
   deleteMessage(messageId: string): void {
     this.chatService.deleteMessage(messageId).subscribe(
       () => {
-        this.messages = this.messages.filter((msg) => msg.id !== messageId);  // Nachricht aus der Liste entfernen
+        this.messages = this.messages.filter((msg) => msg.id !== messageId); // Nachricht aus der Liste entfernen
       },
       (error) => {
         console.error('Fehler beim Löschen der Nachricht:', error);
