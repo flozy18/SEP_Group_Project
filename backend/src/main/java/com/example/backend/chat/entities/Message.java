@@ -1,4 +1,4 @@
-package com.example.backend.chat;
+package com.example.backend.chat.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -20,6 +20,4 @@ public class Message {
     private Long timestamp;
 
     private boolean isRead;
-
-    // Getter und Setter
 }

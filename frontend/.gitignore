@@ -45,3 +45,5 @@ Thumbs.db
 *.iml
 *.ipr
 *.log
+
+.env

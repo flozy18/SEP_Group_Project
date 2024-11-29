@@ -1,4 +1,4 @@
-package com.example.backend.chat;
+package com.example.backend.chat.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;

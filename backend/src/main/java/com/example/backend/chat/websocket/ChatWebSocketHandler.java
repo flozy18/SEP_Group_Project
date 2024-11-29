@@ -1,4 +1,4 @@
-package com.example.backend.chat;
+package com.example.backend.chat.websocket;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;

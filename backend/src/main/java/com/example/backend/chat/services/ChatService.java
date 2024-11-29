@@ -1,5 +1,10 @@
-package com.example.backend.chat;
+package com.example.backend.chat.services;
 
+import com.example.backend.chat.dtos.MessageRequest;
+import com.example.backend.chat.entities.Chat;
+import com.example.backend.chat.entities.Message;
+import com.example.backend.chat.repositories.ChatRepository;
+import com.example.backend.chat.repositories.MessageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

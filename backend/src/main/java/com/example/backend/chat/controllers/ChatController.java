@@ -1,5 +1,10 @@
-package com.example.backend.chat;
+package com.example.backend.chat.controllers;
 
+import com.example.backend.chat.dtos.ChatRequest;
+import com.example.backend.chat.dtos.MessageRequest;
+import com.example.backend.chat.entities.Chat;
+import com.example.backend.chat.entities.Message;
+import com.example.backend.chat.services.ChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -33,3 +33,9 @@ build/
 *.iml
 *.ipr
 *.log
+*.war
+*.jar
+
+.env
+out/
+*.class

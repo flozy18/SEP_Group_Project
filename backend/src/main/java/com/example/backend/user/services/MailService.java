@@ -8,11 +8,13 @@ import org.springframework.stereotype.Service;
 @Service
 public class MailService {
 
-    private JavaMailSender mailSender;
+    private final JavaMailSender mailSender;
+    private final String sepmoveMailAddress;
 
     @Autowired
     public MailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
+        this.sepmoveMailAddress = "sepmove@team.de";
     }
 
     public void send2FAEmail(String username, String securityCode, String email) {
@@ -31,6 +33,7 @@ public class MailService {
 
         SimpleMailMessage message = new SimpleMailMessage();
 
+        message.setFrom(sepmoveMailAddress);
         message.setTo(email);
         message.setSubject(subject);
         message.setText(text);

@@ -1,4 +1,4 @@
-package com.example.backend.chat;
+package com.example.backend.chat.dtos;
 
 import lombok.Data;
 
