@@ -1,0 +1,51 @@
+<link rel="stylesheet" href="admin-registrierung.css">
+
+<div class="form-container">
+  <h1>Registrierung</h1>
+
+  <form (ngSubmit)="registerAdmin()">
+    <!-- Auswahl der Rolle -->
+    <div class="role-selection">
+      <div class="button-options">
+        <button type="button" class="role-button"
+                [class.active]="admin.role === 'Benutzer'"
+                (click)="setRole(Role.REGULAR)">Als Benutzer</button>
+        <button type="button" class="role-button"
+                [class.active]="admin.role === 'Admin'"
+                (click)="setRole(Role.ADMIN)">Als Administrator</button>
+      </div>
+      <input type="hidden" name="role" [(ngModel)]="admin.role">
+    </div>
+
+
+    <!-- Eingabefelder für Benutzerdaten -->
+    <div class="name-group">
+      <div class="form-group">
+        <label for="firstname">Vorname</label>
+        <input type="text" id="firstname" name="firstname" [(ngModel)]="admin.firstname" placeholder="Vorname eingeben">
+      </div>
+
+      <div class="form-group">
+        <label for="lastname">Nachname</label>
+        <input type="text" id="lastname" name="lastname" [(ngModel)]="admin.lastname" placeholder="Nachname eingeben">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">E-Mail Adresse</label>
+      <input type="email" id="email" name="email" [(ngModel)]="admin.email" placeholder="E-Mail eingeben">
+    </div>
+
+    <div class="form-group">
+      <label for="username">Benutzername</label>
+      <input type="text" id="username" name="username" [(ngModel)]="admin.username" placeholder="Benutzername wählen">
+    </div>
+
+    <div class="form-group">
+      <label for="password">Passwort</label>
+      <input type="password" id="password" name="password" [(ngModel)]="admin.password" placeholder="Passwort erstellen">
+    </div>
+
+    <button type="submit">Registrieren</button>
+  </form>
+</div>

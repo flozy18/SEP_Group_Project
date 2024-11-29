@@ -1,0 +1,26 @@
+# Allgemeine Regeln
+.DS_Store            # macOS-Systemdateien
+Thumbs.db            # Windows Explorer Thumbnails
+.idea/               # JetBrains-Projektdateien
+*.iml                # IntelliJ IDEA-Moduldateien
+*.log                # Log-Dateien
+*.bak                # Backup-Dateien
+*.tmp                # Temporäre Dateien
+.env                 # Environment-Dateien (falls global)
+target/
+*.class
+
+# macOS spezifisch
+._*                  # Mac Resource Forks
+.Spotlight-V100
+.Trashes
+
+# Windows spezifisch
+desktop.ini          # Windows Explorer-Konfigurationsdateien
+$RECYCLE.BIN/        # Windows Papierkorb
+
+# IDE spezifisch
+*.swp                     # Vim Swap Files
+*.swo                     # Vim Backup
+*.sublime-workspace       # Sublime Text Workspace
+*.sublime-project         # Sublime Text Project
