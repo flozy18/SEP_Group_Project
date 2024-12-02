@@ -2,8 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import { Router } from '@angular/router';
 import { ZweifaktorService } from './zweifaktor.service';
 import { TwoFactorRequest } from './zweifaktor-service.interface';
-import {response} from "express";
-import {error} from "@angular/compiler-cli/src/transformers/util";
+import {CurrentUserService} from "../current-user-service/current-user.service";
 
 @Component({
   selector: 'app-zweifaktor',
@@ -18,7 +17,7 @@ export class ZweifaktorComponent implements OnInit {
   };
 
 
-  constructor(private router: Router, private zweifaktorService: ZweifaktorService) {}
+  constructor(private router: Router, private zweifaktorService: ZweifaktorService, private currentUserService: CurrentUserService) {}
 
   ngOnInit():void {
   }
@@ -29,7 +28,8 @@ export class ZweifaktorComponent implements OnInit {
       next: (response: any)=>{
         if(response.status === 'success'){
           alert(response.message);
-          this.router.navigate(['/aktivitaet']);
+          this.router.navigate(['/']);
+          this.currentUserService.loginUser(this.user.username);
         } else {
           console.error("Fehler bei Verifikation: ", response.message);
           alert("Ein Fehler ist aufgetreten: " + response.message);
@@ -40,6 +40,5 @@ export class ZweifaktorComponent implements OnInit {
         alert('Verifikation fehlgeschlagen' + error.error);
       }
     });
-
   }
 }

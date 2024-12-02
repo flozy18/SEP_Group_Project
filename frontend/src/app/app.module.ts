@@ -15,7 +15,7 @@ import {ZweifaktorModule} from "./zweifaktor-service/zweifaktor.module";
 import {ChatService} from "./chat/chat.service";
 import {ChatComponent} from "./chat/chat.component";
 import {ChatModule} from "./chat/chat.module";
-
+import {CurrentUserService} from "./current-user-service/current-user.service";
 
 @NgModule({
   declarations: [
@@ -33,7 +33,7 @@ import {ChatModule} from "./chat/chat.module";
     ZweifaktorModule,
     ChatModule
   ],
-  providers: [BenutzerService, AktivitaetService, LoginService,ZweifaktorService, ChatService],
+  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, ChatService, CurrentUserService],
   exports: [
   ],
   bootstrap: []

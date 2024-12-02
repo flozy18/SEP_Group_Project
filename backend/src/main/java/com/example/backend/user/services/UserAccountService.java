@@ -3,6 +3,7 @@ package com.example.backend.user.services;
 import com.example.backend.user.dto.LoginRequest;
 import com.example.backend.user.dto.RegistrationRequest;
 import com.example.backend.user.dto.TwoFactorRequest;
+import com.example.backend.user.dto.CurrentUserInformationDTO;
 import com.example.backend.user.entities.AdminUser;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
@@ -15,37 +16,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 @Service
 public class UserAccountService {
 
     private final UserAccountRepository userAccountRepository;
     private final MailService mailService;
-    private final UserProfileService userProfileService;
     private final UserProfileRepository userProfileRepository;
 
 
     @Autowired
-    public UserAccountService(UserAccountRepository userAccountRepository, MailService mailService, UserProfileService userProfileService, UserProfileRepository userProfileRepository) {
+    public UserAccountService(UserAccountRepository userAccountRepository, MailService mailService, UserProfileRepository userProfileRepository) {
         this.mailService = mailService;
         this.userAccountRepository = userAccountRepository;
-        this.userProfileService = userProfileService;
         this.userProfileRepository = userProfileRepository;
     }
-
-    public List<UserAccount> getAllUserAccounts() {
-        return userAccountRepository.findAll();
-    }
-
-    public UserAccount getUserAccountById(Long id) {
-        return userAccountRepository.findUserAccountById(id);
-    }
-
-    public UserAccount getUserAccountByUsername(String username) {
-        return userAccountRepository.findUserAccountByUsername(username);
-    }
-
 
     //Lydie: Anpassung für Rückgabe der ID wegen session storage, vorher war void
     public Long loginUser(LoginRequest loginRequest) throws Exception {
@@ -166,5 +150,11 @@ public class UserAccountService {
 
             }
         }
+    }
+
+    public CurrentUserInformationDTO getUserInformation(String username) {
+        UserAccount userAccount = this.userAccountRepository.findUserAccountByUsername(username);
+        String role = userAccount.getRole() == Role.REGULAR ? "regular" : "admin";
+        return new CurrentUserInformationDTO(userAccount.getId(), role);
     }
 }
