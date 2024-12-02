@@ -1,10 +1,11 @@
-import {Component, OnInit} from '@angular/core';
+import {Component} from '@angular/core';
 import {BenutzerModule} from "./Benutzer Registrierung/benutzer.module";
 import {AktivitaetModule} from "./aktivitaet/aktivitaet.module";
-import {RouterOutlet} from "@angular/router";
-import {AppModule} from "./app.module";
+import {Router, RouterLink, RouterOutlet} from "@angular/router";
 import {RouterModule} from "@angular/router";
-import { LoginService} from "./login-service/login.service";
+import {CurrentUserService} from "./current-user-service/current-user.service";
+import {FormsModule} from "@angular/forms";
+import {CommonModule} from "@angular/common";
 
 @Component({
   selector: 'app-root',
@@ -12,22 +13,25 @@ import { LoginService} from "./login-service/login.service";
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   imports: [
+    RouterOutlet,
+    RouterLink,
     BenutzerModule,
     AktivitaetModule,
     RouterOutlet,
-    RouterModule
+    RouterModule,
+    FormsModule,
+    CommonModule
   ]
 })
 
-export class AppComponent implements OnInit{
+export class AppComponent {
   title = 'SEP Move';
-  userID: string | null = null; // Deklarieren der userID-Eigenschaft
+  testValue: string = '';
 
+  constructor(protected currentUser:CurrentUserService, private router: Router) {}
 
-  constructor(private loginService: LoginService) {}
-
-  ngOnInit(): void {
-    // Aktuelle userID aus dem SessionStorage abrufen
-    this.userID = this.loginService.getUserID();
+  logout() {
+    this.currentUser.logout();
+    this.router.navigate(['/']);
   }
 }
