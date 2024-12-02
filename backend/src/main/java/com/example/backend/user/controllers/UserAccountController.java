@@ -101,6 +101,18 @@ public class UserAccountController {
         }
     }
 
+    @GetMapping("/profile/search")
+    public ResponseEntity<List<UserProfileSimpleResponse>> getAllUserProfiles() {
+        try {
+            List<UserProfileSimpleResponse> userProfileSimpleResponse = userProfileService.getAllUserProfile();
+            return ResponseEntity.ok(userProfileSimpleResponse);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+
+
     //(obsolet) bekomme alle profile mit dem namen zurück
     @GetMapping("/profile/completeSearch")
     public ResponseEntity<List<UserProfileResponse>> searchCompleteUserProfiles(@RequestParam String username) {
