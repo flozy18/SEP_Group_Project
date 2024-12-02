@@ -1,11 +1,10 @@
 <h1 class="title">SEP Move</h1>
 
-<input [(ngModel)]="testValue" placeholder="Test eingeben" />
-<p>Wert: {{ testValue }}</p>
+<div class="center" *ngIf="!currentUser.isLoggedIn(
 
-<div class="center" *ngIf="!currentUser.isLoggedIn()">
-  <button routerLink="/login" class="nav-link">Login</button>
-  <button routerLink="/registrierung" class="nav-link">Registrierung</button>
+)">
+  <button routerLink="/login" class="startButton">Login</button>
+  <button routerLink="/registrierung" class="startButton">Registrierung</button>
 </div>
 
 <div class="right" *ngIf="currentUser.isLoggedIn()">

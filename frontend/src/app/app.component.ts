@@ -1,7 +1,7 @@
 import {Component} from '@angular/core';
 import {BenutzerModule} from "./Benutzer Registrierung/benutzer.module";
 import {AktivitaetModule} from "./aktivitaet/aktivitaet.module";
-import {Router, RouterLink, RouterOutlet} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink, RouterOutlet} from "@angular/router";
 import {RouterModule} from "@angular/router";
 import {CurrentUserService} from "./current-user-service/current-user.service";
 import {FormsModule} from "@angular/forms";
@@ -26,12 +26,22 @@ import {CommonModule} from "@angular/common";
 
 export class AppComponent {
   title = 'SEP Move';
-  testValue: string = '';
 
-  constructor(protected currentUser:CurrentUserService, private router: Router) {}
+  constructor(protected currentUser: CurrentUserService, private router: Router, private activatedRoute: ActivatedRoute) {
+  }
 
   logout() {
     this.currentUser.logout();
     this.router.navigate(['/']);
   }
+
+  // isStartPage() {
+  //   let isRoot = false;
+  //
+  //   this.activatedRoute.url.subscribe(urlSegments => {
+  //     isRoot = urlSegments.length === 0;
+  //   });
+  //
+  //   return isRoot;
+  // }
 }
