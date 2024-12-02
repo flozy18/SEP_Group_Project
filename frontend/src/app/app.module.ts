@@ -3,7 +3,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { BenutzerModule } from './Benutzer Registrierung/benutzer.module';
 import { routes } from './app.routes';
-import { HttpClientModule } from '@angular/common/http';
+import {HttpClientModule} from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BenutzerService } from './Benutzer Registrierung/benutzer.service';
 import { AktivitaetModule } from './aktivitaet/aktivitaet.module';
@@ -11,7 +11,7 @@ import { AktivitaetService } from './aktivitaet/aktivitaet.service';
 import { LoginModule } from "./login-service/login.module";
 import { LoginService } from "./login-service/login.service";
 import { ZweifaktorService} from "./zweifaktor-service/zweifaktor.service";
-import {ZweifaktorModule} from "./zweifaktor-service/zweifaktor.module";
+import { ZweifaktorModule} from "./zweifaktor-service/zweifaktor.module";
 
 
 @NgModule({

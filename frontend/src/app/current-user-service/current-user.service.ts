@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {Role} from "../Admin Registrierung/admin.interface";
-import {HttpClient} from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import {CurrentUserInformationDTO} from "./current-user-information.interface";
 
 @Injectable({

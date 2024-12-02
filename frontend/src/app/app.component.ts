@@ -6,6 +6,7 @@ import {RouterModule} from "@angular/router";
 import {CurrentUserService} from "./current-user-service/current-user.service";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
+import {LoginService} from "./login-service/login.service";
 
 @Component({
   selector: 'app-root',
@@ -26,12 +27,15 @@ import {CommonModule} from "@angular/common";
 
 export class AppComponent {
   title = 'SEP Move';
+  userID: string | null = null;
   testValue: string = '';
 
-  constructor(protected currentUser:CurrentUserService, private router: Router) {}
+  constructor(private loginService: LoginService) {}
 
-  logout() {
-    this.currentUser.logout();
-    this.router.navigate(['/']);
+  ngOnInit() {
+    this.userID = this.loginService.getUserID();
   }
+
+
+
 }
