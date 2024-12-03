@@ -109,8 +109,6 @@ public class UserAccountController {
         }
     }
 
-
-
     //(obsolet) bekomme alle profile mit dem namen zurück
     @GetMapping("/profile/completeSearch")
     public ResponseEntity<List<UserProfileResponse>> searchCompleteUserProfiles(@RequestParam String username) {

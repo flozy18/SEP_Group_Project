@@ -3,11 +3,14 @@ import { Router } from '@angular/router';
 import { ZweifaktorService } from './zweifaktor.service';
 import { TwoFactorRequest } from './zweifaktor-service.interface';
 import {CurrentUserService} from "../current-user-service/current-user.service";
+import {FormsModule} from "@angular/forms";
 
 @Component({
   selector: 'app-zweifaktor',
   templateUrl: './zweifaktor-service.component.html',
-  styleUrls: ['./zweifaktor-service.component.scss']
+  styleUrls: ['./zweifaktor-service.component.scss'],
+  standalone: true,
+  imports: [FormsModule],
 })
 
 export class ZweifaktorComponent implements OnInit {
