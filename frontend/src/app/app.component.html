@@ -1,8 +1,6 @@
 <h1 class="title">SEP Move</h1>
 
-<div class="center" *ngIf="!currentUser.isLoggedIn(
-
-)">
+<div class="center" *ngIf="!currentUser.isLoggedIn()">
   <button routerLink="/login" class="startButton">Login</button>
   <button routerLink="/registrierung" class="startButton">Registrierung</button>
 </div>
