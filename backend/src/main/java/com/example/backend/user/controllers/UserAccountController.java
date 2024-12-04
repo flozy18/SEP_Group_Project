@@ -1,27 +1,23 @@
 package com.example.backend.user.controllers;
 
+
 import com.example.backend.user.dto.*;
 import com.example.backend.user.services.UserAccountService;
-import com.example.backend.user.services.UserProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/user")
 @CrossOrigin(origins ="http://localhost:4200")
 public class UserAccountController {
     private final UserAccountService userAccountService;
-    private final UserProfileService userProfileService;
 
     @Autowired
-    public UserAccountController(UserAccountService userAccountService, UserProfileService userProfileService) {
+    public UserAccountController(UserAccountService userAccountService) {
         this.userAccountService = userAccountService;
-        this.userProfileService = userProfileService;
     }
 
     //zum testen des controllers mit GET
@@ -77,51 +73,18 @@ public class UserAccountController {
         }
     }
 
-    //user nach ID suchen
-    @GetMapping("/profile/{userId}")
-    public ResponseEntity<UserProfileResponse> getUserProfileById(@PathVariable Long userId) {
-        try {
-            UserProfileResponse userProfileResponse = userProfileService.getUserProfileById(userId);
-            return ResponseEntity.ok(userProfileResponse);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
-    //user nach namen suchen
-    @GetMapping("/profile/search/{username}")
-    public ResponseEntity<List<UserProfileSimpleResponse>> searchUserProfiles(@PathVariable String username) {
-        try {
-            List<UserProfileSimpleResponse> users = userProfileService.findUsersByUsername(username);
-            return ResponseEntity.ok(users);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
-    @GetMapping("/profile/search")
-    public ResponseEntity<List<UserProfileSimpleResponse>> getAllUserProfiles() {
-        try {
-            List<UserProfileSimpleResponse> userProfileSimpleResponse = userProfileService.getAllUserProfile();
-            return ResponseEntity.ok(userProfileSimpleResponse);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
-    //(obsolet) bekomme alle profile mit dem namen zurück
-    @GetMapping("/profile/completeSearch")
-    public ResponseEntity<List<UserProfileResponse>> searchCompleteUserProfiles(@RequestParam String username) {
-        try {
-            List<UserProfileResponse> users = userProfileService.findCompleteUserProfilesByUsername(username);
-            return ResponseEntity.ok(users);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
     @GetMapping("/information/{username}")
     public CurrentUserInformationDTO getUser(@PathVariable String username) {
         return userAccountService.getUserInformation(username);
+    }
+
+    @PostMapping("/logout/{userId}")
+    public ResponseEntity<?> logoutUser(@PathVariable Long userId) {
+        try {
+            this.userAccountService.logoutUser(userId);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 }

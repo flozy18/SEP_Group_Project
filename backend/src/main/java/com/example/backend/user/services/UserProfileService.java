@@ -96,6 +96,7 @@ public class UserProfileService {
             String imageBase64WithPrefix = "data:image/jpeg;base64," + profilePictureBase64;
 
             builder.profilePicture(imageBase64WithPrefix);
+
         }
 
         // Zusätzliche Informationen nur für REGULAR_USER
