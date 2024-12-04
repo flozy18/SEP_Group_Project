@@ -2,11 +2,14 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { LoginService } from './login.service';
 import { LoginRequest } from './login-service.interface';
+import {FormsModule} from "@angular/forms";
 
 @Component({
   selector: 'app-login-service',
   templateUrl: './login-service.component.html',
-  styleUrls: ['./login-service.component.scss']
+  styleUrls: ['./login-service.component.scss'],
+  standalone: true,
+  imports: [FormsModule],
 })
 export class LoginServiceComponent {
   user: LoginRequest = {

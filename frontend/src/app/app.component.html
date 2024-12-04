@@ -1,18 +1,28 @@
 <h1 class="title">SEP Move</h1>
 
-<!-- Anzeige der aktuellen userID -->
-<div class="user-info">
-  Angemeldeter Benutzer: {{ userID }}
+<div class="center" *ngIf="!currentUser.isLoggedIn()">
+  <button routerLink="/login" class="startButton">Login</button>
+  <button routerLink="/registrierung" class="startButton">Registrierung</button>
 </div>
 
-<nav class="navbar">
-  <a routerLink="/login" class="nav-link">Login</a>
-  <a routerLink="/verify-2fa" class="nav-link">Code-Verifizierung</a>
-  <a routerLink="/registrierung" class="nav-link">Registrierung</a>
-  <a routerLink="/aktivitaet" class="nav-link">Aktivität</a>
+<div class="right" *ngIf="currentUser.isLoggedIn()">
+  <span class="user-role">Id: {{currentUser.getUserId()}}</span>
+  <span class="user-role">Benutzername: {{currentUser.getUserName()}}</span>
+  <button (click)="logout()">Logout</button>
+</div>
+
+<nav class="navbar" *ngIf="currentUser.isLoggedIn() && currentUser.isUserRegular()">
+  <a routerLink="/aktivitaet" class="nav-link">Aktivitäten</a>
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
-  <a routerLink="/GPX" class="nav-link">GPX Upload</a>
   <a routerLink="/Suche" class="nav-link">Suche</a>
   <a routerLink="/Chat" class="nav-link">Chat</a>
 </nav>
+
+
+<nav class="navbar" *ngIf="currentUser.isLoggedIn() && currentUser.isUserAdmin()">
+  <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
+  <a routerLink="/Suche" class="nav-link">Suche</a>
+  <a routerLink="/Chat" class="nav-link">Chat</a>
+</nav>
+
 <router-outlet></router-outlet>

@@ -1,8 +1,6 @@
 package com.example.backend.user.controllers;
 
 import com.example.backend.user.dto.*;
-import com.example.backend.user.entities.UserAccount;
-import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.services.UserAccountService;
 import com.example.backend.user.services.UserProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,6 +99,16 @@ public class UserAccountController {
         }
     }
 
+    @GetMapping("/profile/search")
+    public ResponseEntity<List<UserProfileSimpleResponse>> getAllUserProfiles() {
+        try {
+            List<UserProfileSimpleResponse> userProfileSimpleResponse = userProfileService.getAllUserProfile();
+            return ResponseEntity.ok(userProfileSimpleResponse);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     //(obsolet) bekomme alle profile mit dem namen zurück
     @GetMapping("/profile/completeSearch")
     public ResponseEntity<List<UserProfileResponse>> searchCompleteUserProfiles(@RequestParam String username) {
@@ -110,6 +118,10 @@ public class UserAccountController {
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
+    }
 
+    @GetMapping("/information/{username}")
+    public CurrentUserInformationDTO getUser(@PathVariable String username) {
+        return userAccountService.getUserInformation(username);
     }
 }
