@@ -1,17 +1,22 @@
 package com.example.backend.activity.services;
 
-import com.example.backend.activity.dto.ActivityRequest;
-import com.example.backend.activity.dto.ActivityResponse;
+import com.example.backend.activity.dto.*;
 import com.example.backend.activity.entities.Activity;
+import com.example.backend.activity.entities.GpxPoint;
 import com.example.backend.activity.repositories.ActivityRepository;
+import com.example.backend.activity.repositories.GpxPointRepository;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.repositories.UserAccountRepository;
 import com.example.backend.user.repositories.UserProfileRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -21,12 +26,14 @@ public class ActivityService {
     final UserProfileRepository userProfileRepository;
     private final ActivityRepository activityRepository;
     private final UserAccountRepository userAccountRepository;
+    private final GpxPointRepository gpxPointRepository;
 
     @Autowired
-    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository) {
+    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, GpxPointRepository gpxPointRepository) {
         this.activityRepository = ActivityRepository;
         this.userAccountRepository = UserAccountRepository;
         this.userProfileRepository = UserProfileRepository;
+        this.gpxPointRepository = gpxPointRepository;
     }
 
     //Lydie: Anpassung
@@ -59,7 +66,35 @@ public class ActivityService {
         return savedActivity.getId();
     }
 
-    //aktivity nach Name suchen
+    public ActivityElevationResponse getActivityElevation(Long activityId) {
+        //Aktivität mit id suchen
+        Activity activity = activityRepository.findActivityById(activityId);
+        // Lade die GPX-Punkte anhand der gpxPoint Liste bzw. des  Activity-Tracks von Activity
+        List<GpxPoint> gpxPoints = gpxPointRepository.findAllByActivityId(activityId);
+        if (gpxPoints == null || gpxPoints.isEmpty()) {
+            throw new IllegalArgumentException("Es wurden keine Gpx points gefunden.");
+        }
+
+        //mappe elevation und Distance in ElevationPointResponse
+        List<ElevationPointResponse> elevations = gpxPoints.stream()
+                .map(gpxPoint -> ElevationPointResponse.builder()
+                        .timestamp(gpxPoint.getTimestamp())
+                        .elevation(gpxPoint.getElevation())
+                        .build())
+                .collect(Collectors.toList());
+        return ActivityElevationResponse.builder()
+                .activityName(activity.getName())
+                .activityType(activity.getType())
+                .totalDuration(activity.getTotalDuration())
+                .totalDistance(activity.getTotalDistance())
+                .avgSpeed(activity.getAvgSpeed())
+                .totalHeightGain(activity.getTotalHeightGain())
+                .caloriesBurned(activity.getCaloriesBurned())
+                .elevationPoints(elevations)
+                .build();
+    }
+
+    //activity nach Name suchen
     //nicht wichtig, nur zum testen ob was gespeichert wird
     public ActivityResponse findActivityByActivityName(String activityName) {
         Activity activity = activityRepository.findActivityByName(activityName);

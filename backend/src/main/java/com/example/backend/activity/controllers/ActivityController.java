@@ -1,10 +1,8 @@
 package com.example.backend.activity.controllers;
 
-import com.example.backend.activity.dto.ActivityRequest;
-import com.example.backend.activity.dto.ActivityResponse;
+import com.example.backend.activity.dto.*;
 import com.example.backend.activity.services.ActivityGpxService;
 import com.example.backend.activity.services.ActivityService;
-import com.example.backend.activity.dto.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,6 +42,18 @@ public class ActivityController {
             return ResponseEntity.ok().body(new ApiResponse("Die Aktivitätsspur wurde hinzugefügt", "success", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error", null));
+        }
+    }
+
+    //zeitlich sortierte liste der höhen/zeitstempel zurückgeben
+    @GetMapping("/elevation")
+    public ResponseEntity<?> getActivityElevation(@RequestParam Long activityId) {
+        try {
+            ActivityElevationResponse activityElevationResponse = activityService.getActivityElevation(activityId);
+            return ResponseEntity.ok(activityElevationResponse);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.notFound().build();
         }
     }
 
