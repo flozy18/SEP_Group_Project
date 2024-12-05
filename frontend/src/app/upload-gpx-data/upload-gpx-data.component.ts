@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from "@angular/forms";
 import { CommonModule } from "@angular/common";
-import { Router } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { HttpClient } from "@angular/common/http";
+import { CurrentUserService } from "../current-user-service/current-user.service";
 
 @Component({
   selector: 'app-upload-gpx-data',
@@ -15,17 +16,13 @@ export class UploadGpxDataComponent implements OnInit {
   activityId: string | null = null;
   gpxActivityTrack: File | null = null;
 
-  constructor(private router: Router, private http: HttpClient) {}
+  constructor(private router: Router, private http: HttpClient, private activatedRoute: ActivatedRoute, private currentUserService: CurrentUserService) {}
 
   ngOnInit() {
-    const navigation = this.router.getCurrentNavigation();
-    if (navigation && navigation.extras.state) {
-      this.activityId = navigation.extras.state['activityId'] || null;
-    }
-    if (!this.activityId) {
-      this.activityId = sessionStorage.getItem('activityId');
-    }
-    console.log('Geladene activityId:', this.activityId);
+    this.activatedRoute.paramMap.subscribe((params) => {
+      this.activityId = params.get('activityId');
+      console.log('Geladene activityId:', this.activityId);
+    });
   }
 
 
@@ -55,7 +52,7 @@ export class UploadGpxDataComponent implements OnInit {
       }
 
       // Lydie: Füge userId aus sessionStorage hinzu
-      const storedUserID = sessionStorage.getItem('userID');
+      const storedUserID = this.currentUserService.getUserId().toString();
       if (storedUserID) {
         formData.append('userId', storedUserID);
       } else {

@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BenutzerRegistrierungComponent } from './benutzer.component';
-import {AdminModule} from "../Admin Registrierung/admin.module";
+import { AdminModule } from "../Admin Registrierung/admin.module";
 
 @NgModule({
   declarations: [

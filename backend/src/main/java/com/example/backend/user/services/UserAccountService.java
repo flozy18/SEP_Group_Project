@@ -157,4 +157,10 @@ public class UserAccountService {
         String role = userAccount.getRole() == Role.REGULAR ? "regular" : "admin";
         return new CurrentUserInformationDTO(userAccount.getId(), role);
     }
+
+    public void logoutUser(Long userId) {
+        UserAccount userAccount = this.userAccountRepository.findUserAccountById(userId);
+        userAccount.setStatus(Status.OFFLINE);
+        userAccountRepository.save(userAccount);
+    }
 }

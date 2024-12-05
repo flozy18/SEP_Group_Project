@@ -3,8 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { AdminRegistrierungComponent } from './admin.component';
-import {AdminService} from "./admin.service";
-import {BenutzerModule} from "../Benutzer Registrierung/benutzer.module";
+import { AdminService } from "./admin.service";
 
 @NgModule({ declarations: [
         AdminRegistrierungComponent

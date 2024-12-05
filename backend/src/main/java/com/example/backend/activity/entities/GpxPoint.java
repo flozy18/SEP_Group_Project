@@ -5,8 +5,6 @@ import lombok.*;
 
 import java.time.ZonedDateTime;
 
-//@XmlType(propOrder = {"latitude", "longitude", "elevation", "timestamp"})
-
 @Entity
 @Builder
 @NoArgsConstructor
@@ -25,8 +23,6 @@ public class GpxPoint {
     private ZonedDateTime timestamp;
 
     //referenz auf activitytrack
-    @ManyToOne(fetch = FetchType.LAZY/*cascade = CascadeType.ALL*/)
-    //@JoinColumn(name = "activity_track_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private ActivityTrack activityTrack;
-
 }

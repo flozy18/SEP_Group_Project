@@ -6,7 +6,7 @@ import {RouterModule} from "@angular/router";
 import {CurrentUserService} from "./current-user-service/current-user.service";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
-import {LoginService} from "./login-service/login.service";
+import {HttpClient} from "@angular/common/http";
 
 @Component({
   selector: 'app-root',
@@ -27,15 +27,26 @@ import {LoginService} from "./login-service/login.service";
 
 export class AppComponent {
   title = 'SEP Move';
-  userID: string | null = null;
-  testValue: string = '';
+  url = 'http://localhost:8080/user/logout'
 
-  constructor(private loginService: LoginService) {}
-
-  ngOnInit() {
-    this.userID = this.loginService.getUserID();
+  constructor(protected currentUserService: CurrentUserService, private router: Router, private http: HttpClient) {
   }
 
+  logout() {
+    this.http.post(this.url + `/${this.currentUserService.getUserId()}`, {}).subscribe(
+      () => {
+        alert("Logout successful");
+      },
+      (error) => {
+        console.error("Error during logout", error);
+      }
+    );
 
+    this.currentUserService.logout();
+    this.router.navigate(['/']);
+  }
 
+  isStartPage() {
+    return this.router.url === '/';
+  }
 }

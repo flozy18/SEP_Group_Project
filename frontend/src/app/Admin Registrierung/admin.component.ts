@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { AdminService } from "./admin.service";
-import {RegistrationRequest, Role} from './admin.interface';
+import { RegistrationRequest, Role } from './admin.interface';
 
 @Component({
   selector: 'app-admin-registrierung',

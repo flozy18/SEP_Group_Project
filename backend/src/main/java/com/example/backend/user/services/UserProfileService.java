@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -95,6 +96,7 @@ public class UserProfileService {
             String imageBase64WithPrefix = "data:image/jpeg;base64," + profilePictureBase64;
 
             builder.profilePicture(imageBase64WithPrefix);
+
         }
 
         // Zusätzliche Informationen nur für REGULAR_USER
@@ -169,5 +171,17 @@ public class UserProfileService {
                             .build();
                 })
                 .collect(Collectors.toList());
+    }
+
+    public List<UserProfileSimpleResponse> getAllUserProfile() {
+        List<UserProfile> userProfiles = userProfileRepository.findAll();
+        List<UserProfileSimpleResponse> userProfileSimpleResponses = new ArrayList<>();
+        userProfiles.forEach(u -> {
+            UserProfileSimpleResponse response = new UserProfileSimpleResponse();
+            response.setId(u.getId());
+            response.setUsername(u.getUsername());
+            userProfileSimpleResponses.add(response);
+        });
+        return userProfileSimpleResponses;
     }
 }

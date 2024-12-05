@@ -2,7 +2,8 @@ import { Component, OnInit, ElementRef, ViewChild, ViewChildren, Renderer2 } fro
 import { CommonModule } from '@angular/common';
 import { NgOptimizedImage } from "@angular/common";
 import { HttpClient } from '@angular/common/http';
-import {FormsModule} from "@angular/forms";
+import { FormsModule } from "@angular/forms";
+import { Router } from "@angular/router";
 
 export interface UserProfileSimpleResponse {
   id: number;
@@ -45,14 +46,12 @@ export interface User {
   templateUrl: './user-search.html',
   standalone: true,
   imports: [CommonModule, NgOptimizedImage, FormsModule],
-  styles: [''],
+  styleUrls: ['./user-search.scss'],
 })
 
 export class UserSearchComponent implements OnInit {
   listURL = 'http://localhost:8080/user/profile/search';
-  userProfileURL = 'http://localhost:8080/user/profile';
   searchTerm = '';
-  clickedUser: UserProfileSimpleResponse | null = null;
   liste: UserProfileSimpleResponse[] = [];
   user: User | null = null;
 
@@ -62,7 +61,8 @@ export class UserSearchComponent implements OnInit {
 
   constructor(
     private renderer: Renderer2,
-    private http: HttpClient
+    private http: HttpClient,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -88,11 +88,10 @@ export class UserSearchComponent implements OnInit {
   }
 
   filteredList(): void {
-    if (!this.searchTerm) return; // Falls kein Suchbegriff vorhanden ist
-    this.searchTerm = this.searchTerm.toLowerCase();
-    this.liste = this.liste.filter((item) => {
-      const text = item.username.toLowerCase() || ''; // oder ein anderes Feld, z.B. 'name'
-      return text.includes(this.searchTerm);
+    if (!this.searchTerm) return; // Falls kein Suchbegriff vorhanden ist serve --open
+
+    this.http.get<UserProfileSimpleResponse[]>(this.listURL+`/${this.searchTerm}`).subscribe((data) => {
+      this.liste = data;
     });
   }
 
@@ -106,15 +105,7 @@ export class UserSearchComponent implements OnInit {
     }
   }
 
-  onItemClick(itemId: number): void {
-    this.http.get<User>(`${this.userProfileURL}/${itemId}`).subscribe({
-      next: (response: User) => {
-        this.user = response;
-      },
-      error: (error) => {
-        console.error('Fehler bei Useraufruf: ', error);
-      }
-    });
+  onItemClick(userId: number): void {
+    this.router.navigate([`/userDetails/${userId}`]);
   }
-
 }
