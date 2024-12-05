@@ -15,13 +15,11 @@
   <a routerLink="/aktivitaet" class="nav-link">Aktivitäten</a>
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
   <a routerLink="/Suche" class="nav-link">Suche</a>
-  <a routerLink="/Chat" class="nav-link">Chat</a>
 </nav>
 
 <nav class="navbar" *ngIf="currentUserService.isLoggedIn() && currentUserService.isUserAdmin()">
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
   <a routerLink="/Suche" class="nav-link">Suche</a>
-  <a routerLink="/Chat" class="nav-link">Chat</a>
 </nav>
 
 <router-outlet></router-outlet>

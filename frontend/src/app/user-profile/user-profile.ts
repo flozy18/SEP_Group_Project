@@ -206,7 +206,7 @@ export class UserComponent implements OnInit {
       case 'RUNNING':
         return 'Laufen';
       default:
-        return activityType;
+        return "Unbekannter Typ";
     }
   }
 

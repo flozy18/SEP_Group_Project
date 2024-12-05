@@ -17,34 +17,59 @@ export class CurrentUserService {
   constructor(private http: HttpClient) {}
 
   public loginUser(username: string){
-    this.http.get<CurrentUserInformationDTO>(`http://localhost:8080/user/information/${username}`).subscribe(data => {
-      this.user = data;
-      sessionStorage.setItem(CurrentUserService.USERID, String(this.user.userId));
-      sessionStorage.setItem(CurrentUserService.USERNAME, username);
-      sessionStorage.setItem(CurrentUserService.ROLE, String(this.user.role))
-    });
+    try {
+      this.http.get<CurrentUserInformationDTO>(`http://localhost:8080/user/information/${username}`).subscribe(data => {
+        this.user = data;
+        sessionStorage.setItem(CurrentUserService.USERID, String(this.user.userId));
+        sessionStorage.setItem(CurrentUserService.USERNAME, username);
+        sessionStorage.setItem(CurrentUserService.ROLE, String(this.user.role))
+      });
+    }
+    catch(error) {
+      return;
+    }
   }
 
   public logout() {
-    sessionStorage.removeItem(CurrentUserService.USERID);
-    sessionStorage.removeItem(CurrentUserService.USERNAME);
-    sessionStorage.removeItem(CurrentUserService.ROLE);
+    try {
+      sessionStorage.removeItem(CurrentUserService.USERID);
+      sessionStorage.removeItem(CurrentUserService.USERNAME);
+      sessionStorage.removeItem(CurrentUserService.ROLE);
+    }
+    catch(error) {
+      return;
+    }
   }
 
   public getUserId(){
-    return Number(sessionStorage.getItem(CurrentUserService.USERID));
+    try {
+      return Number(sessionStorage.getItem(CurrentUserService.USERID));
+    }
+    catch(error) {
+      return;
+    }
   }
 
   public getUserName(){
-    return sessionStorage.getItem(CurrentUserService.USERNAME);
+    try {
+      return sessionStorage.getItem(CurrentUserService.USERNAME);
+    }
+    catch(error) {
+      return;
+    }
   }
 
   public getUserRole() {
-    if(sessionStorage.getItem(CurrentUserService.ROLE) === 'regular') {
-      return Role.REGULAR;
+    try {
+      if(sessionStorage.getItem(CurrentUserService.ROLE) === 'regular') {
+        return Role.REGULAR;
+      }
+      else {
+        return Role.ADMIN;
+      }
     }
-    else {
-      return Role.ADMIN;
+    catch(error) {
+      return;
     }
   }
 
@@ -58,10 +83,20 @@ export class CurrentUserService {
   }
 
   public isUserRegular() {
-    return sessionStorage.getItem(CurrentUserService.ROLE) == 'regular';
+    try {
+      return sessionStorage.getItem(CurrentUserService.ROLE) == 'regular';
+    }
+    catch(error) {
+      return;
+    }
   }
 
   public isUserAdmin() {
-    return sessionStorage.getItem(CurrentUserService.ROLE) == 'admin';
+    try {
+      return sessionStorage.getItem(CurrentUserService.ROLE) == 'admin';
+    }
+    catch(error) {
+      return;
+    }
   }
 }

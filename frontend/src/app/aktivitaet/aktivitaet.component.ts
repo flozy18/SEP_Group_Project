@@ -24,7 +24,7 @@ export class AktivitaetComponent {
   createActivity(): void {
     // userID aus dem SessionStorage abrufen
     const storedUserID = this.currentUserService.getUserId();
-    console.log("Aktueller User: ", storedUserID.toString());
+    console.log("Aktueller User: ", storedUserID?.toString());
 
     if (storedUserID) {
       // userID in die Aktivität einfügen

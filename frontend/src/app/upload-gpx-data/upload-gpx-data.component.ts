@@ -52,7 +52,7 @@ export class UploadGpxDataComponent implements OnInit {
       }
 
       // Lydie: Füge userId aus sessionStorage hinzu
-      const storedUserID = this.currentUserService.getUserId().toString();
+      const storedUserID = this.currentUserService.getUserId()?.toString();
       if (storedUserID) {
         formData.append('userId', storedUserID);
       } else {
