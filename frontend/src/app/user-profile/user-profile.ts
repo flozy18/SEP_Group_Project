@@ -43,6 +43,7 @@ export interface ActivitySummary {
 export interface Activity {
   id: number | undefined;
   name: string | undefined;
+  visibility: boolean | undefined;
   type: keyof typeof ActivityType; // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
   timestamp: Date | undefined;
   duration: number | undefined; // in Minuten
@@ -70,6 +71,7 @@ export class UserComponent implements OnInit {
   readonly activityFields: (keyof Activity)[] = [
     'id',
     'name',
+    'visibility',
     'type',
     'timestamp',
     'duration',
@@ -181,6 +183,7 @@ export class UserComponent implements OnInit {
     return activities.map(activity => ({
       id: undefined,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
       name: activity.activityName || '',
+      visibility: activity.activityVisibility,
       type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
       timestamp: new Date(), // Falls kein Datum vorhanden ist, können Sie ein Standarddatum verwenden oder das Datum vom Backend übernehmen.
       duration: activity.totalDuration || 0,

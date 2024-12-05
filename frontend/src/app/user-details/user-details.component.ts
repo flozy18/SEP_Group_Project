@@ -21,6 +21,7 @@ export class UserDetailsComponent implements OnInit {
   readonly activityFields: (keyof Activity)[] = [
     'id',
     'name',
+    'visibility',
     'type',
     'timestamp',
     'duration',
@@ -133,6 +134,7 @@ export class UserDetailsComponent implements OnInit {
     return activities.map(activity => ({
       id: undefined,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
       name: activity.activityName || '',
+      visibility: activity.activityVisibility,
       type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
       timestamp: new Date(), // Falls kein Datum vorhanden ist, können Sie ein Standarddatum verwenden oder das Datum vom Backend übernehmen.
       duration: activity.totalDuration || 0,
@@ -170,22 +172,6 @@ export class UserDetailsComponent implements OnInit {
     return this.http.get<User>(`${this.apiUrl}/${id}`);
   }
 
-  // loadProfilePicture(): void {
-  //   this.getProfilePicture(this.user.id!)
-  //     .pipe(
-  //       tap((imageBlob) => {
-  //         // Erstelle ein Object-URL aus dem Blob
-  //         const imageUrl = URL.createObjectURL(imageBlob);
-  //         this.user.profile_picture = imageUrl; // Bild-URL in das User-Objekt setzen
-  //       }),
-  //       catchError((error) => {
-  //         console.error('Fehler beim Laden des Profilbildes', error);
-  //         return of(null);
-  //       })
-  //     )
-  //     .subscribe();
-  // }
-
   loadProfilePicture(): void {
     this.getProfilePicture(this.user.id!).pipe(
       tap((base64String) => {
@@ -198,7 +184,6 @@ export class UserDetailsComponent implements OnInit {
       })
     ).subscribe();
   }
-
 
   // API-Anfrage, um das Profilbild als Blob zu bekommen
   getProfilePicture(userId: number): Observable<Blob> {

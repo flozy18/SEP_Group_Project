@@ -34,6 +34,7 @@ export interface ActivitySummary {
 export interface Activity {
   id: number | undefined;
   name: string | undefined;
+  visibility: boolean | undefined;
   type: keyof typeof ActivityType; // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
   timestamp: Date | undefined;
   duration: number | undefined; // in Minuten
