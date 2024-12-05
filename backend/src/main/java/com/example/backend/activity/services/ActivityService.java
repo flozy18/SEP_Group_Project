@@ -2,16 +2,13 @@ package com.example.backend.activity.services;
 
 import com.example.backend.activity.dto.*;
 import com.example.backend.activity.entities.Activity;
-import com.example.backend.activity.entities.ActivityTrack;
 import com.example.backend.activity.entities.GpxPoint;
 import com.example.backend.activity.repositories.ActivityRepository;
-import com.example.backend.activity.repositories.ActivityTrackRepository;
 import com.example.backend.activity.repositories.GpxPointRepository;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.repositories.UserAccountRepository;
 import com.example.backend.user.repositories.UserProfileRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,7 +28,7 @@ public class ActivityService {
     private final GpxPointRepository gpxPointRepository;
 
     @Autowired
-    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, ActivityTrackRepository activityTrackRepository, GpxPointRepository gpxPointRepository) {
+    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, GpxPointRepository gpxPointRepository) {
         this.activityRepository = ActivityRepository;
         this.userAccountRepository = UserAccountRepository;
         this.userProfileRepository = UserProfileRepository;
@@ -98,49 +95,6 @@ public class ActivityService {
                 .totalHeightGain(activity.getTotalHeightGain())
                 .caloriesBurned(activity.getCaloriesBurned())
                 .coordinates(coords)
-                .build();
-    }
-
-    /*
-    //muss noch angepasst werden
-    private List<GpxPointResponse> mapCoordinates(List<GpxPoint> coordinates) {
-        return coordinates.stream()
-                .map(coord -> GpxPointResponse.builder()
-                        .latitude(coord.getLatitude())
-                        .longitude(coord.getLongitude())
-                        .build())
-                .collect(Collectors.toList());
-    }
-     */
-
-    public ActivityElevationResponse getActivityElevationData(Long activityId) {
-        Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new RuntimeException("Activity not found with id: " + activityId));
-
-        // Sortiere Koordinaten nach Zeitstempel, um korrekte Reihenfolge zu gewährleisten
-        //muss noch angepasst werden  List<GpxPoint> sortedCoordinates = activity.getActivityTracks().getGpxPoints.stream()
-        //validierung evtl      .sorted(Comparator.comparing(Coordinate::getTimestamp))
-        //liste erstellen  .collect(Collectors.toList());
-
-/*
-//anpassen
-        List<ElevationPoint> elevationPoints = sortedCoordinates.stream()
-                .map(coord -> ElevationPoint.builder()
-                        .timestamp(coord.getTimestamp())
-                        .elevation(coord.getElevation())
-                        .build())
-                .collect(Collectors.toList());
- */
-
-        return ActivityElevationResponse.builder()
-                .activityName(activity.getName())
-                .activityType(activity.getType())
-                .totalDuration(activity.getTotalDuration())
-                .totalDistance(activity.getTotalDistance())
-                .avgSpeed(activity.getAvgSpeed())
-                .totalHeightGain(activity.getTotalHeightGain())
-                .caloriesBurned(activity.getCaloriesBurned())
-               //anpassen .elevationPoints(elevationPoints)
                 .build();
     }
 
