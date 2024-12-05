@@ -7,6 +7,7 @@ import com.example.backend.activity.repositories.ActivitySummaryRepository;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.repositories.UserAccountRepository;
+import com.example.backend.user.repositories.UserProfileRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,12 +20,14 @@ public class ActivitySummaryService {
     private final ActivityRepository activityRepository;
     private final ActivitySummaryRepository activitySummaryRepository;
     private final UserAccountRepository userAccountRepository;
+    private final UserProfileRepository userProfileRepository;
 
     @Autowired
-    public ActivitySummaryService(ActivityRepository activityRepository, ActivitySummaryRepository activitySummaryRepository, UserAccountRepository userAccountRepository) {
+    public ActivitySummaryService(ActivityRepository activityRepository, ActivitySummaryRepository activitySummaryRepository, UserAccountRepository userAccountRepository, UserProfileRepository userProfileRepository) {
         this.activityRepository = activityRepository;
         this.activitySummaryRepository = activitySummaryRepository;
         this.userAccountRepository = userAccountRepository;
+        this.userProfileRepository = userProfileRepository;
     }
 
     //gebe genau das summary für den user zurück
@@ -50,10 +53,11 @@ public class ActivitySummaryService {
         summary.setUserProfile(userProfile);
 
         // Speichern und zurückgeben
-        ActivitySummary savedSummary = activitySummaryRepository.save(summary);
-        userProfile.setActivitySummary(savedSummary);
+        activitySummaryRepository.save(summary);
+        userProfile.setActivitySummary(summary);
+        userProfileRepository.save(userProfile);
 
-        return savedSummary;
+        return summary;
     }
 
     //berechnet die gesamtstatistiken

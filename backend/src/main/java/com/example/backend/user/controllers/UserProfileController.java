@@ -24,9 +24,10 @@ public class UserProfileController {
     @GetMapping("/profile/{userId}")
     public ResponseEntity<UserProfileResponse> getUserProfileById(@PathVariable Long userId) {
         try {
-            UserProfileResponse userProfileResponse = userProfileService.getUserProfileById(userId);
+            UserProfileResponse userProfileResponse = userProfileService.getUserProfileByUserId(userId);
             return ResponseEntity.ok(userProfileResponse);
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.notFound().build();
         }
     }

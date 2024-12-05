@@ -27,7 +27,7 @@ public class UserProfile {
     @JoinColumn(name = "user_account_id", referencedColumnName = "id", nullable = false)
     private UserAccount userAccount;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "activity_summary_id", referencedColumnName = "id")
     private ActivitySummary activitySummary; //falls der User ein admin ist, ist das einfach null
 
