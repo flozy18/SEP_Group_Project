@@ -1,13 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ChatService } from './chat.service';
-import { Subscription} from "rxjs";
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-chat',
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.scss']
 })
-export class ChatComponent implements OnInit {
+export class ChatComponent implements OnInit, OnDestroy {
   chats: any[] = []; // Liste der Chats
   messages: any[] = []; // Nachrichten des aktuellen Chats
   currentChatId: string | null = null; // Aktueller Chat, der angezeigt wird
@@ -19,7 +19,7 @@ export class ChatComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadChats(); // Chats beim Laden der Komponente laden
-    this.chatService.connectWebSocket();
+    this.chatService.connectWebSocket(); // WebSocket-Verbindung herstellen
 
     // Abonnieren des Nachrichtenstroms
     this.messageSubscription = this.chatService.getMessagesStream().subscribe(
@@ -35,7 +35,7 @@ export class ChatComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
-    this.messageSubscription?.unsubscribe();
+    this.messageSubscription?.unsubscribe(); // Subscription beim Verlassen der Komponente beenden
   }
 
   // Methode zum Laden der Chats
@@ -43,14 +43,20 @@ export class ChatComponent implements OnInit {
     this.chatService.getChats().subscribe(
       (chats) => {
         this.chats = chats;
-      },
-      (error) => {
-        console.error('Fehler beim Laden der Chats:', error);
       }
     );
   }
 
-  // Methode zum Erstellen eines neuen Chats
+  getChatNameById(chatId: string | null): string {
+    if (!chatId) {
+      return 'Unbekannt'; // Fallback für null oder nicht ausgewählt
+    }
+    const chat = this.chats.find(chat => chat.id === chatId);
+    return chat ? chat.name : 'Unbekannt';
+  }
+
+
+// Methode zum Erstellen eines neuen Chats
   createNewChat(): void {
     if (this.newChatName.trim() === '') return;
 
@@ -68,16 +74,13 @@ export class ChatComponent implements OnInit {
 
   // Methode zum Auswählen eines Chats und Laden der Nachrichten
   selectChat(chatId: string): void {
+    if (this.currentChatId === chatId) {
+      return; // Wenn bereits ausgewählt, keine Aktion
+    }
     this.currentChatId = chatId;
-    this.chatService.getMessages(chatId).subscribe(
-      (messages) => {
-        this.messages = messages;
-      },
-      (error) => {
-        console.error('Fehler beim Laden der Nachrichten:', error);
-      }
-    );
+    this.loadMessages(chatId);
   }
+
 
   // Methode zum Laden der Nachrichten eines Chats
   loadMessages(chatId: string): void {

@@ -15,7 +15,7 @@ public class Chat {
 
     private String name;
 
-    @OneToMany(mappedBy = "chatId")
+    @OneToMany(mappedBy = "chatId", fetch = FetchType.EAGER)
     private List<Message> messages;
 
 }

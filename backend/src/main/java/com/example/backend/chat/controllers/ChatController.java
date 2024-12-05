@@ -26,6 +26,7 @@ public class ChatController {
         return ResponseEntity.ok(chatService.getAllChats());
     }
 
+
     @PostMapping
     public ResponseEntity<Chat> createChat(@RequestBody ChatRequest chatRequest) {
         Chat newChat = chatService.createChat(chatRequest.getName());
@@ -42,6 +43,7 @@ public class ChatController {
     public ResponseEntity<Message> sendMessage(@PathVariable Long chatId, @RequestBody MessageRequest messageRequest) {
         return ResponseEntity.ok(chatService.sendMessage(chatId, messageRequest));
     }
+
 
     @PutMapping("/messages/{messageId}")
     public ResponseEntity<Message> editMessage(@PathVariable Long messageId, @RequestBody MessageRequest messageRequest) {

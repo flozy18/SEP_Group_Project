@@ -179,3 +179,21 @@ body {
   gap: 10px;
 }
 
+.delete-btn {
+  background: transparent;
+  border: none;
+  color: red;
+  font-size: 12px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.delete-btn:hover {
+  text-decoration: underline;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

@@ -3,34 +3,55 @@
     <!-- Sidebar für Freundes- und Gruppenauswahl -->
     <div class="chat-sidebar">
       <h2>Chats</h2>
-      <button class="new-chat-btn">+ Neuer Chat</button>
+      <button class="new-chat-btn" (click)="createNewChat()">+ Neuer Chat</button>
+      <input
+        type="text"
+        [(ngModel)]="newChatName"
+        placeholder="Chat Name eingeben"
+        class="new-chat-input"
+      />
       <ul class="chat-list">
-        <li class="chat-item">Freund 1</li>
-        <li class="chat-item">Freund 2</li>
-        <li class="chat-item">Gruppe 1</li>
+        <li
+          *ngFor="let chat of chats"
+          [class.active]="chat.id === currentChatId"
+          (click)="selectChat(chat.id)"
+          class="chat-item"
+        >
+          {{ chat.name }}
+        </li>
       </ul>
     </div>
 
     <!-- Chat-Bereich -->
-    <div class="chat-main">
+    <div class="chat-main" *ngIf="currentChatId">
       <div class="chat-header">
-        <h3>Chat mit: <span id="chat-partner-name">Freund 1</span></h3>
+        <h3>Chat mit: <span id="chat-partner-name">{{ getChatNameById(currentChatId) }}</span></h3>
       </div>
       <div class="chat-messages">
-        <!-- Nachrichten -->
-        <div class="message sender">
-          <p>Hallo, wie geht's?</p>
-          <span class="timestamp">10:00</span>
-        </div>
-        <div class="message receiver">
-          <p>Alles gut, danke! Und dir?</p>
-          <span class="timestamp">10:01</span>
+        <div
+          *ngFor="let message of messages"
+          class="message"
+          [ngClass]="message.sender === 'me' ? 'sender' : 'receiver'"
+        >
+          <p>{{ message.text }}</p>
+          <span class="timestamp">{{ message.timestamp | date: 'shortTime' }}</span>
+          <!-- Löschbutton für eigene Nachrichten -->
+          <button
+            *ngIf="message.sender === 'me'"
+            class="delete-btn"
+            (click)="deleteMessage(message.id)"
+          >
+            Löschen
+          </button>
         </div>
       </div>
       <div class="chat-input">
-        <textarea placeholder="Nachricht eingeben..."></textarea>
-        <button class="send-btn">Senden</button>
+        <textarea [(ngModel)]="newMessage" placeholder="Nachricht eingeben..."></textarea>
+        <button class="send-btn" (click)="sendMessage()">Senden</button>
       </div>
     </div>
+    <div class="chat-placeholder" *ngIf="!currentChatId">
+      <p>Wähle einen Chat oder erstelle einen neuen.</p>
+    </div>
   </div>
-</div>
+  </div>

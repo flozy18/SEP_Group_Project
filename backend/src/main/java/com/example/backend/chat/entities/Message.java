@@ -1,7 +1,9 @@
 package com.example.backend.chat.entities;
 
+
 import jakarta.persistence.*;
 import lombok.Data;
+
 
 @Data
 @Entity
@@ -16,7 +18,6 @@ public class Message {
     private Long senderId;
 
     private String text;
-
     private Long timestamp;
 
     private boolean isRead;

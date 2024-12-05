@@ -6,6 +6,7 @@ import {RouterModule} from "@angular/router";
 import {CurrentUserService} from "./current-user-service/current-user.service";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
+import {ChatModule} from "./chat/chat.module";
 
 @Component({
   selector: 'app-root',
@@ -13,14 +14,13 @@ import {CommonModule} from "@angular/common";
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   imports: [
-    RouterOutlet,
-    RouterLink,
     BenutzerModule,
     AktivitaetModule,
     RouterOutlet,
     RouterModule,
     FormsModule,
-    CommonModule
+    CommonModule,
+    ChatModule
   ]
 })
 
@@ -34,14 +34,4 @@ export class AppComponent {
     this.currentUser.logout();
     this.router.navigate(['/']);
   }
-
-  // isStartPage() {
-  //   let isRoot = false;
-  //
-  //   this.activatedRoute.url.subscribe(urlSegments => {
-  //     isRoot = urlSegments.length === 0;
-  //   });
-  //
-  //   return isRoot;
-  // }
 }

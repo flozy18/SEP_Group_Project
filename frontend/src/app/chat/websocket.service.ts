@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
-import { Observable, Subject } from 'rxjs';
-import { map, catchError, retry } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { catchError, retry, switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +12,8 @@ export class WebSocketService {
   public messages$ = this.messagesSubject$.asObservable();
 
   private WS_ENDPOINT = 'ws://localhost:8080/ws'; // WebSocket-URL
+  private reconnectAttempts = 0;
+  private maxReconnectAttempts = 5; // Maximale Anzahl der Versuche
 
   constructor() {}
 
@@ -21,20 +23,27 @@ export class WebSocketService {
         url: this.WS_ENDPOINT,
         closeObserver: {
           next: () => {
-            console.log('WebSocket Verbindung geschlossen.');
+            console.log('WebSocket-Verbindung geschlossen.');
             this.socket$ = null; // Verbindung zurücksetzen
           },
         },
         openObserver: {
           next: () => {
-            console.log('WebSocket Verbindung hergestellt.');
+            console.log('WebSocket-Verbindung hergestellt.');
+            this.reconnectAttempts = 0; // Rücksetzversuche zurücksetzen
           },
         },
       });
 
-      this.socket$.subscribe(
+      this.socket$.pipe(
+        retry({ count: this.maxReconnectAttempts, delay: 2000 }), // Versuche maximal 5 Mal zu verbinden
+        catchError((err) => {
+          console.error('WebSocket Fehler:', err);
+          return [];
+        })
+      ).subscribe(
         (message) => {
-          this.messagesSubject$.next(message); // Nachrichten weiterleiten
+          this.messagesSubject$.next(message); // Weiterleitung der Nachrichten
         },
         (err) => {
           console.error('WebSocket Fehler:', err);
@@ -45,8 +54,15 @@ export class WebSocketService {
   }
 
   reconnect(): void {
-    console.log('WebSocket: Wiederverbindung wird versucht...');
-    setTimeout(() => this.connect(), 5000); // Nach 5 Sekunden neu verbinden
+    if (this.reconnectAttempts < this.maxReconnectAttempts) {
+      console.log(`WebSocket: Wiederverbindung wird versucht... (Versuch ${this.reconnectAttempts + 1})`);
+      setTimeout(() => {
+        this.reconnectAttempts++;
+        this.connect();
+      }, 5000); // Nach 5 Sekunden neu verbinden
+    } else {
+      console.error('WebSocket: Maximale Wiederverbindungsversuche erreicht!');
+    }
   }
 
   sendMessage(message: any): void {
@@ -57,8 +73,4 @@ export class WebSocketService {
     }
   }
 
-  close(): void {
-    this.socket$?.complete();
-    this.socket$ = null;
-  }
 }

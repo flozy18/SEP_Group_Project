@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { WebSocketSubject, webSocket } from 'rxjs/webSocket';
 import { WebSocketService} from "./websocket.service";
 
 @Injectable({
@@ -9,10 +8,9 @@ import { WebSocketService} from "./websocket.service";
 })
 export class ChatService {
   private apiUrl = 'http://localhost:8080';  // Backend-URL
-  private socket$: WebSocketSubject<any> | undefined;
 
   constructor(
-    private webSocketService: WebSocketService,
+    private webSocketService: WebSocketService, //Websocket Service injizieren
     private http: HttpClient
   ) {}
 
@@ -42,7 +40,7 @@ export class ChatService {
       text,
       timestamp: new Date().toISOString(),
     };
-    this.webSocketService.sendMessage(message);
+    this.webSocketService.sendMessage(message); // Nachricht an den WebSocket-Service senden
   }
 
   getMessagesStream(): Observable<any> {

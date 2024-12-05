@@ -7,7 +7,7 @@
 
 <div class="right" *ngIf="currentUser.isLoggedIn()">
   <span class="user-role">Id: {{currentUser.getUserId()}}</span>
-  <span class="user-role">Benutzername: {{currentUser.getUserName()}}</span>
+  <span class="user-role"> Benutzername: {{currentUser.getUserName()}} </span>
   <button (click)="logout()">Logout</button>
 </div>
 
