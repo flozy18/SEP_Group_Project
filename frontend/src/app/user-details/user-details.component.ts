@@ -6,7 +6,7 @@ import { catchError, tap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrentUserService } from "../current-user-service/current-user.service";
-import {ActivatedRoute, Router} from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 
 export enum ActivityType {
   CYCLING = 'CYCLING',

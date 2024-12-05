@@ -46,11 +46,15 @@ export class CurrentUserService {
     else {
       return Role.ADMIN;
     }
-
   }
 
   public isLoggedIn() {
-    return sessionStorage.getItem(CurrentUserService.USERID) !== null;
+    try {
+      return sessionStorage.getItem(CurrentUserService.USERID) !== null;
+    }
+    catch(error) {
+      return;
+    }
   }
 
   public isUserRegular() {
