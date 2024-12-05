@@ -1,5 +1,6 @@
 package com.example.backend.activity.controllers;
 
+import com.example.backend.activity.dto.ActivityMapResponse;
 import com.example.backend.activity.dto.ActivityRequest;
 import com.example.backend.activity.dto.ActivityResponse;
 import com.example.backend.activity.services.ActivityGpxService;
@@ -44,6 +45,18 @@ public class ActivityController {
             return ResponseEntity.ok().body(new ApiResponse("Die Aktivitätsspur wurde hinzugefügt", "success", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage(), "error", null));
+        }
+    }
+
+    //activity map inkl. koordinaten zurückgeben
+    @GetMapping("/map")
+    public ResponseEntity<?> getActivityMap(@RequestParam Long activityId) {
+        try {
+            ActivityMapResponse activityMapResponse = activityService.getActivityMap(activityId);
+            return ResponseEntity.ok(activityMapResponse);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.notFound().build();
         }
     }
 
