@@ -42,3 +42,9 @@ export interface Activity {
   elevation: number | undefined; // in Metern
   calories: number | undefined; // in kcal
 }
+
+export interface UserProfileResponse {
+  userInfo: User;
+  activitySummary: ActivitySummary;
+  activityStatistics: Activity[];
+}

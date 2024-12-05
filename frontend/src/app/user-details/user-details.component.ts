@@ -1,12 +1,63 @@
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Activity, ActivityType, User } from "./user-details";
-import { ActivatedRoute, Router } from "@angular/router";
+import { CurrentUserService } from "../current-user-service/current-user.service";
+import {ActivatedRoute, Router} from "@angular/router";
+
+export enum ActivityType {
+  CYCLING = 'CYCLING',
+  WALKING = 'WALKING',
+  HIKING = 'HIKING',
+  RUNNING = 'RUNNING'
+}
+
+export interface User {
+  id: number | undefined;
+  profile_picture: string | undefined;
+  username: string | undefined;
+  role: 'admin' | 'user';
+  firstname: string | undefined;
+  lastname: string | undefined;
+  email: string | undefined;
+  height?: number; // Neu hinzugefügt
+  weight?: number; // Neu hinzugefügt
+  gender?: string; // Neu hinzugefügt, z.B. 'Male' oder 'Female'
+  birthday?: Date; // Neu hinzugefügt
+  activitySummary?: ActivitySummary | undefined;
+  activities?: Activity[];
+}
+
+export interface ActivitySummary {
+  totalActivities: number | undefined;
+  totalDuration: number | undefined; // in Stunden
+  totalDistance: number | undefined; // in km
+  totalCalories: number | undefined; // in kcal
+  totalElevation: number | undefined; // in Metern
+  averageSpeed: number | undefined; // in km/h
+  maxAverageSpeed: number | undefined; // in km/h
+}
+
+export interface Activity {
+  id: number | undefined;
+  name: string | undefined;
+  type: keyof typeof ActivityType; // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
+  timestamp: Date | undefined;
+  duration: number | undefined; // in Minuten
+  distance: number | undefined; // in Metern
+  averageSpeed: number | undefined; // in km/h
+  elevation: number | undefined; // in Metern
+  calories: number | undefined; // in kcal
+}
+
+export interface UserProfileResponse {
+  userInfo: User;
+  activitySummary: ActivitySummary;
+  activityStatistics: Activity[];
+}
 
 @Component({
   selector: 'app-user-details',
@@ -41,90 +92,93 @@ export class UserDetailsComponent implements OnInit {
     activities: [],
   };
 
+  searchQuery: string = '';
   filteredActivities: Activity[] = [];
   private apiUrl = 'http://localhost:8080/user/profile';
 
   private isAscending = true;
   private sortColumn: number | null = null;
 
-  userId!: string;
+  userId!: string | null;
 
-  constructor(private http: HttpClient, private router: Router, private activatedRoute: ActivatedRoute) {
+  constructor(private http: HttpClient, private currentUserService: CurrentUserService, private router: Router, private activatedRoute:ActivatedRoute) {
   }
 
   ngOnInit(): void {
-    this.getUserIdFromPath();
+    this.getUserIdFromRoute();
   }
 
-  private getUserIdFromPath(): void {
-    this.activatedRoute.params.subscribe((params) => {
-      this.userId = params['userId'];
-      this.loadUserProfile();
-    })
+  private getUserIdFromRoute(): void {
+    this.activatedRoute.paramMap.subscribe((params) => {
+      this.userId = params.get('userId');
+      this.loadUserProfile()
+    });
   }
 
   loadUserProfile(): void {
-    this.getUser(Number(this.userId))
-      .pipe(
-        tap((data: any) => {
-          if (data) {
-            // Benutzerinformationen zuweisen
-            this.user = {
-              id: data.userInfo?.id || undefined,
-              profile_picture: this.isValidBase64(data.userInfo?.profilePicture) ? data.userInfo?.profilePicture.trim() : null,
-              username: data.userInfo?.username || '',
-              role: data.userInfo?.role || 'user',
-              firstname: data.userInfo?.firstName || '',
-              lastname: data.userInfo?.lastName || '',
-              email: data.userInfo?.email || '',
-              height: data.userInfo?.height || undefined,
-              weight: data.userInfo?.weight || undefined,
-              gender: data.userInfo?.gender || undefined,
-              birthday: data.userInfo?.birthday || undefined,
-              activitySummary: data.activitySummary || undefined,
-              activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
-              //activities: data.activityStatistics || [], // Mapping der Aktivitätenliste
-              //activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
-            };
+    if(this.userId) {
+      this.getUser(3)
+        .pipe(
+          tap((data: any) => {
+            if (data) {
+              // Benutzerinformationen zuweisen
+              this.user = {
+                id: data.userInfo?.id || undefined,
+                profile_picture: this.isValidBase64(data.userInfo?.profilePicture) ? data.userInfo?.profilePicture.trim() : null,
+                username: data.userInfo?.username || '',
+                role: data.userInfo?.role || 'user',
+                firstname: data.userInfo?.firstName || '',
+                lastname: data.userInfo?.lastName || '',
+                email: data.userInfo?.email || '',
+                height: data.userInfo?.height || undefined,
+                weight: data.userInfo?.weight || undefined,
+                gender: data.userInfo?.gender || undefined,
+                birthday: data.userInfo?.birthday || undefined,
+                activitySummary: data.activitySummary || undefined,
+                activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
+                //activities: data.activityStatistics || [], // Mapping der Aktivitätenliste
+                //activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
+              };
 
-            console.log('Zugewiesener Benutzer:', this.user);
+              console.log('Zugewiesener Benutzer:', this.user);
 
-            // Filtere Aktivitäten nur für Nicht-Admins
-            this.filteredActivities = this.user.role === 'admin' ? [] : [...(this.user.activities || [])];
-            console.log('Gefilterte Aktivitäten:', this.filteredActivities);
-          } else {
-            console.error('Keine Daten gefunden!');
-            this.user = {
-              id: undefined,
-              profile_picture: undefined,
-              username: '',
-              role: 'user',
-              firstname: '',
-              lastname: '',
-              email: '',
-              height: undefined,
-              weight: undefined,
-              gender: undefined,
-              birthday: undefined,
-              activitySummary: undefined,
-              activities: [],
-            };
+              // Filtere Aktivitäten nur für Nicht-Admins
+              this.filteredActivities = this.user.role === 'admin' ? [] : [...(this.user.activities || [])];
+              console.log('Gefilterte Aktivitäten:', this.filteredActivities);
+            } else {
+              console.error('Keine Daten gefunden!');
+              this.user = {
+                id: undefined,
+                profile_picture: undefined,
+                username: '',
+                role: 'user',
+                firstname: '',
+                lastname: '',
+                email: '',
+                height: undefined,
+                weight: undefined,
+                gender: undefined,
+                birthday: undefined,
+                activitySummary: undefined,
+                activities: [],
+              };
+              this.filteredActivities = [];
+            }
+          })
+        )
+        .subscribe({
+          next: () => {
+            console.log('Benutzerprofil erfolgreich geladen:', this.user);
+          },
+          error: (error) => {
+            console.error('Fehler beim Laden des Benutzerprofils:', error);
             this.filteredActivities = [];
           }
-        })
-      )
-      .subscribe({
-        next: () => {
-          console.log('Benutzerprofil erfolgreich geladen:', this.user);
-        },
-        error: (error) => {
-          console.error('Fehler beim Laden des Benutzerprofils:', error);
-          this.filteredActivities = [];
-        }
-      });
+        });
+    }
   }
 
-  // Funktion zum Mappen der Aktivitäten
+// Funktion zum Mappen der Aktivitäten
   private mapActivities(activities: any[]): Activity[] {
     return activities.map(activity => ({
       id: undefined,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
@@ -164,6 +218,41 @@ export class UserDetailsComponent implements OnInit {
 
   getUser(id: number): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/${id}`);
+  }
+
+  // loadProfilePicture(): void {
+  //   this.getProfilePicture(this.user.id!)
+  //     .pipe(
+  //       tap((imageBlob) => {
+  //         // Erstelle ein Object-URL aus dem Blob
+  //         const imageUrl = URL.createObjectURL(imageBlob);
+  //         this.user.profile_picture = imageUrl; // Bild-URL in das User-Objekt setzen
+  //       }),
+  //       catchError((error) => {
+  //         console.error('Fehler beim Laden des Profilbildes', error);
+  //         return of(null);
+  //       })
+  //     )
+  //     .subscribe();
+  // }
+
+  loadProfilePicture(): void {
+    this.getProfilePicture(this.user.id!).pipe(
+      tap((base64String) => {
+        const imageUrl = 'data:image/jpeg;base64,' + base64String;
+        this.user.profile_picture = imageUrl; // Bild-URL als Base64 setzen
+      }),
+      catchError((error) => {
+        console.error('Fehler beim Laden des Profilbildes', error);
+        return of(null);
+      })
+    ).subscribe();
+  }
+
+
+  // API-Anfrage, um das Profilbild als Blob zu bekommen
+  getProfilePicture(userId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/profile-picture/${userId}`, { responseType: 'blob' });
   }
 
   // Sortiert die Tabelle nach der angegebenen Spalte (columnIndex)
@@ -219,6 +308,6 @@ export class UserDetailsComponent implements OnInit {
   }
 
   backToSearch() {
-    this.router.navigate(['/search']);
+    this.router.navigate(['/Suche'])
   }
 }

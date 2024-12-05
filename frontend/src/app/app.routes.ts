@@ -18,5 +18,5 @@ export const routes: Routes = [
   { path: 'GPX/:activityId', component: UploadGpxDataComponent },
   { path: 'Suche', component: UserSearchComponent },
   { path: 'Chat', component: ChatComponent },
-  { path: 'userDetails/:userId', component: UserDetailsComponent }
+  { path: 'user-details/:userId', component: UserDetailsComponent }
 ];

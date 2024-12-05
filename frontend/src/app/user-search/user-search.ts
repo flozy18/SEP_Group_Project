@@ -106,6 +106,6 @@ export class UserSearchComponent implements OnInit {
   }
 
   onItemClick(userId: number): void {
-    this.router.navigate([`/userDetails/${userId}`]);
+    this.router.navigate([`/user-details/${userId}`]);
   }
 }

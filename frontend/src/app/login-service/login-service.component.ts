@@ -34,7 +34,7 @@ export class LoginServiceComponent {
         },
         error: (error) => {
           console.error("Login fehlgeschlagen", error);
-          alert('Login fehlgeschlagen: ' + error.error);
+          alert('Login fehlgeschlagen: ' + error.message);
         }
       });
     } else {

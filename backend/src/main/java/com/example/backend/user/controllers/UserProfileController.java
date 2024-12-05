@@ -1,6 +1,5 @@
 package com.example.backend.user.controllers;
 
-
 import com.example.backend.user.dto.UserProfileResponse;
 import com.example.backend.user.dto.UserProfileSimpleResponse;
 import com.example.backend.user.services.UserProfileService;

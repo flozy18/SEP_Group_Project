@@ -59,7 +59,7 @@ export class BenutzerRegistrierungComponent implements OnInit {
 
         if (response.status === 'success') {
           alert(response.message);  // Anzeige der Erfolgsnachricht
-          this.router.navigate(['/login']);
+          this.router.navigate(['/']);
         } else {
           console.error("Fehler bei der Registrierung: ", response.message);
           alert("Ein Fehler ist aufgetreten: " + response.message);

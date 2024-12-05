@@ -1,8 +1,9 @@
 <!-- Anzeige der Benutzerdetails -->
 <div *ngIf="user" class="user-details">
-  <h3>Benutzerdetails</h3>
-  <button class="back-button" (click)="backToSearch()">Zurück zur Liste</button>
-
+  <div class="user-details-header">
+    <h3>Benutzerdetails</h3>
+    <button class="back-button" (click)="backToSearch()">Zurück zur Liste</button>
+  </div>
   <div class="profile-container">
     <!-- Benutzerprofil -->
     <div class="profile-info">
@@ -68,8 +69,5 @@
         </tbody>
       </table>
     </div>
-  </div>
-  <div *ngIf="user.activities && user.activities.length > 0" class="activity-list">
-    {{ user.username }} hat keine Aktivitäten.
   </div>
 </div>
