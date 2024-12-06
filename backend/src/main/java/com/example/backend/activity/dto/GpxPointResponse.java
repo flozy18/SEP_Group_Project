@@ -10,7 +10,10 @@ import java.time.ZonedDateTime;
 @Data
 public class GpxPointResponse {
 
-    //fuer die map
+    // zur jeder kooordinate wird die id von gpx_point mitgegeben
+    private Long gpxPointId;
+
+    //koordinaten fuer die map
     private Double latitude;
     private Double longitude;
 }

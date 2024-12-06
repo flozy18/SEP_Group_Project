@@ -11,9 +11,10 @@ import java.util.List;
 @Data
 public class ActivityMapResponse {
 
-    //fuer die map
+    //liste mit koordinaten und jeweiliger Id
     private List<GpxPointResponse> coordinates;
 
+    //activity-details und statistiken
     private String activityName;
     private ActivityType activityType;
     private long totalDuration;

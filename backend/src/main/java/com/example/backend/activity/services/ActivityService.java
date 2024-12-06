@@ -74,18 +74,21 @@ public class ActivityService {
         // Lade die GPX-Punkte anhand der gpxPoint Liste bzw. des  Activity-Tracks von Activity
         List<GpxPoint> gpxPoints = gpxPointRepository.findAllByActivityId(activityId);
 
+        //wenn keine Gpx_Points/aktivitätsspur, für activity, dann gib fehler zurück
         if (gpxPoints == null || gpxPoints.isEmpty()) {
             throw new IllegalArgumentException("Es wurden keine Gpx points gefunden.");
         }
 
-        // Mappe nur Latitude und Longitude in GpxPointResponse
+        // Mappe Latitude, Longitude und zugehörige Id in GpxPointResponse
         List<GpxPointResponse> coords = gpxPoints.stream()
                 .map(gpxPoint -> GpxPointResponse.builder()
+                        .gpxPointId(gpxPoint.getId())
                         .latitude(gpxPoint.getLatitude())
                         .longitude(gpxPoint.getLongitude())
                         .build())
                 .collect(Collectors.toList());
 
+        //mappe aktiviätsstatistiken in activityMapresponse
         return ActivityMapResponse.builder()
                 .activityName(activity.getName())
                 .activityType(activity.getType())
