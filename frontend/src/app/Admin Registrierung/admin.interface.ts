@@ -1,9 +1,7 @@
-
 export enum Role {
   REGULAR = 'Benutzer',
   ADMIN = 'Admin'
 }
-
 
 export interface RegistrationRequest {
   username: string;

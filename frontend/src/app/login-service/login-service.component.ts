@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { LoginService } from './login.service';
 import { LoginRequest } from './login-service.interface';
-import {FormsModule} from "@angular/forms";
+import { FormsModule } from "@angular/forms";
 
 @Component({
   selector: 'app-login-service',
@@ -23,10 +23,6 @@ export class LoginServiceComponent {
     if (this.user.username && this.user.password) {
       this.loginService.loginUser(this.user).subscribe({
         next: (response) => {
-          // userID im SessionStorage speichern
-          this.loginService.setSession(response.userID);
-          console.log("aktueller User: ", response.userID)
-
           if (response.status === 'success'){
             alert(response.message);
             // Weiterleitung zur nächsten Seite
@@ -38,7 +34,7 @@ export class LoginServiceComponent {
         },
         error: (error) => {
           console.error("Login fehlgeschlagen", error);
-          alert('Login fehlgeschlagen: ' + error.error);
+          alert('Login fehlgeschlagen: ' + error.message);
         }
       });
     } else {

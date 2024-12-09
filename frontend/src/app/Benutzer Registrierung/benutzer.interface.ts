@@ -3,7 +3,6 @@ export enum Role {
   ADMIN = 'ADMIN'
 }
 
-
 export enum Gender {
   MALE = 'männlich',
   FEMALE = 'weiblich'

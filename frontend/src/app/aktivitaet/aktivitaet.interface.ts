@@ -1,11 +1,11 @@
-export enum ActivityType{
+export enum ActivityType {
   CYCLING = "Radfahren",
   WALKING = "Spazierengehen",
   HIKING = "Wandern",
   RUNNING = "Laufen"
 }
 
-export interface ActivityRequest{
+export interface ActivityRequest {
   name: string | null;
   type: string | null;
   visibility: boolean | null;

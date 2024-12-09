@@ -2,8 +2,8 @@ import {Component, OnInit} from '@angular/core';
 import { Router } from '@angular/router';
 import { ZweifaktorService } from './zweifaktor.service';
 import { TwoFactorRequest } from './zweifaktor-service.interface';
-import {CurrentUserService} from "../current-user-service/current-user.service";
-import {FormsModule} from "@angular/forms";
+import { CurrentUserService } from "../current-user-service/current-user.service";
+import { FormsModule } from "@angular/forms";
 
 @Component({
   selector: 'app-zweifaktor',

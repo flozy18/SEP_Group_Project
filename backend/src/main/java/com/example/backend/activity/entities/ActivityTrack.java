@@ -22,6 +22,5 @@ public class ActivityTrack {
     private List<GpxPoint> gpxPoints = new ArrayList<>();
 
     @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    //@JoinColumn(name = "activity_id", nullable = false)
     private Activity activity;
 }

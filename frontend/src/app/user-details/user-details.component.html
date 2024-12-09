@@ -1,0 +1,73 @@
+<!-- Anzeige der Benutzerdetails -->
+<div *ngIf="user" class="user-details">
+  <div class="user-details-header">
+    <h3>Benutzerdetails</h3>
+    <button class="back-button" (click)="backToSearch()">Zurück zur Liste</button>
+  </div>
+  <div class="profile-container">
+    <!-- Benutzerprofil -->
+    <div class="profile-info">
+      <img *ngIf="user.profile_picture"
+           id="profile_picture"
+           alt="Profilbild von {{ user.username }}"
+           class="profile-img"
+           [src]="user.profile_picture ? user.profile_picture.trim() : 'assets/images/default-avatar.png'" />
+      <h2 id="username" class="profile-username">{{ user.username }}</h2>
+      <h3 id="role" class="profile-role">{{ user.role }}</h3>
+      <p id="firstname" class="profile-details">{{ user.firstname }}</p>
+      <p id="lastname" class="profile-details">{{ user.lastname }}</p>
+      <p id="mail" class="profile-details">{{ user.email }}</p>
+
+      <!-- Neue Felder -->
+      <p *ngIf="user.height" id="height" class="profile-details">Größe: {{ user.height }} cm</p>
+      <p *ngIf="user.weight" id="weight" class="profile-details">Gewicht: {{ user.weight }} kg</p>
+      <p *ngIf="user.gender" id="gender" class="profile-details">Geschlecht: {{ user.gender }}</p>
+      <p *ngIf="user.birthday" id="birthday" class="profile-details">Geburtstag: {{ user.birthday | date:'shortDate' }}</p>
+    </div>
+
+    <!-- Aktivitätszusammenfassung für nicht-admin Nutzer -->
+    <div *ngIf="user.role !== 'admin' && user.activitySummary" class="activity-summary">
+      <h3>Aktivitätszusammenfassung</h3>
+      <ul *ngIf="user.activitySummary" class="activity-summary-list">
+        <li>Gesamtzahl der Aktivitäten: {{ user.activitySummary.totalActivities }}</li>
+        <li>Gesamtdauer der Aktivitäten: {{ user.activitySummary.totalDuration }} Minuten</li>
+        <li>Gesamtdistanz der Aktivitäten: {{ user.activitySummary.totalDistance }} km</li>
+        <li>Verbrannte Kalorien: {{ user.activitySummary.totalCalories }} kcal</li>
+        <li>Erklommene Höhe: {{ user.activitySummary.totalElevation }} m</li>
+        <li>Durchschnittsgeschwindigkeit: {{ user.activitySummary.averageSpeed }} km/h</li>
+        <li>Höchste Durchschnittsgeschwindigkeit: {{ user.activitySummary.maxAverageSpeed }} km/h</li>
+      </ul>
+    </div>
+
+    <!-- Aktivitätenliste für nicht-admin Nutzer -->
+    <div *ngIf="user.role !== 'admin' && user.activities && user.activities.length > 0" class="activity-list">
+      <h3>Liste der Aktivitäten</h3>
+      <table class="activity-table" id="myTable">
+        <thead>
+        <tr>
+          <th (click)="sortTable(1)">Aktivitätsname</th>
+          <th (click)="sortTable(2)">Aktivitätstyp</th>
+          <th (click)="sortTable(3)">Aktivitätsdatum</th>
+          <th (click)="sortTable(4)">Gesamtdauer (Sekunden)</th>
+          <th (click)="sortTable(5)">Gesamtdistanz (Meter)</th>
+          <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
+          <th (click)="sortTable(7)">Erklommene Höhe (Meter)</th>
+          <th (click)="sortTable(8)">Verbrannte Kalorien (kcal)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let activity of filteredActivities">
+          <td>{{ activity.name }}</td>
+          <td>{{ translateActivityType(activity.type) }}</td>
+          <td>{{ activity.timestamp | date:'short' }}</td>
+          <td>{{ activity.duration }}</td>
+          <td>{{ activity.distance }}</td>
+          <td>{{ activity.averageSpeed }}</td>
+          <td>{{ activity.elevation }}</td>
+          <td>{{ activity.calories }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

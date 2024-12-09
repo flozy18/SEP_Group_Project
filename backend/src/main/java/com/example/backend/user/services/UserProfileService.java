@@ -38,8 +38,11 @@ public class UserProfileService {
     @Transactional
     //der user klickt auf sein eigenes profil z.b.
     public UserProfileResponse getUserProfileById(Long userId) {
-        UserProfile userProfile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User profile not found with id: " + userId));
+        UserProfile userProfile = userProfileRepository.findByUserId(userId);
+
+        if (userProfile == null) {
+            throw new RuntimeException("User profile not found with id: " + userId);
+        }
 
         // check für regular user
         // activity summary beziehung setzen
@@ -48,7 +51,8 @@ public class UserProfileService {
             userProfile.setActivitySummary(activitySummary);
             userProfileRepository.save(userProfile);
         }
-        List<Activity> activities = activityRepository.getActivitiesByRegularUserId(userProfile.getId());
+
+        List<Activity> activities = activityRepository.getActivitiesByRegularUserId(userProfile.getUserAccount().getId());
 
         //builder pattern für UserProfileResponse, der die eigenschaften in den anderen response setzt
         //mapping von userprofile in response dto z.B.
@@ -96,6 +100,7 @@ public class UserProfileService {
             String imageBase64WithPrefix = "data:image/jpeg;base64," + profilePictureBase64;
 
             builder.profilePicture(imageBase64WithPrefix);
+
         }
 
         // Zusätzliche Informationen nur für REGULAR_USER

@@ -1,11 +1,11 @@
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CurrentUserService } from "../current-user-service/current-user.service";
 
 export enum ActivityType {
   CYCLING = 'CYCLING',
@@ -21,7 +21,7 @@ export interface User {
   role: 'admin' | 'user';
   firstname: string | undefined;
   lastname: string | undefined;
-  mail: string | undefined;
+  email: string | undefined;
   height?: number; // Neu hinzugefügt
   weight?: number; // Neu hinzugefügt
   gender?: string; // Neu hinzugefügt, z.B. 'Male' oder 'Female'
@@ -63,6 +63,7 @@ export interface UserProfileResponse {
   templateUrl: './user-profile.html',
   standalone: true,
   imports: [CommonModule, HttpClientModule, FormsModule],
+  styleUrls: ['./user-profile.scss'],
 })
 export class UserComponent implements OnInit {
   // Verwende readonly anstelle von const, um eine konstante Liste in der Klasse zu definieren
@@ -85,7 +86,7 @@ export class UserComponent implements OnInit {
     role: 'user',
     firstname: undefined,
     lastname: undefined,
-    mail: undefined,
+    email: undefined,
     activitySummary: undefined,
     activities: [],
   };
@@ -97,7 +98,7 @@ export class UserComponent implements OnInit {
   private isAscending = true;
   private sortColumn: number | null = null;
 
-  constructor(private http: HttpClient, private route: ActivatedRoute) {
+  constructor(private http: HttpClient, private currentUserService: CurrentUserService) {
   }
 
   ngOnInit(): void {
@@ -105,9 +106,9 @@ export class UserComponent implements OnInit {
   }
 
   private getUserIdFromSessionStorage(): void {
-    const storedUserID = sessionStorage.getItem('userID');
+    const storedUserID = this.currentUserService.getUserId();
     if (storedUserID) {
-      const userIdParam = +storedUserID; // Konvertiere zu einer Zahl
+      const userIdParam = storedUserID; // Konvertiere zu einer Zahl
       this.loadUserProfile(userIdParam);
     } else {
       console.error('UserId ist nicht im SessionStorage vorhanden!');
@@ -127,7 +128,7 @@ export class UserComponent implements OnInit {
               role: data.userInfo?.role || 'user',
               firstname: data.userInfo?.firstName || '',
               lastname: data.userInfo?.lastName || '',
-              mail: data.userInfo?.email || '',
+              email: data.userInfo?.email || '',
               height: data.userInfo?.height || undefined,
               weight: data.userInfo?.weight || undefined,
               gender: data.userInfo?.gender || undefined,
@@ -152,7 +153,7 @@ export class UserComponent implements OnInit {
               role: 'user',
               firstname: '',
               lastname: '',
-              mail: '',
+              email: '',
               height: undefined,
               weight: undefined,
               gender: undefined,
@@ -303,6 +304,4 @@ export class UserComponent implements OnInit {
     this.sortColumn = columnIndex;
     this.filteredActivities = activities; // Die sortierten Aktivitäten werden der Liste zugewiesen
   }
-
-
 }

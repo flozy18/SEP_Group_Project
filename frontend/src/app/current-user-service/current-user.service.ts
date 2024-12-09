@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import {Role} from "../Admin Registrierung/admin.interface";
-import {HttpClient} from "@angular/common/http";
-import {CurrentUserInformationDTO} from "./current-user-information.interface";
+import { Role } from "../Admin Registrierung/admin.interface";
+import { HttpClient } from "@angular/common/http";
+import { CurrentUserInformationDTO } from "./current-user-information.interface";
 
 @Injectable({
   providedIn: 'root'
@@ -46,11 +46,15 @@ export class CurrentUserService {
     else {
       return Role.ADMIN;
     }
-
   }
 
   public isLoggedIn() {
-    return sessionStorage.getItem(CurrentUserService.USERID) !== null;
+    try {
+      return sessionStorage.getItem(CurrentUserService.USERID) !== null;
+    }
+    catch(error) {
+      return;
+    }
   }
 
   public isUserRegular() {
