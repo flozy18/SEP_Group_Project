@@ -12,9 +12,6 @@ import { LoginModule } from "./login-service/login.module";
 import { LoginService } from "./login-service/login.service";
 import { ZweifaktorService } from "./zweifaktor-service/zweifaktor.service";
 import { ZweifaktorModule } from "./zweifaktor-service/zweifaktor.module";
-import { ChatService } from "./chat/chat.service";
-import { ChatComponent } from "./chat/chat.component";
-import { ChatModule } from "./chat/chat.module";
 import { CurrentUserService } from "./current-user-service/current-user.service";
 import { LeaderboardComponent} from "./leaderboard-component/leaderboard-component.component";
 
@@ -31,11 +28,10 @@ import { LeaderboardComponent} from "./leaderboard-component/leaderboard-compone
     HttpClientModule,
     LoginModule,
     ZweifaktorModule,
-    ChatModule,
     LeaderboardComponent,
 
   ],
-  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, ChatService, CurrentUserService],
+  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService],
   exports: [
   ],
   bootstrap: []

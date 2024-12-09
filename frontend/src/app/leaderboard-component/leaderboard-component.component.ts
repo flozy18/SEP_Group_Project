@@ -18,7 +18,8 @@ interface LeaderboardUser {
   selector: 'app-leaderboard-component',
   templateUrl: './leaderboard-component.component.html',
   styleUrls: ['./leaderboard-component.component.scss'],
-  standalone: true
+  standalone: true,
+  imports: [CommonModule],
 })
 export class LeaderboardComponent implements OnInit {
   leaderboardData: LeaderboardUser[] = []; // Verwende den definierten Typ für das Array
