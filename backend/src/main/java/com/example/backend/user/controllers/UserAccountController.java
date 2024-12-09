@@ -124,4 +124,11 @@ public class UserAccountController {
     public CurrentUserInformationDTO getUser(@PathVariable String username) {
         return userAccountService.getUserInformation(username);
     }
+
+    @PostMapping("/friend/listchange")
+    public String listChange(@RequestBody IsFriendListRequest isFriendListRequest) {
+        userAccountService.changeListStatus(isFriendListRequest);
+        return "success";
+    }
+
 }

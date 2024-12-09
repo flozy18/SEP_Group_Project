@@ -1,5 +1,6 @@
 package com.example.backend.user.services;
 
+import com.example.backend.freundelist.entities.FriendRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -40,5 +41,20 @@ public class MailService {
 
         mailSender.send(message);
     }
+
+    public void sendMailtoReceiver(FriendRequest friendRequest) {
+        String subject="Neue Freundschaftsanfrage";
+        String text=String.format(
+                "Hallo %s\n\n,Sie habe eine Freundschaftsanfrage von %s",
+                friendRequest.getReceiver().getUsername(), friendRequest.getSender().getUsername()
+        );
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(sepmoveMailAddress);
+        message.setTo(friendRequest.getReceiver().getEmail());
+        message.setSubject(subject);
+        message.setText(text);
+        mailSender.send(message);
+    }
+
 }
 

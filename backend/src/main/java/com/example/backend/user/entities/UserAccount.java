@@ -1,10 +1,16 @@
 package com.example.backend.user.entities;
 
+import com.example.backend.freundelist.entities.FriendRequest;
 import com.example.backend.user.entities.enums.Status;
 import com.example.backend.user.entities.enums.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -28,5 +34,23 @@ public abstract class UserAccount {
 
     @OneToOne(mappedBy = "userAccount", cascade = CascadeType.ALL)
     private UserProfile userProfile;
+
+    // Friendlist
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "friendships",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "friend_id")
+    )
+    private List<UserAccount> friends = new ArrayList<>();
+
+    @OneToMany(mappedBy = "sender", cascade = CascadeType.ALL)
+    private Set<FriendRequest> sentRequests = new HashSet<>();
+
+    @OneToMany(mappedBy = "receiver", cascade = CascadeType.ALL)
+    private Set<FriendRequest> receivedRequests = new HashSet<>();
+
+    private boolean isFriendListPublic;
+
 
 }
