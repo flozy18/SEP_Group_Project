@@ -1,80 +1,77 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import {CommonModule} from "@angular/common";
-
-// Definiere einen Typ für die Struktur der Benutzerdaten
-interface LeaderboardUser {
-  username: string;
-  activities: number;
-  totalDuration: number;
-  totalDistance: number;
-  totalCalories: number;
-  totalElevation: number;
-  avgSpeed: number;
-  maxSpeed: number;
-}
+import { LeaderboardService } from './LeaderboardService';
+import { LeaderboardResponse } from './LeaderboardService';
+import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-leaderboard-component',
+  selector: 'app-leaderboard',
   templateUrl: './leaderboard-component.component.html',
   styleUrls: ['./leaderboard-component.component.scss'],
   standalone: true,
   imports: [CommonModule],
 })
 export class LeaderboardComponent implements OnInit {
-  leaderboardData: LeaderboardUser[] = []; // Verwende den definierten Typ für das Array
+  leaderboardData: LeaderboardResponse[] = [];
+  loading = true;
+  errorMessage = '';
+  sortDirections: { [key: number]: boolean } = {}; // True = Ascending, False = Descending
 
-  constructor() {}
+  constructor(private leaderboardService: LeaderboardService) {}
 
   ngOnInit(): void {
-    this.fetchLeaderboardData();
+    this.initializeSortDirections();
+    this.loadLeaderboard();
   }
 
-  // Funktion zum Abrufen der Daten vom Backend
-  async fetchLeaderboardData() {
-    try {
-      const response = await fetch('https://localhost:8080/user/profile/leaderboard'); // Backend URL
-      if (response.ok) {
-        this.leaderboardData = await response.json();
-      } else {
-        console.error('Fehler beim Abrufen der Daten:', response.status);
-      }
-    } catch (error) {
-      console.error('Netzwerkfehler:', error);
-    }
-  }
-
-  // Funktion zum Sortieren der Tabelle
-  sortTable(columnIndex: number): void {
-    const isNumericColumn = columnIndex !== 0 && columnIndex !== 5;
-
-    // Bestimme die Schlüsselbezeichnung basierend auf der Spaltennummer
-    const columnKey = this.getColumnKey(columnIndex);
-
-    this.leaderboardData.sort((a, b) => {
-      let valueA = a[columnKey];
-      let valueB = b[columnKey];
-
-      // Sicherstellen, dass numerische Werte als Zahl interpretiert werden
-      if (isNumericColumn) {
-        valueA = Number(valueA); // Stelle sicher, dass valueA eine Zahl ist
-        valueB = Number(valueB); // Stelle sicher, dass valueB eine Zahl ist
-        return valueA - valueB;  // Berechne die Differenz zwischen den Zahlen
-      } else {
-        // Stelle sicher, dass wir localeCompare nur auf Zeichenketten anwenden
-        if (typeof valueA === 'string' && typeof valueB === 'string') {
-          return valueA.localeCompare(valueB);
-        }
-        return 0; // Wenn die Werte nicht vom Typ string sind, keine Sortierung vornehmen
-      }
+  loadLeaderboard(): void {
+    this.leaderboardService.getLeaderboard().subscribe({
+      next: (data) => {
+        this.leaderboardData = data;
+        this.loading = false;
+      },
+      error: (error) => {
+        this.errorMessage = 'Fehler beim Laden des Leaderboards.';
+        console.error('API-Fehler:', error);
+        this.loading = false;
+      },
     });
   }
 
-  // Hilfsfunktion, um die richtige Schlüsselbezeichnung für jede Spalte zu bekommen
-  private getColumnKey(index: number): keyof LeaderboardUser {
-    const columnKeys: (keyof LeaderboardUser)[] = [
-      'username', 'activities', 'totalDuration', 'totalDistance',
-      'totalCalories', 'totalElevation', 'avgSpeed', 'maxSpeed'
+  initializeSortDirections(): void {
+    const columnCount = 8; // Anzahl der Spalten
+    for (let i = 0; i < columnCount; i++) {
+      this.sortDirections[i] = true; // Standard: Aufsteigend
+    }
+  }
+
+  sortTable(columnIndex: number): void {
+    const columnKey = this.getColumnKey(columnIndex);
+
+    // Toggle the sort direction for the selected column
+    this.sortDirections[columnIndex] = !this.sortDirections[columnIndex];
+
+    const ascending = this.sortDirections[columnIndex];
+
+    this.leaderboardData.sort((a, b) => {
+      const valueA = a[columnKey as keyof LeaderboardResponse];
+      const valueB = b[columnKey as keyof LeaderboardResponse];
+
+      if (typeof valueA === 'number' && typeof valueB === 'number') {
+        return ascending ? valueA - valueB : valueB - valueA;
+      }
+
+      if (typeof valueA === 'string' && typeof valueB === 'string') {
+        return ascending ? valueA.localeCompare(valueB) : valueB.localeCompare(valueA);
+      }
+
+      return 0;
+    });
+  }
+
+  private getColumnKey(index: number): keyof LeaderboardResponse {
+    const columnKeys: (keyof LeaderboardResponse)[] = [
+      'username', 'totalActivities', 'totalDuration', 'totalDistance','averageSpeed',
+      'totalCalories', 'totalElevation', 'maxAverageSpeed',
     ];
     return columnKeys[index];
   }

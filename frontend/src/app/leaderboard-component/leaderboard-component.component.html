@@ -1,28 +1,30 @@
 <div class="container">
   <h1>Leaderboard</h1>
-  <table id="leaderboard">
+  <p *ngIf="loading">Lade Daten...</p>
+  <p *ngIf="errorMessage">{{ errorMessage }}</p>
+  <table *ngIf="!loading && !errorMessage" id="leaderboard">
     <thead>
     <tr>
       <th (click)="sortTable(0)">Benutzername</th>
       <th (click)="sortTable(1)">Aktivitäten</th>
       <th (click)="sortTable(2)">Gesamtdauer (h)</th>
       <th (click)="sortTable(3)">Gesamtdistanz (km)</th>
+      <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
       <th (click)="sortTable(4)">Verbrannte Kalorien (kcal)</th>
       <th (click)="sortTable(5)">Erklommene Höhe (m)</th>
-      <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
       <th (click)="sortTable(7)">Höchstgeschwindigkeit (km/h)</th>
     </tr>
     </thead>
     <tbody>
     <tr *ngFor="let user of leaderboardData">
       <td>{{ user.username }}</td>
-      <td>{{ user.activities }}</td>
+      <td>{{ user.totalActivities }}</td>
       <td>{{ user.totalDuration }}</td>
       <td>{{ user.totalDistance }}</td>
+      <td>{{ user.averageSpeed }}</td>
       <td>{{ user.totalCalories }}</td>
       <td>{{ user.totalElevation }}</td>
-      <td>{{ user.avgSpeed }}</td>
-      <td>{{ user.maxSpeed }}</td>
+      <td>{{ user.maxAverageSpeed }}</td>
     </tr>
     </tbody>
   </table>
