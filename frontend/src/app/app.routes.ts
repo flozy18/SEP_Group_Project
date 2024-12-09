@@ -6,7 +6,9 @@ import { ZweifaktorComponent } from "./zweifaktor-service/zweifaktor-service.com
 import { UserComponent } from "./user-profile/user-profile";
 import { UploadGpxDataComponent } from "./upload-gpx-data/upload-gpx-data.component";
 import { UserSearchComponent } from "./user-search/user-search";
+import { ChatComponent } from "./chat/chat.component";
 import { UserDetailsComponent } from "./user-details/user-details.component";
+import { LeaderboardComponent} from "./leaderboard-component/leaderboard-component.component";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -16,5 +18,7 @@ export const routes: Routes = [
   { path: 'Benutzerprofil', component: UserComponent },
   { path: 'GPX/:activityId', component: UploadGpxDataComponent },
   { path: 'Suche', component: UserSearchComponent },
-  { path: 'user-details/:userId', component: UserDetailsComponent }
+  { path: 'Chat', component: ChatComponent },
+  { path: 'userDetails/:userId', component: UserDetailsComponent },
+  { path: 'leaderboard/:userId', component: LeaderboardComponent },
 ];

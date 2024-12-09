@@ -6,6 +6,7 @@ import { catchError, tap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrentUserService } from "../current-user-service/current-user.service";
+import { Router } from '@angular/router';
 
 export enum ActivityType {
   CYCLING = 'CYCLING',
@@ -100,7 +101,8 @@ export class UserComponent implements OnInit {
   private isAscending = true;
   private sortColumn: number | null = null;
 
-  constructor(private http: HttpClient, private currentUserService: CurrentUserService) {
+
+  constructor(private http: HttpClient, private currentUserService: CurrentUserService,private router: Router, private httpClient: HttpClient) {
   }
 
   ngOnInit(): void {
@@ -307,4 +309,17 @@ export class UserComponent implements OnInit {
     this.sortColumn = columnIndex;
     this.filteredActivities = activities; // Die sortierten Aktivitäten werden der Liste zugewiesen
   }
+
+  viewMap(activity: any): void {
+    this.router.navigate(['/activity/map', activity.id]);
+  }
+
+  viewChart(activity: any): void {
+    this.router.navigate(['/activity/diagram', activity.id]);
+  }
+
+  viewFoto(activity: any): void {
+    this.router.navigate(['/activity/foto', activity.id]);
+  }
+
 }

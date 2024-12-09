@@ -2,10 +2,10 @@
   <!-- Benutzerprofil -->
   <div class="profile-info">
     <img *ngIf="user.profile_picture"
-      id="profile_picture"
-      alt="Profilbild von {{ user.username }}"
-      class="profile-img"
-      [src]="user.profile_picture ? user.profile_picture.trim() : 'assets/images/default-avatar.png'" />
+         id="profile_picture"
+         alt="Profilbild von {{ user.username }}"
+         class="profile-img"
+         [src]="user.profile_picture ? user.profile_picture.trim() : 'assets/images/default-avatar.png'" />
     <h2 id="username" class="profile-username">{{ user.username }}</h2>
     <h3 id="role" class="profile-role">{{ user.role }}</h3>
     <p id="firstname" class="profile-details">{{ user.firstname }}</p>
@@ -47,6 +47,7 @@
         <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
         <th (click)="sortTable(7)">Erklommene Höhe (Meter)</th>
         <th (click)="sortTable(8)">Verbrannte Kalorien (kcal)</th>
+        <th>Aktionen</th>
       </tr>
       </thead>
       <tbody>
@@ -59,6 +60,11 @@
         <td>{{ activity.averageSpeed }}</td>
         <td>{{ activity.elevation }}</td>
         <td>{{ activity.calories }}</td>
+        <td>
+          <button (click)="viewMap(activity)">Karte</button>
+          <button (click)="viewChart(activity)">Diagramm</button>
+          <button (click)="viewFoto(activity)">Foto</button>
+        </td>
       </tr>
       </tbody>
     </table>
