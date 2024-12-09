@@ -1,0 +1,14 @@
+<h1>Aktivitätshöhenvisualisierung</h1>
+
+<!-- Container für das Liniendiagramm -->
+<div class="chart-container">
+  <canvas id="elevationChart"></canvas>
+</div>
+
+<!-- Popup-Overlay -->
+<div class="overlay" id="overlay"></div>
+<div id="popup">
+  <h3>Aktivitätsdetails</h3>
+  <p id="popup-details"></p>
+  <button (click)="closePopup()">Schließen</button>
+</div>

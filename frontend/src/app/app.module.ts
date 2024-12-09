@@ -16,6 +16,7 @@ import { ChatService } from "./chat/chat.service";
 import { ChatComponent } from "./chat/chat.component";
 import { ChatModule } from "./chat/chat.module";
 import { CurrentUserService } from "./current-user-service/current-user.service";
+import { LeaderboardComponent} from "./leaderboard-component/leaderboard-component.component";
 
 @NgModule({
   declarations: [
@@ -30,7 +31,9 @@ import { CurrentUserService } from "./current-user-service/current-user.service"
     HttpClientModule,
     LoginModule,
     ZweifaktorModule,
-    ChatModule
+    ChatModule,
+    LeaderboardComponent,
+
   ],
   providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, ChatService, CurrentUserService],
   exports: [
