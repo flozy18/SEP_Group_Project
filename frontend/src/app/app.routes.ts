@@ -7,6 +7,7 @@ import { UserComponent } from "./user-profile/user-profile";
 import { UploadGpxDataComponent } from "./upload-gpx-data/upload-gpx-data.component";
 import { UserSearchComponent } from "./user-search/user-search";
 import { UserDetailsComponent } from "./user-details/user-details.component";
+import { MapViewerComponent } from "./map/map";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -16,5 +17,7 @@ export const routes: Routes = [
   { path: 'Benutzerprofil', component: UserComponent },
   { path: 'GPX/:activityId', component: UploadGpxDataComponent },
   { path: 'Suche', component: UserSearchComponent },
-  { path: 'user-details/:userId', component: UserDetailsComponent }
+  { path: 'user-details/:userId', component: UserDetailsComponent },
+  { path: 'map', component: MapViewerComponent }
+
 ];

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaflet Map mit Bildern als Popups</title>
+  <!-- Verlinken der externen CSS-Datei -->
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Verlinken der Leaflet-Bibliothek über CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+
+<!-- Map-Container für die Karte, hier wird die Karte von Angular-Komponente verwaltet -->
+<div class="map-container">
+  <div id="map" style="height: 500px;"></div> <!-- ID für die Karte -->
+  <div id="error-message" style="color: red;"></div> <!-- Fehlermeldung -->
+</div>
+
+<!-- Verlinken der Angular- und Leaflet-Bibliothek -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<!-- Angular Scripts werden automatisch beim Build eingebunden -->
+</body>
+</html>
