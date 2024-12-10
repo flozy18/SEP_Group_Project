@@ -202,8 +202,8 @@ public class UserProfileService {
                 LeaderboardResponse response = new LeaderboardResponse();
             response.setUsername(u.getUsername());
             response.setTotalActivities(u.getActivitySummary().getTotalActivities());
-            response.setTotalDuration(u.getActivitySummary().getTotalDuration());
-            response.setTotalDistance(u.getActivitySummary().getTotalDistance());
+            response.setTotalDuration(u.getActivitySummary().getTotalDuration()/60);
+            response.setTotalDistance(u.getActivitySummary().getTotalDistance()/1000);
             response.setAverageSpeed(u.getActivitySummary().getAverageSpeed());
             response.setTotalCalories(u.getActivitySummary().getTotalCalories());
             response.setTotalElevation(u.getActivitySummary().getTotalElevation());
