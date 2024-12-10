@@ -315,7 +315,7 @@ export class UserComponent implements OnInit {
   }
 
   viewChart(activity: any): void {
-    this.router.navigate(['/activity/diagram', activity.id]);
+    this.router.navigate(['/diagramm', activity.id]);
   }
 
   viewFoto(activity: any): void {

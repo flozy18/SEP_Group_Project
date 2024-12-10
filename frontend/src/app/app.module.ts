@@ -15,6 +15,7 @@ import { ZweifaktorModule } from "./zweifaktor-service/zweifaktor.module";
 import { CurrentUserService } from "./current-user-service/current-user.service";
 import { LeaderboardComponent} from "./leaderboard-component/leaderboard-component.component";
 import { LeaderboardService} from "./leaderboard-component/LeaderboardService";
+import { DiagrammComponentComponent} from "./diagramm-component/diagramm-component.component";
 
 @NgModule({
   declarations: [
@@ -30,7 +31,7 @@ import { LeaderboardService} from "./leaderboard-component/LeaderboardService";
     LoginModule,
     ZweifaktorModule,
     LeaderboardComponent,
-
+    DiagrammComponentComponent,
   ],
   providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService],
   exports: [

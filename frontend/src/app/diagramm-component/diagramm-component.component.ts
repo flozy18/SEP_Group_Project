@@ -3,13 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import Chart from 'chart.js/auto';
 
 @Component({
-  selector: 'app-hoehenvisualisierung',
-  templateUrl: './hoehenvisualisierung.component.html',
-  styleUrls: ['./hoehenvisualisierung.component.scss'],
-  standalone: true
+  selector: 'app-diagramm-component',
+  templateUrl: './diagramm-component.component.html',
+  styleUrl: './diagramm-component.component.scss',
+  standalone: true,
 })
-export class ActivityChartComponent implements OnInit {
-
+export class DiagrammComponentComponent implements OnInit {
   // Variable für die Aktivitätsdaten
   activityData: any = {};
 
@@ -111,5 +110,4 @@ export class ActivityChartComponent implements OnInit {
     document.getElementById('popup')!.style.display = 'none';
     document.getElementById('overlay')!.style.display = 'none';
   }
-
 }

@@ -8,6 +8,7 @@ import { UploadGpxDataComponent } from "./upload-gpx-data/upload-gpx-data.compon
 import { UserSearchComponent } from "./user-search/user-search";
 import { UserDetailsComponent } from "./user-details/user-details.component";
 import { LeaderboardComponent} from "./leaderboard-component/leaderboard-component.component";
+import { DiagrammComponentComponent} from "./diagramm-component/diagramm-component.component";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -19,4 +20,5 @@ export const routes: Routes = [
   { path: 'Suche', component: UserSearchComponent },
   { path: 'userDetails/:userId', component: UserDetailsComponent },
   { path: 'leaderboard', component: LeaderboardComponent },
+  { path: 'diagramm/:activityId',component:DiagrammComponentComponent}
 ];
