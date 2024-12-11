@@ -59,15 +59,17 @@ public class ChatController {
         return ResponseEntity.ok(messages);
     }
 
-    // Neue Nachricht senden
+    // Nachricht senden
     @PostMapping("/{chatId}/messages")
     public ResponseEntity<Message> sendMessage(
             @PathVariable Long chatId,
             @RequestBody MessageRequest messageRequest
     ) {
+        // Nachricht senden
         Message message = chatService.sendMessage(chatId, messageRequest);
         return ResponseEntity.ok(message);
     }
+
     // Nachricht bearbeiten
     @PutMapping("/messages/{messageId}")
     public ResponseEntity<Message> editMessage(@PathVariable Long messageId, @RequestBody MessageRequest messageRequest) {

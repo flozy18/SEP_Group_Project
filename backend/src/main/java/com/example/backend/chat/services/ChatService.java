@@ -7,6 +7,7 @@ import com.example.backend.chat.entities.Chat;
 import com.example.backend.chat.entities.Message;
 import com.example.backend.chat.repositories.ChatRepository;
 import com.example.backend.chat.repositories.MessageRepository;
+import com.example.backend.chat.websocket.ChatWebSocketHandler;
 import com.example.backend.freundelist.repository.FriendRequestRepository;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.chat.dtos.ChatDto;
@@ -31,6 +32,8 @@ public class ChatService {
     private MessageRepository messageRepository;
     @Autowired
     private UserAccountRepository userAccountRepository;
+    @Autowired
+    private ChatWebSocketHandler chatWebSocketHandler;
 
     @Transactional (readOnly = true)
     public List<ChatDto> getAllChatsByUserId(Long userId) {
@@ -84,10 +87,10 @@ public class ChatService {
     // Nachricht senden
     @Transactional
     public Message sendMessage(Long chatId, MessageRequest messageRequest) {
-        // Fetch the Chat
+        // Chat suchen
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
 
-        // Create and associate the new message
+        // Neue Nachricht erstellen und speichern
         Message newMessage = new Message();
         newMessage.setText(messageRequest.getText());
         newMessage.setSender(messageRequest.getSender());
@@ -95,8 +98,18 @@ public class ChatService {
         newMessage.setRead(false);
         newMessage.setChat(chat);
 
-        // Save the message in the database
-        return messageRepository.save(newMessage);
+        // Nachricht in der Datenbank speichern
+        Message savedMessage = messageRepository.save(newMessage);
+
+        // Nachricht an alle Teilnehmer des Chats senden
+        try {
+            chatWebSocketHandler.sendMessageToAll(savedMessage.getText());  // Nachricht senden
+        } catch (Exception e) {
+            // Fehlerbehandlung falls das Senden an WebSocket fehlschlägt
+            System.err.println("Error sending message via WebSocket: " + e.getMessage());
+        }
+
+        return savedMessage;
     }
 
     @Transactional

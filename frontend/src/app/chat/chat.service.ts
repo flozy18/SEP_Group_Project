@@ -88,8 +88,30 @@ export class ChatService {
       timestamp: new Date(),
       read: false,
     };
-    this.messageStream.next(message);
+
+    // Speichern der Nachricht im Backend
+    this.sendMessageToBackend(chatId, message).subscribe(
+      (savedMessage) => {
+        // Nachricht über WebSocket an alle Teilnehmer senden
+        this.messageStream.next(savedMessage);  // Über WebSocket an alle Teilnehmer senden
+      },
+      (error) => {
+        console.error('Fehler beim Senden der Nachricht:', error);
+      }
+    );
   }
+
+  // sendMessageToBackend: Nachricht an Backend senden und speichern
+  sendMessageToBackend(chatId: string, message: Message): Observable<Message> {
+    return this.http.post<Message>(`${this.apiUrl}/${chatId}/messages`, message);
+  }
+
+  // Nachrichtenstrom bereitstellen
+  getMessagesStream(): Observable<Message> {
+    return this.messageStream.asObservable();
+  }
+
+
 
   // Nachricht bearbeiten
   editMessage(chatId: string, messageId: string, newText: string): void {
@@ -129,11 +151,5 @@ export class ChatService {
         this.webSocketService.sendMessage({ ...message, read: true });
       }
     }
-  }
-
-
-  // Nachrichtenstrom bereitstellen
-  getMessagesStream(): Observable<Message> {
-    return this.messageStream.asObservable();
   }
 }

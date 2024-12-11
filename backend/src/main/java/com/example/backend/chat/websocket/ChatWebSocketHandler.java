@@ -29,4 +29,11 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             wsSession.sendMessage(message);
         }
     }
+
+    public void sendMessageToAll(String messageContent) throws Exception {
+        TextMessage message = new TextMessage(messageContent);
+        for (WebSocketSession session : sessions) {
+            session.sendMessage(message);
+        }
+    }
 }
