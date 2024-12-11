@@ -1,6 +1,6 @@
 package com.example.backend.freundelist.controller;
-
 import com.example.backend.freundelist.dto.FriendRequestDto;
+
 import com.example.backend.freundelist.entities.FriendRequest;
 import com.example.backend.freundelist.entities.RequestStatus;
 import com.example.backend.freundelist.service.FriendService;
@@ -20,6 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/friends")
+@CrossOrigin(origins = "http://localhost:4200")
 public class FriendController {
 
     @Autowired
@@ -106,7 +107,6 @@ public class FriendController {
                     return ResponseEntity.status(HttpStatus.FORBIDDEN)
                             .body("Access denied: You are not a friend of the user, and the list is private.");
                 }
-
             }
 
             return ResponseEntity.ok(friends);
@@ -125,11 +125,10 @@ public class FriendController {
         boolean isFriend = friendService.isFriendOf(requesterId, targetUserId);
 
         if (isFriend) {
-            UserProfileResponse userProfileResponse = userProfileService.getUserProfileById(targetUserId);
+            UserProfileResponse userProfileResponse = userProfileService.getUserProfileByUserId(targetUserId);
             return ResponseEntity.ok(userProfileResponse);
         } else {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Der Benutzer ist nicht Ihr Freund");
         }
     }
 }
-

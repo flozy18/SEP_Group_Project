@@ -1,5 +1,7 @@
 package com.example.backend.chat.controllers;
 
+import com.example.backend.chat.ChatType;
+import com.example.backend.chat.dtos.ChatDto;
 import com.example.backend.chat.dtos.ChatRequest;
 import com.example.backend.chat.dtos.MessageRequest;
 import com.example.backend.chat.entities.Chat;
@@ -15,41 +17,49 @@ import java.util.List;
 @RestController
 @RequestMapping("/chats")
 @CrossOrigin(origins = "http://localhost:4200")
-
 public class ChatController {
 
     @Autowired
     private ChatService chatService;
 
     @GetMapping
-    public ResponseEntity<List<Chat>> getChats() {
-        return ResponseEntity.ok(chatService.getAllChats());
+    public ResponseEntity<List<ChatDto>> getAllChats(@RequestParam Long userId) {
+        List<ChatDto> chatDtos = chatService.getAllChatsByUserId(userId);
+        return ResponseEntity.ok(chatDtos);
     }
 
 
+    // Neuen Chat erstellen
     @PostMapping
     public ResponseEntity<Chat> createChat(@RequestBody ChatRequest chatRequest) {
-        Chat newChat = chatService.createChat(chatRequest.getName());
-        return ResponseEntity.status(HttpStatus.CREATED).body(newChat);
+        Chat chat = chatService.createChat(chatRequest);
+        return ResponseEntity.ok(chat);
     }
 
-
+    // Nachrichten eines Chats abrufen
     @GetMapping("/{chatId}/messages")
-    public ResponseEntity<List<Message>> getMessages(@PathVariable Long chatId) {
-        return ResponseEntity.ok(chatService.getMessagesByChatId(chatId));
+    public ResponseEntity<List<Message>> getMessagesByChatId(@PathVariable Long chatId) {
+        List<Message> messages = chatService.getMessagesByChatId(chatId);
+        return ResponseEntity.ok(messages);
     }
 
+    // Neue Nachricht senden
     @PostMapping("/{chatId}/messages")
-    public ResponseEntity<Message> sendMessage(@PathVariable Long chatId, @RequestBody MessageRequest messageRequest) {
-        return ResponseEntity.ok(chatService.sendMessage(chatId, messageRequest));
+    public ResponseEntity<Message> sendMessage(
+            @PathVariable Long chatId,
+            @RequestBody MessageRequest messageRequest
+    ) {
+        Message message = chatService.sendMessage(chatId, messageRequest);
+        return ResponseEntity.ok(message);
     }
-
-
+    // Nachricht bearbeiten
     @PutMapping("/messages/{messageId}")
     public ResponseEntity<Message> editMessage(@PathVariable Long messageId, @RequestBody MessageRequest messageRequest) {
-        return ResponseEntity.ok(chatService.editMessage(messageId, messageRequest));
+        Message updatedMessage = chatService.editMessage(messageId, messageRequest);
+        return ResponseEntity.ok(updatedMessage);
     }
 
+    // Nachricht löschen
     @DeleteMapping("/messages/{messageId}")
     public ResponseEntity<Void> deleteMessage(@PathVariable Long messageId) {
         chatService.deleteMessage(messageId);

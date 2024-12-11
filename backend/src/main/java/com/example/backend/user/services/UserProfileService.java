@@ -37,7 +37,7 @@ public class UserProfileService {
 
     @Transactional
     //der user klickt auf sein eigenes profil z.b.
-    public UserProfileResponse getUserProfileById(Long userId) {
+    public UserProfileResponse getUserProfileByUserId(Long userId) {
         UserProfile userProfile = userProfileRepository.findByUserId(userId);
 
         if (userProfile == null) {
@@ -139,6 +139,7 @@ public class UserProfileService {
         return activities.stream()
                 .map(activity -> ActivityStatsResponse.builder()
                         .activityName(activity.getName())
+                        .activityVisibility(activity.isVisibility())
                         .totalDuration(activity.getTotalDuration())
                         .totalDistance(activity.getTotalDistance())
                         .totalHeightGain(activity.getTotalHeightGain())
@@ -159,7 +160,7 @@ public class UserProfileService {
         // Wandle jedes UserProfile in ein UserProfileResponse um
         return userProfiles.stream()
                 .map(userProfile -> {
-                    // Genau die gleiche Logik wie in getUserProfileById
+                    // Genau die gleiche Logik wie in getUserProfileByUserId
                     if (userProfile.getRole() == Role.REGULAR) {
                         ActivitySummary activitySummary = activitySummaryService.getActivitySummaryForUser(userProfile.getId());
                         userProfile.setActivitySummary(activitySummary);

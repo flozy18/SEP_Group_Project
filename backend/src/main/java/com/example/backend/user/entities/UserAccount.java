@@ -1,8 +1,10 @@
 package com.example.backend.user.entities;
 
+import com.example.backend.chat.entities.Chat;
 import com.example.backend.freundelist.entities.FriendRequest;
 import com.example.backend.user.entities.enums.Status;
 import com.example.backend.user.entities.enums.Role;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,6 +36,11 @@ public abstract class UserAccount {
 
     @OneToOne(mappedBy = "userAccount", cascade = CascadeType.ALL)
     private UserProfile userProfile;
+
+    // für Chat
+    @ManyToMany(mappedBy = "participants")
+    @JsonBackReference
+    private List<Chat> chats = new ArrayList<>();
 
     // Friendlist
     @ManyToMany(fetch = FetchType.EAGER)

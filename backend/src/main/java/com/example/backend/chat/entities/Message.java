@@ -4,6 +4,8 @@ package com.example.backend.chat.entities;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 
 @Data
 @Entity
@@ -13,12 +15,17 @@ public class Message {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long chatId;
-
-    private Long senderId;
-
+    @Column(nullable = false)
     private String text;
-    private Long timestamp;
 
-    private boolean isRead;
+    private String sender;
+
+    @ManyToOne
+    @JoinColumn(name = "chat_id", nullable = false)
+    private Chat chat;
+
+    private LocalDateTime timestamp;
+
+    private boolean read;
+
 }

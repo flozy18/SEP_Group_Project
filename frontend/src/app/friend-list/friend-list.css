@@ -1,0 +1,54 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f0f0f0;
+  margin: 0;
+  padding: 20px;
+}
+h1 {
+  color: #333;
+}
+.search-container {
+  margin-bottom: 20px;
+}
+.search-container input {
+  padding: 10px;
+  font-size: 16px;
+  width: 300px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+.search-results, .friend-list {
+  margin-top: 10px;
+  list-style-type: none;
+  padding: 0;
+}
+.search-results li, .friend-list li {
+  padding: 10px;
+  background-color: #fff;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.search-results button, .friend-list button {
+  background-color: #4CAF50;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-left: 10px;
+}
+.search-results button:hover, .friend-list button:hover {
+  background-color: #45a049;
+}
+/* Neue Regel für deaktivierte Buttons */
+.search-results button:disabled, .friend-list button:disabled {
+  background-color: #b0b0b0;
+  color: #7f7f7f;
+  cursor: not-allowed;
+}
+.loading {
+  font-size: 18px;
+  color: #007BFF;
+}

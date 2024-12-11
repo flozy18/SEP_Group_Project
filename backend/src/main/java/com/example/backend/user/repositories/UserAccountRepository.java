@@ -18,4 +18,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     boolean existsByEmail(String email);
 
     boolean existsByUsername(String username);
+
+   // List<UserAccount> findAllById(List<Long> ids);  // Diese Methode ist wichtig für das Laden der Teilnehmer
+
 }

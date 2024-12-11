@@ -1,10 +1,12 @@
 package com.example.backend.freundelist.entities;
+import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Entity
 @Setter
@@ -25,5 +27,6 @@ public class FriendRequest {
     private RequestStatus status;
     private LocalDateTime createdDate;
 
-
 }
+
+

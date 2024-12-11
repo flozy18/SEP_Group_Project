@@ -1,59 +1,150 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { WebSocketService} from "./websocket.service";
+import { Observable, Subject } from 'rxjs';
+import { HttpClient } from '@angular/common/http';  // Importiere HttpClient
+import { WebSocketService } from './websocket.service';  // Behalte WebSocket-Service bei
+
+interface Message {
+  id: string;
+  text: string;
+  sender: string;
+  chatId: string;
+  timestamp: Date;
+  read: boolean;
+}
+
+interface Chat {
+  id: string;
+  name: string;
+  type: 'single' | 'group';
+  participants: string[];
+  messages: Message[];
+}
+
+interface Friend {
+  id: number;
+  username: string;
+}
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ChatService {
-  private apiUrl = 'http://localhost:8080';  // Backend-URL
+  private chats: Chat[] = [];
 
-  constructor(
-    private webSocketService: WebSocketService, //Websocket Service injizieren
-    private http: HttpClient
-  ) {}
+  private apiUrl = 'http://localhost:8080/chats'; // Deine Backend-API-URL
+  private apiUrlFriends = 'http://localhost:8080/friends';
 
-  // WebSocket-Verbindung aufbauen
-  connectWebSocket(): void {
+  private messageStream = new Subject<Message>();
+
+  constructor(private http: HttpClient, private webSocketService: WebSocketService) {
+    this.initWebSocket();
+  }
+
+  // WebSocket initialisieren und Nachrichten empfangen
+  private initWebSocket(): void {
     this.webSocketService.connect();
+    this.webSocketService.messages$.subscribe((message: Message) => {
+      this.handleIncomingMessage(message);
+    });
   }
 
-  // Chats abrufen
-  getChats(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/chats`); // REST-API
+  private handleIncomingMessage(message: Message): void {
+    const chat = this.chats.find((c) => c.id === message.chatId);
+    if (chat) {
+      chat.messages.push(message);
+    }
+    this.messageStream.next(message); // Benachrichtige Abonnenten über neue Nachrichten
   }
 
-  createChat(name: string): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/chats`, { name });
+  // Abrufen der Chats vom Backend
+  getChats(userId: number): Observable<Chat[]> {
+    return this.http.get<Chat[]>(`${this.apiUrl}?userId=${userId}`);
   }
 
-  // Nachrichten eines bestimmten Chats abrufen
-  getMessages(chatId: string): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/chats/${chatId}/messages`); // REST-API
+  // Freundesliste abrufen
+  getFriendList(requesterId: number, targetUserId: number): Observable<Friend[]> {
+    const url = `${this.apiUrlFriends}/getFriendList/${requesterId}/${targetUserId}`;
+    return this.http.get<Friend[]>(url);
   }
 
-  // Neue Nachricht senden
-  sendMessage(chatId: string, text: string): void {
-    const message = {
-      chatId,
+
+  // Neuen Einzelchat mit einem Freund erstellen
+//  createChatWithFriend(friendId: number, userId: number): Observable<Chat> {
+ //   const chatData = {
+ //     name: `Einzelchat mit Freund`,
+ //     type: 'single',
+ //     participants: [userId, friendId], // Teilnehmer: der Benutzer und der Freund
+ //   };
+//    return this.http.post<Chat>(this.apiUrl, chatData);
+//  }
+
+  // Chat-Daten direkt an das Backend senden
+  createChat(chatData: { name: string; type: string; participants: number[] }): Observable<Chat> {
+    return this.http.post<Chat>(this.apiUrl, chatData);
+  }
+
+
+  // Abrufen der Nachrichten für einen bestimmten Chat
+  getChatMessages(chatId: string): Observable<Message[]> {
+    return this.http.get<Message[]>(`${this.apiUrl}/${chatId}/messages`);  // Abrufen der Nachrichten für den Chat
+  }
+
+  // Nachricht senden
+  sendMessage(chatId: string, text: string, sender: string): void {
+    const message: Message = {
+      id: Date.now().toString(),
       text,
-      timestamp: new Date().toISOString(),
+      sender,
+      chatId,
+      timestamp: new Date(),
+      read: false,
     };
-    this.webSocketService.sendMessage(message); // Nachricht an den WebSocket-Service senden
-  }
-
-  getMessagesStream(): Observable<any> {
-    return this.webSocketService.messages$; // Nachrichtenstrom aus WebSocket
+    this.messageStream.next(message);
   }
 
   // Nachricht bearbeiten
-  editMessage(messageId: string, text: string): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/messages/${messageId}`, { text });
+  editMessage(chatId: string, messageId: string, newText: string): void {
+    const chat = this.chats.find((c) => c.id === chatId);
+    if (chat) {
+      const message = chat.messages.find((msg) => msg.id === messageId && !msg.read);
+      if (message) {
+        message.text = newText;
+        this.webSocketService.sendMessage({ ...message, edited: true }); // Änderungen über WebSocket senden
+      }
+    }
   }
 
   // Nachricht löschen
-  deleteMessage(messageId: string): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/messages/${messageId}`);
+  deleteMessage(chatId: string, messageId: string): void {
+    const chat = this.chats.find((c) => c.id === chatId);
+    if (chat) {
+      const messageIndex = chat.messages.findIndex((msg) => msg.id === messageId);
+      if (messageIndex !== -1) {
+        const [deletedMessage] = chat.messages.splice(messageIndex, 1);
+
+        // Nachricht über WebSocket löschen
+        this.webSocketService.sendMessage({ ...deletedMessage, deleted: true });
+      }
+    }
+  }
+
+  // Nachricht als gelesen markieren
+  markMessageAsRead(chatId: string, messageId: string): void {
+    const chat = this.chats.find((c) => c.id === chatId);
+    if (chat) {
+      const message = chat.messages.find((msg) => msg.id === messageId);
+      if (message) {
+        message.read = true;
+
+        // Statusänderung über WebSocket senden
+        this.webSocketService.sendMessage({ ...message, read: true });
+      }
+    }
+  }
+
+
+  // Nachrichtenstrom bereitstellen
+  getMessagesStream(): Observable<Message> {
+    return this.messageStream.asObservable();
   }
 }

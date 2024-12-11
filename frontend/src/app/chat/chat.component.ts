@@ -1,92 +1,162 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { ChatService } from './chat.service';
-import { Subscription } from 'rxjs';
+import { CurrentUserService} from "../current-user-service/current-user.service";
+
+interface Message {
+  id: string;
+  text: string;
+  sender: string;
+  chatId: string;
+  timestamp: Date;
+  read: boolean;
+}
+
+interface Chat {
+  id: string;
+  name: string;
+  type: 'single' | 'group';
+  participants: string[];
+  messages: Message[];
+}
+
+interface Friend {
+  id: number;
+  username: string;
+}
+
 
 @Component({
   selector: 'app-chat',
   templateUrl: './chat.component.html',
-  styleUrls: ['./chat.component.scss']
+  styleUrls: ['./chat.component.scss'],
 })
-export class ChatComponent implements OnInit, OnDestroy {
-  chats: any[] = []; // Liste der Chats
-  messages: any[] = []; // Nachrichten des aktuellen Chats
-  currentChatId: string | null = null; // Aktueller Chat, der angezeigt wird
-  newMessage: string = ''; // Neue Nachricht, die der Benutzer eingibt
-  newChatName: string = ''; // Name des neuen Chats
-  private messageSubscription: Subscription | null = null;
 
-  constructor(private chatService: ChatService) {}
+export class ChatComponent {
+  currentChatId: string | null = null;
+  newMessage = '';
+  chats: Chat[] = []; // Typdeklaration: Liste von Chats
+  messages: Message[] = []; // Typdeklaration: Liste von Nachrichten
+  filteredChats: Chat[] = []; // Typdeklaration: Gefilterte Chats
+  showChatOptions = false;
+  chatType: 'single' | 'group' = 'single';
+  userId = this.currentUserService.getUserId()// Typdeklaration für den Chat-Typ
+  newChatName = '';
+  friends: Friend[] = [];
+  selectedFriendId: number | null = null; // Der ausgewählte Freund
+
+  constructor(private chatService: ChatService, private currentUserService: CurrentUserService) {}
 
   ngOnInit(): void {
-    this.loadChats(); // Chats beim Laden der Komponente laden
-    this.chatService.connectWebSocket(); // WebSocket-Verbindung herstellen
+    this.loadChats();
+    this.loadFriendList();
+    this.subscribeToMessages();
+    console.log("Current User:" + this.userId);
 
-    // Abonnieren des Nachrichtenstroms
-    this.messageSubscription = this.chatService.getMessagesStream().subscribe(
-      (message) => {
-        if (message.chatId === this.currentChatId) {
-          this.messages.push(message); // Nachricht zum aktuellen Chat hinzufügen
+  }
+
+  // Abonniere den Stream der Nachrichten
+  subscribeToMessages(): void {
+    this.chatService.getMessagesStream().subscribe(
+      (message: Message) => {
+        // Füge neue Nachricht zu den Nachrichten des aktuellen Chats hinzu
+        if (this.currentChatId && message.chatId === this.currentChatId) {
+          this.messages.push(message);
         }
       },
       (error) => {
-        console.error('Fehler beim Empfang von Nachrichten:', error);
+        console.error('Fehler beim Empfangen der Nachrichten:', error);
       }
     );
   }
 
-  ngOnDestroy(): void {
-    this.messageSubscription?.unsubscribe(); // Subscription beim Verlassen der Komponente beenden
-  }
 
-  // Methode zum Laden der Chats
   loadChats(): void {
-    this.chatService.getChats().subscribe(
+    const userId = this.userId;
+    this.chatService.getChats(userId).subscribe(
       (chats) => {
         this.chats = chats;
-      }
-    );
-  }
-
-  getChatNameById(chatId: string | null): string {
-    if (!chatId) {
-      return 'Unbekannt'; // Fallback für null oder nicht ausgewählt
-    }
-    const chat = this.chats.find(chat => chat.id === chatId);
-    return chat ? chat.name : 'Unbekannt';
-  }
-
-
-// Methode zum Erstellen eines neuen Chats
-  createNewChat(): void {
-    if (this.newChatName.trim() === '') return;
-
-    this.chatService.createChat(this.newChatName).subscribe(
-      (newChat) => {
-        this.chats.push(newChat); // Füge den neuen Chat zur Liste hinzu
-        this.newChatName = ''; // Eingabefeld leeren
-        this.selectChat(newChat.id); // Wähle den neuen Chat aus
+        this.filteredChats = chats;
       },
       (error) => {
-        console.error('Fehler beim Erstellen eines neuen Chats:', error);
+        console.error('Fehler beim Laden der Chats:', error);
       }
     );
   }
 
-  // Methode zum Auswählen eines Chats und Laden der Nachrichten
-  selectChat(chatId: string): void {
-    if (this.currentChatId === chatId) {
-      return; // Wenn bereits ausgewählt, keine Aktion
-    }
-    this.currentChatId = chatId;
-    this.loadMessages(chatId);
+  loadFriendList(): void {
+    const requesterId = this.userId;
+    const targetUserId = requesterId; // Zielbenutzer ist der aktuelle Benutzer
+
+    this.chatService.getFriendList(requesterId, targetUserId).subscribe(
+      (friends) => {
+        this.friends = friends;
+      },
+      (error) => {
+        console.error('Fehler beim Laden der Freundesliste:', error);
+      }
+    );
   }
 
 
-  // Methode zum Laden der Nachrichten eines Chats
-  loadMessages(chatId: string): void {
-    this.chatService.getMessages(chatId).subscribe(
+  createChatWithFriend(): void {
+    if (this.selectedFriendId) {
+
+      // Finde den Freund in der Liste
+     // const selectedFriend = this.friends.find(friend => friend.id === this.selectedFriendId);
+
+      const chatData = {
+        name: `Einzelchat mit ${this.selectedFriendId}`, // Name des Freundes einfügen
+        type: 'single',
+        participants: [this.userId, Number(this.selectedFriendId)],
+
+      };
+      console.log('Daten, die an das Backend gesendet werden:', chatData);
+
+      this.chatService.createChat(chatData).subscribe(
+        (newChat) => {
+          console.log('Neuer Chat erstellt:', newChat);
+          this.loadChats(); // Aktualisiere die Chat-Liste
+        },
+        (error) => {
+          console.error('Fehler beim Erstellen des Chats:', error);
+        }
+      );
+    }
+  }
+
+
+
+  filterChats(filter: 'all' | 'single' | 'group'): void {
+    if (filter === 'all') {
+      this.filteredChats = this.chats;
+    } else {
+      this.filteredChats = this.chats.filter((chat) => chat.type === filter);
+    }
+  }
+
+  // Variable für den aktuellen Gesprächspartner
+  currentChatPartner: string = '';
+
+  // Methode zum Bestimmen des Chat-Partners
+  setCurrentChatPartner(chat: Chat): void {
+    if (chat.type === 'single' && chat.participants.length === 2) {
+      // Bei Einzelchats, den Namen des anderen Teilnehmers anzeigen
+      this.currentChatPartner = chat.participants.find(p => p !== this.userId.toString()) || 'Unbekannter Nutzer';
+    } else if (chat.type === 'group') {
+      // Für Gruppenchats die Teilnehmernamen anzeigen
+      this.currentChatPartner = chat.participants.join(', ');
+    }
+  }
+
+  selectChat(chatId: string): void {
+    this.currentChatId = chatId;
+    this.chatService.getChatMessages(chatId).subscribe(
       (messages) => {
         this.messages = messages;
+        const selectedChat = this.filteredChats.find(chat => chat.id === chatId);
+        if (selectedChat) {
+          this.setCurrentChatPartner(selectedChat);  // Bestimme den Partner für den ausgewählten Chat
+        }
       },
       (error) => {
         console.error('Fehler beim Laden der Nachrichten:', error);
@@ -94,38 +164,37 @@ export class ChatComponent implements OnInit, OnDestroy {
     );
   }
 
-  // Methode zum Senden einer neuen Nachricht
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
-      this.chatService.sendMessage(this.currentChatId, this.newMessage);
-      this.newMessage = '';
+      this.chatService.sendMessage(this.currentChatId, this.newMessage, 'me');
+      this.newMessage = '';  // Eingabefeld zurücksetzen
     }
   }
 
-  // Methode zum Bearbeiten einer Nachricht
-  editMessage(messageId: string, newText: string): void {
-    this.chatService.editMessage(messageId, newText).subscribe(
-      (updatedMessage) => {
-        const index = this.messages.findIndex((msg) => msg.id === messageId);
-        if (index !== -1) {
-          this.messages[index] = updatedMessage; // Nachricht aktualisieren
-        }
-      },
-      (error) => {
-        console.error('Fehler beim Bearbeiten der Nachricht:', error);
-      }
-    );
+
+  deleteMessage(messageId: string): void {
+    if (this.currentChatId) {
+      this.chatService.deleteMessage(this.currentChatId, messageId);
+      this.refreshMessages();
+    }
   }
 
-  // Methode zum Löschen einer Nachricht
-  deleteMessage(messageId: string): void {
-    this.chatService.deleteMessage(messageId).subscribe(
-      () => {
-        this.messages = this.messages.filter((msg) => msg.id !== messageId); // Nachricht aus der Liste entfernen
-      },
-      (error) => {
-        console.error('Fehler beim Löschen der Nachricht:', error);
-      }
-    );
+  editMessage(messageId: string): void {
+    const newText = prompt('Bearbeite die Nachricht:', '');
+    if (newText && this.currentChatId) {
+      this.chatService.editMessage(this.currentChatId, messageId, newText);
+      this.refreshMessages();
+    }
   }
+
+
+
+  private refreshMessages(): void {
+    if (this.currentChatId) {
+      this.chatService.getChatMessages(this.currentChatId).subscribe((messages: Message[]) => {
+        this.messages = messages; // Fülle die Nachrichten des aktuellen Chats
+      });
+    }
+  }
+
 }

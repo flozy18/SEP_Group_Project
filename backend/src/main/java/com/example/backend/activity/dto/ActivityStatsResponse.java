@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ActivityStatsResponse {
     private String activityName;
+    private boolean activityVisibility;
     private ActivityType activityType;
     private long totalDuration;
     private double totalDistance;
@@ -19,4 +20,6 @@ public class ActivityStatsResponse {
     private double avgSpeed;
     private double caloriesBurned;
 }
+
+
 

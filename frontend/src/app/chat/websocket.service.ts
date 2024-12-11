@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 import { Subject } from 'rxjs';
 import { catchError, retry, switchMap } from 'rxjs/operators';
+import { Observable} from "rxjs";
+
 
 @Injectable({
   providedIn: 'root',
@@ -68,9 +70,11 @@ export class WebSocketService {
   sendMessage(message: any): void {
     if (this.socket$) {
       this.socket$.next(message);
-    } else {
-      console.error('WebSocket ist nicht verbunden!');
     }
+  }
+
+  getMessages(): Observable<any> {
+    return this.socket$ ? this.socket$.asObservable() : new Observable();
   }
 
 }
