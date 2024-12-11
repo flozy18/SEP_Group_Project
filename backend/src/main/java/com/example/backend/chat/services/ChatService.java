@@ -12,6 +12,7 @@ import com.example.backend.user.entities.UserAccount;
 import com.example.backend.chat.dtos.ChatDto;
 
 import com.example.backend.user.repositories.UserAccountRepository;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,33 +44,40 @@ public class ChatService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
+    public List<Chat> findChatsByUserId(Long userId) {
+        UserAccount user = userAccountRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+        Hibernate.initialize(user.getChats()); // Explicitly initialize chats
+        return user.getChats();
+    }
 
+
+    @Transactional
     // Methode zum Erstellen eines Chats
     public Chat createChat(ChatRequest chatRequest) {
-        // Chat-Instanz erstellen
+        // Create new Chat
         Chat chat = new Chat();
         chat.setName(chatRequest.getName());
         chat.setType(ChatType.valueOf(chatRequest.getType().toUpperCase()));
 
-        // Teilnehmer laden
+        // Load participants from the database
         List<UserAccount> participants = userAccountRepository.findAllById(chatRequest.getParticipants());
         chat.setParticipants(participants);
 
-        // Speichern des Chats
+        // Save the Chat entity first
         Chat savedChat = chatRepository.save(chat);
 
-        // Füge den neuen Chat zu den Chat-Listen der Teilnehmer hinzu
+        // Update each participant with the new chat
         for (UserAccount participant : participants) {
-            participant.getChats().add(savedChat); // Chats des Benutzers aktualisieren
-            userAccountRepository.save(participant); // Benutzer mit neuem Chat speichern
+            participant.getChats().add(savedChat);
+            userAccountRepository.save(participant); // Save updated participant
         }
-
-      //  UserAccount creator = participants.get(0); // Hier nehmen wir den ersten Teilnehmer als Ersteller an (meist der Benutzer, der den Chat erstellt hat)
 
         return savedChat;
     }
 
 
+    @Transactional
     // Nachrichten für einen Chat abrufen
     public List<Message> getMessagesByChatId(Long chatId) {
         return messageRepository.findByChatId(chatId);
@@ -77,17 +85,24 @@ public class ChatService {
 
 
     // Nachricht senden
+    @Transactional
     public Message sendMessage(Long chatId, MessageRequest messageRequest) {
-        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat nicht gefunden"));
+        // Fetch the Chat
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+
+        // Create and associate the new message
         Message newMessage = new Message();
         newMessage.setText(messageRequest.getText());
         newMessage.setSender(messageRequest.getSender());
         newMessage.setTimestamp(LocalDateTime.now());
         newMessage.setRead(false);
         newMessage.setChat(chat);
+
+        // Save the message in the database
         return messageRepository.save(newMessage);
     }
 
+    @Transactional
     // Nachricht bearbeiten
     public Message editMessage(Long messageId, MessageRequest messageRequest) {
         Message message = messageRepository.findById(messageId).orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
@@ -95,6 +110,7 @@ public class ChatService {
         return messageRepository.save(message);
     }
 
+    @Transactional
     // Nachricht löschen
     public void deleteMessage(Long messageId) {
         messageRepository.deleteById(messageId);

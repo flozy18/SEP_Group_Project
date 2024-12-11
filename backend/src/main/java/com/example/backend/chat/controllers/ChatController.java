@@ -31,10 +31,13 @@ public class ChatController {
 
     // Neuen Chat erstellen
     @PostMapping
-    public ResponseEntity<Chat> createChat(@RequestBody ChatRequest chatRequest) {
+    public ResponseEntity<ChatDto> createChat(@RequestBody ChatRequest chatRequest) {
         Chat chat = chatService.createChat(chatRequest);
-        return ResponseEntity.ok(chat);
+        ChatDto chatDto = new ChatDto(chat);
+        System.out.println(chatDto); // Debug-Ausgabe
+        return ResponseEntity.ok(chatDto);
     }
+
 
     // Nachrichten eines Chats abrufen
     @GetMapping("/{chatId}/messages")

@@ -114,6 +114,8 @@ export class ChatComponent {
 
       this.chatService.createChat(chatData).subscribe(
         (newChat) => {
+          this.chats.push(newChat);
+          this.filteredChats = this.chats;
           console.log('Neuer Chat erstellt:', newChat);
           this.loadChats(); // Aktualisiere die Chat-Liste
         },

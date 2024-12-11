@@ -26,7 +26,7 @@ public class Chat {
     @JoinColumn(name = "creator_id")
     private UserAccount creator;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany
     @JoinTable(
             name = "chat_participants",
             joinColumns = @JoinColumn(name = "chat_id"),
@@ -34,6 +34,7 @@ public class Chat {
     )
     @JsonManagedReference
     private List<UserAccount> participants = new ArrayList<>();
+
 
     @OneToMany(mappedBy = "chat", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Message> messages = new ArrayList<>();
