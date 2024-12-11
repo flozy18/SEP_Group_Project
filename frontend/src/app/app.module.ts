@@ -14,6 +14,9 @@ import { ZweifaktorService } from "./zweifaktor-service/zweifaktor.service";
 import { ZweifaktorModule } from "./zweifaktor-service/zweifaktor.module";
 import { CurrentUserService } from "./current-user-service/current-user.service";
 import { MapViewerComponent } from "./map/map";
+import { LeaderboardComponent } from "./leaderboard-component/leaderboard-component.component";
+import { LeaderboardService } from "./leaderboard-component/LeaderboardService";
+import { DiagrammComponentComponent } from "./diagramm-component/diagramm-component.component";
 
 @NgModule({
   declarations: [
@@ -28,9 +31,11 @@ import { MapViewerComponent } from "./map/map";
     HttpClientModule,
     LoginModule,
     ZweifaktorModule,
-    MapViewerComponent
+    MapViewerComponent,
+    LeaderboardComponent,
+    DiagrammComponentComponent,
   ],
-  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService],
+  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService],
   exports: [
   ],
   bootstrap: []

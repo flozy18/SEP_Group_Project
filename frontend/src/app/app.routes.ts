@@ -10,6 +10,8 @@ import { UserDetailsComponent } from "./user-details/user-details.component";
 import { GpxPointPhotoUploadComponent } from "./gpx-point-photo-upload/gpx-point-photo-upload.component";
 import { SelectGpxPointComponent } from "./select-gpx-point/select-gpx-point.component";
 import { MapViewerComponent } from "./map/map";
+import { LeaderboardComponent } from "./leaderboard-component/leaderboard-component.component";
+import { DiagrammComponentComponent } from "./diagramm-component/diagramm-component.component";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -22,5 +24,7 @@ export const routes: Routes = [
   { path: 'user-details/:userId', component: UserDetailsComponent },
   { path: 'gpx-point-selection/:activityName/:activityId', component: SelectGpxPointComponent },
   { path: 'gpx-point-photo-upload/:gpxPointId', component: GpxPointPhotoUploadComponent },
-  { path: 'map/:activityId', component: MapViewerComponent }
+  { path: 'map/:activityId', component: MapViewerComponent },
+  { path: 'leaderboard', component: LeaderboardComponent },
+  { path: 'diagramm/:activityId',component:DiagrammComponentComponent}
 ];

@@ -316,4 +316,8 @@ export class UserComponent implements OnInit {
   showMap(activityId: number) {
     this.router.navigate([`/map/${activityId}`])
   }
+
+  viewChart(activityId: any): void {
+    this.router.navigate([`/diagramm/${activityId}`]);
+  }
 }

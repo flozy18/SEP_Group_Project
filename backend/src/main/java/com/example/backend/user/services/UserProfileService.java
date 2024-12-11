@@ -6,6 +6,7 @@ import com.example.backend.activity.entities.Activity;
 import com.example.backend.activity.entities.ActivitySummary;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.activity.services.ActivitySummaryService;
+import com.example.backend.user.dto.LeaderboardResponse;
 import com.example.backend.user.dto.UserInfoResponse;
 import com.example.backend.user.dto.UserProfileResponse;
 import com.example.backend.user.dto.UserProfileSimpleResponse;
@@ -150,6 +151,8 @@ public class UserProfileService {
                 .collect(Collectors.toList());
     }
 
+
+
     //alle userprofile komplett anzeigen, die dem username entsprechen (obsolet)
     //builder pattern für UserProfileResponse, der die eigenschaften in den anderen response setzt
     //mapping von userprofile in response dto z.B.
@@ -189,5 +192,25 @@ public class UserProfileService {
             userProfileSimpleResponses.add(response);
         });
         return userProfileSimpleResponses;
+    }
+
+    //das UserProfile muss erstellt, bzw mindestens einmal aufgerufen sein vorher
+    //Für jeden Benutzer eine leaderboard-zeile zur leaderboard-liste hinzufügen
+    public List<LeaderboardResponse> getLeaderboard() {
+        List<UserProfile> userProfiles = userProfileRepository.findAll();
+        List<LeaderboardResponse> leaderboardResponses = new ArrayList<>();
+            userProfiles.forEach(u -> {
+                LeaderboardResponse response = new LeaderboardResponse();
+            response.setUsername(u.getUsername());
+            response.setTotalActivities(u.getActivitySummary().getTotalActivities());
+            response.setTotalDuration(u.getActivitySummary().getTotalDuration()/60);
+            response.setTotalDistance(u.getActivitySummary().getTotalDistance()/1000);
+            response.setAverageSpeed(u.getActivitySummary().getAverageSpeed());
+            response.setTotalCalories(u.getActivitySummary().getTotalCalories());
+            response.setTotalElevation(u.getActivitySummary().getTotalElevation());
+            response.setMaxAverageSpeed(u.getActivitySummary().getMaxAverageSpeed());
+                leaderboardResponses.add(response);
+        });
+        return leaderboardResponses;
     }
 }

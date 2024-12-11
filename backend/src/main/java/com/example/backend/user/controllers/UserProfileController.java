@@ -1,5 +1,6 @@
 package com.example.backend.user.controllers;
 
+import com.example.backend.user.dto.LeaderboardResponse;
 import com.example.backend.user.dto.UserProfileResponse;
 import com.example.backend.user.dto.UserProfileSimpleResponse;
 import com.example.backend.user.services.UserProfileService;
@@ -59,6 +60,16 @@ public class UserProfileController {
         try {
             List<UserProfileResponse> users = userProfileService.findCompleteUserProfilesByUsername(username);
             return ResponseEntity.ok(users);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @GetMapping("/profile/leaderboard")
+    public ResponseEntity<List<LeaderboardResponse>> getLeaderboard() {
+        try {
+            List<LeaderboardResponse> leaderboard = userProfileService.getLeaderboard();
+            return ResponseEntity.ok(leaderboard);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
