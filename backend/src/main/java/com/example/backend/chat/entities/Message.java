@@ -19,7 +19,7 @@ public class Message {
     @Column(nullable = false)
     private String text;
 
-    private String sender;
+    private Long sender;
 
     @ManyToOne
     @JoinColumn(name = "chat_id", nullable = false)

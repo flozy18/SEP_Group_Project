@@ -5,7 +5,7 @@ import { CurrentUserService} from "../current-user-service/current-user.service"
 interface Message {
   id: string;
   text: string;
-  sender: string;
+  sender: number;
   chatId: string;
   timestamp: Date;
   read: boolean;
@@ -166,7 +166,7 @@ export class ChatComponent {
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
-      this.chatService.sendMessage(this.currentChatId, this.newMessage, 'me').subscribe(
+      this.chatService.sendMessage(this.currentChatId, this.newMessage, this.userId).subscribe(
         (savedMessage) => {
           this.messages.push(savedMessage); // Nachricht zur Liste hinzufügen
           this.newMessage = ''; // Eingabefeld zurücksetzen

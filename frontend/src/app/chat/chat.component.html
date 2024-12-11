@@ -40,20 +40,23 @@
       <div class="chat-header">
         <h3>Chat mit: {{ currentChatPartner }}</h3> <!-- Hier den Partner anzeigen -->
       </div>
+
       <div class="chat-messages">
         <div
           *ngFor="let message of messages"
-          [class.sender]="message.sender === 'me'"
-          [class.receiver]="message.sender !== 'me'"
+          [class.sender]="message.sender === userId"
+          [class.receiver]="message.sender !== userId"
         >
           <p>{{ message.text }}</p>
           <span class="timestamp">{{ message.timestamp | date: 'shortTime' }}</span>
         </div>
       </div>
+
       <div class="chat-input">
         <textarea [(ngModel)]="newMessage" placeholder="Nachricht eingeben..."></textarea>
         <button (click)="sendMessage()">Senden</button>
       </div>
+
     </div>
   </div>
 </div>

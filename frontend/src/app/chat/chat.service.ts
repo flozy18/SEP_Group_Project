@@ -8,7 +8,7 @@ import { catchError} from "rxjs/operators";
 interface Message {
   id: string;
   text: string;
-  sender: string;
+  sender: number;
   chatId: string;
   timestamp: Date;
   read: boolean;
@@ -81,7 +81,7 @@ export class ChatService {
   }
 
   // Nachricht senden
-  sendMessage(chatId: string, text: string, sender: string): Observable<Message> {
+  sendMessage(chatId: string, text: string, sender: number): Observable<Message> {
     const message: Partial<Message> = {
       text,
       sender,
