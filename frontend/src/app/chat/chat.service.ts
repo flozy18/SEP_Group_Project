@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';  // Importiere HttpClient
-import { WebSocketService } from './websocket.service';  // Behalte WebSocket-Service bei
+import { WebSocketService } from './websocket.service';// Behalte WebSocket-Service bei
+import { tap} from "rxjs/operators";
+import { catchError} from "rxjs/operators";
 
 interface Message {
   id: string;
@@ -79,9 +81,8 @@ export class ChatService {
   }
 
   // Nachricht senden
-  sendMessage(chatId: string, text: string, sender: string): void {
-    const message: Message = {
-      id: Date.now().toString(),
+  sendMessage(chatId: string, text: string, sender: string): Observable<Message> {
+    const message: Partial<Message> = {
       text,
       sender,
       chatId,
@@ -89,17 +90,19 @@ export class ChatService {
       read: false,
     };
 
-    // Speichern der Nachricht im Backend
-    this.sendMessageToBackend(chatId, message).subscribe(
-      (savedMessage) => {
+    // Speichern der Nachricht im Backend und direkt zurückgeben
+    return this.sendMessageToBackend(chatId, message as Message).pipe(
+      tap((savedMessage) => {
         // Nachricht über WebSocket an alle Teilnehmer senden
-        this.messageStream.next(savedMessage);  // Über WebSocket an alle Teilnehmer senden
-      },
-      (error) => {
+        this.messageStream.next(savedMessage); // Benachrichtige Abonnenten
+      }),
+      catchError((error) => {
         console.error('Fehler beim Senden der Nachricht:', error);
-      }
+        throw error; // Fehler weiterleiten
+      })
     );
   }
+
 
   // sendMessageToBackend: Nachricht an Backend senden und speichern
   sendMessageToBackend(chatId: string, message: Message): Observable<Message> {

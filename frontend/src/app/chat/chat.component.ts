@@ -166,10 +166,18 @@ export class ChatComponent {
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
-      this.chatService.sendMessage(this.currentChatId, this.newMessage, 'me');
-      this.newMessage = '';  // Eingabefeld zurücksetzen
+      this.chatService.sendMessage(this.currentChatId, this.newMessage, 'me').subscribe(
+        (savedMessage) => {
+          this.messages.push(savedMessage); // Nachricht zur Liste hinzufügen
+          this.newMessage = ''; // Eingabefeld zurücksetzen
+        },
+        (error) => {
+          console.error('Fehler beim Senden der Nachricht:', error);
+        }
+      );
     }
   }
+
 
 
   deleteMessage(messageId: string): void {
