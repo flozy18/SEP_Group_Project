@@ -40,7 +40,6 @@ export class ChatComponent {
   showChatOptions = false;
   chatType: 'single' | 'group' = 'single';
   userId = this.currentUserService.getUserId()// Typdeklaration für den Chat-Typ
-  newChatName = '';
   friends: Friend[] = [];
   selectedFriendId: number | null = null; // Der ausgewählte Freund
 
@@ -71,8 +70,7 @@ export class ChatComponent {
 
 
   loadChats(): void {
-    const userId = this.userId;
-    this.chatService.getChats(userId).subscribe(
+    this.chatService.getChats(this.userId).subscribe(
       (chats) => {
         this.chats = chats;
         this.filteredChats = chats;

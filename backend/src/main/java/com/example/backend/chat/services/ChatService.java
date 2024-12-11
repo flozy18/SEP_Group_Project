@@ -33,23 +33,19 @@ public class ChatService {
     private UserAccountRepository userAccountRepository;
 
     @Transactional (readOnly = true)
-    // Alle Chats für einen Benutzer abrufen
     public List<ChatDto> getAllChatsByUserId(Long userId) {
-        UserAccount user = userAccountRepository.findUserAccountById(userId); // Lade den UserAccount
-        List<Chat> chats = chatRepository.findByParticipantsContaining(user); // Finde alle Chats des Benutzers
-
-        // Mappe die Chats zu DTOs
+        UserAccount user = userAccountRepository.findUserAccountById(userId); //lade den aktuellen benutzer
+        List<Chat> chats = chatRepository.findByParticipantsContaining(user); //finde alle Chats des Benutzers
+        System.out.println("Geladene Chats für Benutzer: " + user.getUsername());
+        for (Chat chat : chats) {
+            System.out.println("Chat: " + chat.getId() + ", Name: " + chat.getName());
+        }
+        // Mappe die Chats zu DTOs und übergebe den aktuellen Benutzer
         return chats.stream()
-                .map(ChatDto::new)
+                .map(chat -> new ChatDto(chat, user)) // Übergibt den aktuellen Benutzer
                 .collect(Collectors.toList());
     }
 
-    @Transactional
-    public List<Chat> findChatsByUserId(Long userId) {
-        UserAccount user = userAccountRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-        Hibernate.initialize(user.getChats()); // Explicitly initialize chats
-        return user.getChats();
-    }
 
 
     @Transactional
@@ -57,23 +53,24 @@ public class ChatService {
     public Chat createChat(ChatRequest chatRequest) {
         // Create new Chat
         Chat chat = new Chat();
-        chat.setName(chatRequest.getName());
+        //chat.setName(chatRequest.getName());
         chat.setType(ChatType.valueOf(chatRequest.getType().toUpperCase()));
 
-        // Load participants from the database
+        // Teilnehmer laden
         List<UserAccount> participants = userAccountRepository.findAllById(chatRequest.getParticipants());
         chat.setParticipants(participants);
 
-        // Save the Chat entity first
-        Chat savedChat = chatRepository.save(chat);
-
-        // Update each participant with the new chat
-        for (UserAccount participant : participants) {
-            participant.getChats().add(savedChat);
-            userAccountRepository.save(participant); // Save updated participant
+        // Dynamischer Name für Einzelchat
+        if (chat.getType() == ChatType.SINGLE && participants.size() == 2) {
+            UserAccount creator = participants.get(0); // Erster Teilnehmer
+            UserAccount otherParticipant = participants.get(1).equals(creator) ? participants.get(0) : participants.get(1);
+            chat.setName("Einzelchat mit " + otherParticipant.getUsername());
+        } else {
+            // Standardname für Gruppenchats
+            chat.setName(chatRequest.getName());
         }
 
-        return savedChat;
+        return chatRepository.save(chat);
     }
 
 

@@ -7,6 +7,8 @@ import com.example.backend.chat.dtos.MessageRequest;
 import com.example.backend.chat.entities.Chat;
 import com.example.backend.chat.entities.Message;
 import com.example.backend.chat.services.ChatService;
+import com.example.backend.user.entities.UserAccount;
+import com.example.backend.user.repositories.UserAccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,8 @@ public class ChatController {
 
     @Autowired
     private ChatService chatService;
+    @Autowired
+    private UserAccountRepository userAccountRepository;
 
     @GetMapping
     public ResponseEntity<List<ChatDto>> getAllChats(@RequestParam Long userId) {
@@ -32,11 +36,20 @@ public class ChatController {
     // Neuen Chat erstellen
     @PostMapping
     public ResponseEntity<ChatDto> createChat(@RequestBody ChatRequest chatRequest) {
+        // Chat erstellen
         Chat chat = chatService.createChat(chatRequest);
-        ChatDto chatDto = new ChatDto(chat);
+
+        // Aktuellen Benutzer abrufen (angenommen, der erste Teilnehmer in der Liste ist der Ersteller)
+        UserAccount user = userAccountRepository.findById(chat.getParticipants().get(0).getId())
+                .orElseThrow(() -> new RuntimeException("Benutzer nicht gefunden"));
+
+        // ChatDto mit dem aktuellen Benutzer erstellen
+        ChatDto chatDto = new ChatDto(chat, user);
+
         System.out.println(chatDto); // Debug-Ausgabe
         return ResponseEntity.ok(chatDto);
     }
+
 
 
     // Nachrichten eines Chats abrufen

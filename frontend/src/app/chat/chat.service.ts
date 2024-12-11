@@ -67,17 +67,6 @@ export class ChatService {
     return this.http.get<Friend[]>(url);
   }
 
-
-  // Neuen Einzelchat mit einem Freund erstellen
-//  createChatWithFriend(friendId: number, userId: number): Observable<Chat> {
- //   const chatData = {
- //     name: `Einzelchat mit Freund`,
- //     type: 'single',
- //     participants: [userId, friendId], // Teilnehmer: der Benutzer und der Freund
- //   };
-//    return this.http.post<Chat>(this.apiUrl, chatData);
-//  }
-
   // Chat-Daten direkt an das Backend senden
   createChat(chatData: { name: string; type: string; participants: number[] }): Observable<Chat> {
     return this.http.post<Chat>(this.apiUrl, chatData);
