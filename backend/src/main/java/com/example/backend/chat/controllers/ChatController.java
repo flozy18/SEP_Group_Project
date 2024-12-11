@@ -78,7 +78,7 @@ public class ChatController {
     }
 
     // Nachricht löschen
-    @DeleteMapping("/messages/{messageId}")
+    @DeleteMapping("/{chatId}/messages/{messageId}")
     public ResponseEntity<Void> deleteMessage(@PathVariable Long messageId) {
         chatService.deleteMessage(messageId);
         return ResponseEntity.noContent().build();

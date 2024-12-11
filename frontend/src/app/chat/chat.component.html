@@ -49,6 +49,11 @@
         >
           <p>{{ message.text }}</p>
           <span class="timestamp">{{ message.timestamp | date: 'shortTime' }}</span>
+
+          <!-- Lösch-Button nur bei ungelesenen Nachrichten -->
+          <button *ngIf="message.sender === userId && !message.read" (click)="deleteMessage(message.id)" class="delete-btn">
+            Löschen
+          </button>
         </div>
       </div>
 

@@ -182,10 +182,19 @@ export class ChatComponent {
 
   deleteMessage(messageId: string): void {
     if (this.currentChatId) {
-      this.chatService.deleteMessage(this.currentChatId, messageId);
-      this.refreshMessages();
+      this.chatService.deleteMessage(this.currentChatId, messageId).subscribe(
+        () => {
+          // Nachricht erfolgreich gelöscht, lokal aktualisieren
+          this.messages = this.messages.filter((message) => message.id !== messageId);
+        },
+        (error) => {
+          console.error('Fehler beim Löschen der Nachricht:', error);
+        }
+      );
     }
   }
+
+
 
   editMessage(messageId: string): void {
     const newText = prompt('Bearbeite die Nachricht:', '');

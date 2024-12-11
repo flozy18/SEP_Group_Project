@@ -129,18 +129,23 @@ export class ChatService {
   }
 
   // Nachricht löschen
-  deleteMessage(chatId: string, messageId: string): void {
-    const chat = this.chats.find((c) => c.id === chatId);
-    if (chat) {
-      const messageIndex = chat.messages.findIndex((msg) => msg.id === messageId);
-      if (messageIndex !== -1) {
-        const [deletedMessage] = chat.messages.splice(messageIndex, 1);
-
-        // Nachricht über WebSocket löschen
-        this.webSocketService.sendMessage({ ...deletedMessage, deleted: true });
-      }
-    }
+  deleteMessage(chatId: string, messageId: string): Observable<void> {
+    const url = `${this.apiUrl}/${chatId}/messages/${messageId}`;
+    return this.http.delete<void>(url).pipe(
+      tap(() => {
+        const chat = this.chats.find((c) => c.id === chatId);
+        if (chat) {
+          // Entfernen der Nachricht aus der lokalen Liste
+          chat.messages = chat.messages.filter((msg) => msg.id !== messageId);
+        }
+      }),
+      catchError((error) => {
+        console.error('Fehler beim Löschen der Nachricht:', error);
+        throw error; // Fehler weiterleiten
+      })
+    );
   }
+
 
   // Nachricht als gelesen markieren
   markMessageAsRead(chatId: string, messageId: string): void {
