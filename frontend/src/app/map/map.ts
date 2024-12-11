@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { tap, catchError, of } from 'rxjs'; // für RxJS-Operatoren
 
 @Component({
   selector: 'app-map-viewer',
@@ -16,13 +15,6 @@ export class MapViewerComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadActivity();
-  }
-
-  // Funktion zum Abrufen der Bilder als Base64 mit der übergebenen activityId
-  getPicture(activityId: string): any {
-    // Hier rufst du die Base64-Daten für das Bild ab
-    return fetch(`http://localhost:8080/activities/${activityId}/photos`) // Deine API für Bilder
-      .then(response => response.json());
   }
 
   // Funktion zum Abrufen der Aktivitätsdaten und Bilder basierend auf der ID
@@ -43,15 +35,26 @@ export class MapViewerComponent implements OnInit {
 
     // Abrufen der Aktivitätsdaten basierend auf der ID
     this.fetchActivityData(activityId)
-      .then(([activityData, activityMapData]) => {
-        if (!activityData || !activityMapData) {
+      .then(activityMapData => {
+        if (!activityMapData) {
           throw new Error('Keine Daten empfangen');
         }
 
-        const photos = activityMapData.photos.map((photoBase64: string) => 'data:image/jpeg;base64,' + photoBase64);
+        // Umwandlung der Base64-Bilder (vorerst leer, weil sie später nachgeladen werden)
+        const photos = activityMapData.coordinates.map(() => '');
 
         const map = this.initializeMap(); // Karte initialisieren
-        this.showActivityOnMap(map, activityData, activityMapData.coordinates, photos); // Aktivität auf der Karte anzeigen
+        this.showActivityOnMap(map, activityMapData, activityMapData.coordinates, photos); // Aktivität auf der Karte anzeigen
+
+        // Fotos nachladen
+        this.loadPhotos(activityMapData.activityId, activityMapData.coordinates)
+          .then(fetchedPhotos => {
+            this.updateMapWithPhotos(map, fetchedPhotos, activityMapData.coordinates);
+          })
+          .catch(error => {
+            console.error('Fehler beim Laden der Fotos:', error);
+          });
+
       })
       .catch(error => {
         console.error('Fehler beim Laden der Aktivitätsdaten:', error);
@@ -60,12 +63,59 @@ export class MapViewerComponent implements OnInit {
       });
   }
 
-  // Funktion zum Abrufen der Aktivitätsdaten basierend auf der ID
-  fetchActivityData(activityId: string): Promise<[any, any]> {
-    return Promise.all([
-      fetch(`http://localhost:8080/activity/getActivity/${activityId}`).then(response => response.json()), // Aktivitätsdaten
-      fetch(`http://localhost:8080/activity/map?activityId=${activityId}`).then(response => response.json()) // Koordinaten und Fotos
-    ]);
+  // Funktion zum Abrufen der Aktivitätsdaten und der Map-Daten basierend auf der ID
+  fetchActivityData(activityId: string): Promise<any> {
+    return fetch(`http://localhost:8080/activity/map?activityId=${activityId}`)
+      .then(response => response.json())
+      .then(data => {
+        // Hier werden die Aktivitätsdaten und Koordinaten kombiniert
+        return {
+          activityId: activityId,
+          activityName: data.activityName,
+          activityType: data.activityType,
+          totalDuration: data.totalDuration,
+          totalDistance: data.totalDistance,
+          totalHeightGain: data.totalHeightGain,
+          avgSpeed: data.avgSpeed,
+          caloriesBurned: data.caloriesBurned,
+          coordinates: data.coordinates
+        };
+      });
+  }
+
+  // Funktion zum Abrufen der Fotos basierend auf den Koordinaten und der Aktivitäts-ID
+  loadPhotos(activityId: string, coordinates: any[]): Promise<string[]> {
+    // Hier wird für jedes Koordinatenobjekt das Bild nachgeladen
+    const photoPromises = coordinates.map((coordinate: any) => {
+      const photoIndex = coordinate.photoIndex;
+      return fetch(`http://localhost:8080/activity/photos?activityId=${activityId}&photoIndex=${photoIndex}`)
+        .then(response => response.json())
+        .then(photoBase64 => `data:image/jpeg;base64,${photoBase64}`);
+    });
+
+    return Promise.all(photoPromises);
+  }
+
+  // Funktion zum Aktualisieren der Karte mit den nachgeladenen Fotos
+  updateMapWithPhotos(map: any, photos: string[], coordinates: any[]): void {
+    coordinates.forEach((coordinate: any, index: number) => {
+      const marker = map.markers[index];
+      const photoBase64 = photos[index]; // Hole das Base64-Bild
+
+      const popupContent = `
+        <div id="popup-content-${index}">
+          <img id="popup-img-${index}" src="${photoBase64}" alt="Bild" style="width: 200px; height: auto;">
+          <p><strong>Aktivität:</strong> ${coordinate.activityName}</p>
+          <p><strong>Typ:</strong> ${coordinate.activityType}</p>
+          <p><strong>Gesamtdauer:</strong> ${coordinate.totalDuration}</p>
+          <p><strong>Gesamtdistanz:</strong> ${coordinate.totalDistance}</p>
+          <p><strong>Durchschnittsgeschwindigkeit:</strong> ${coordinate.avgSpeed}</p>
+          <p><strong>Höhenmeter:</strong> ${coordinate.totalHeightGain}</p>
+          <p><strong>Verbrannte Kalorien:</strong> ${coordinate.caloriesBurned}</p>
+        </div>
+      `;
+      marker.setPopupContent(popupContent); // Aktualisiere den Popup-Inhalt mit dem Foto
+    });
   }
 
   // Funktion zum Anzeigen der Aktivität auf der Karte
@@ -86,23 +136,6 @@ export class MapViewerComponent implements OnInit {
       latLngs.push(latLng);
 
       const marker = L.marker(latLng).addTo(map);
-
-      const photoBase64 = activityPhotos[coordinate.photoIndex]; // Hole das Base64-Bild
-
-      const popupContent = `
-      <div id="popup-content-${index}">
-        <img id="popup-img-${index}" src="${photoBase64}" alt="Bild" style="width: 200px; height: auto;">
-        <p><strong>Aktivität:</strong> ${activityData.name}</p>
-        <p><strong>Typ:</strong> ${activityData.type}</p>
-        <p><strong>Gesamtdauer:</strong> ${activityData.duration}</p>
-        <p><strong>Gesamtdistanz:</strong> ${activityData.distance}</p>
-        <p><strong>Durchschnittsgeschwindigkeit:</strong> ${activityData.avg_speed}</p>
-        <p><strong>Höhenmeter:</strong> ${activityData.elevation_gain}</p>
-        <p><strong>Verbrannte Kalorien:</strong> ${activityData.calories_burned}</p>
-      </div>
-    `;
-
-      marker.bindPopup(popupContent);
       markers.push(marker);
     });
 
@@ -110,6 +143,9 @@ export class MapViewerComponent implements OnInit {
 
     const bounds = L.latLngBounds(latLngs);
     map.fitBounds(bounds);
+
+    // Speichern der Marker im Map-Objekt
+    map.markers = markers;
   }
 
   // Initialisierung der Karte mit Standardansicht
