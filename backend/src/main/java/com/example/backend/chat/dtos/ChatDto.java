@@ -28,7 +28,7 @@ public class ChatDto {
                     .filter(participant -> !participant.getId().equals(currentUser.getId())) // Filtere den aktuellen Benutzer aus
                     .findFirst()
                     .orElse(null);
-            this.name = "Einzelchat mit " + (otherParticipant != null ? otherParticipant.getUsername() : "Unbekannt");
+            this.name = "Chat mit " + (otherParticipant != null ? otherParticipant.getUsername() : "Unbekannt");
         } else {
             // Name für Gruppenchats oder Standard
             this.name = chat.getName();

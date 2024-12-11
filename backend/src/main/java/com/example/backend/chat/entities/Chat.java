@@ -26,7 +26,7 @@ public class Chat {
     @JoinColumn(name = "creator_id")
     private UserAccount creator;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "chat_participants",
             joinColumns = @JoinColumn(name = "chat_id"),
