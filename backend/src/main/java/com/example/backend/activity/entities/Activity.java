@@ -4,11 +4,8 @@ import com.example.backend.activity.entities.enums.ActivityType;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserProfile;
 import jakarta.persistence.*;
-import jakarta.xml.bind.annotation.XmlElement;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @Entity
 @Data
@@ -34,8 +31,8 @@ public class Activity {
     @JoinColumn(name = "user_profile_id")
     private UserProfile userProfile;
 
-    @OneToMany(mappedBy = "activity", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<ActivityTrack> activityTracks;
+    @OneToOne(mappedBy = "activity", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private ActivityTrack activityTrack;
 
     //fuer statistics
     private long totalDuration;

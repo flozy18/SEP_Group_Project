@@ -1,0 +1,24 @@
+<div class="photo-upload-container">
+  <h1 class="upload-title">
+    Bitte lade hier ein Bild für die Koordinate hoch
+  </h1>
+  <img *ngIf="photo" [src]="photo" class="photo" alt="Foto für den GPX-Punkt"/>
+  <div class="photo-upload">
+    <input type="file"
+           id="photo"
+           name="photo"
+           accept="image/png, image/jpeg"
+           class="photo-input"
+           (change)="onUpload($event)"
+           required>
+    <input type="text"
+           id="caption"
+           name="caption"
+           class="caption-input"
+           placeholder="Bildunterschrift">
+    <button *ngIf="photo" class="upload-button"
+        (click)="uploadPhoto()">
+        Hochladen
+    </button>
+  </div>
+</div>

@@ -132,3 +132,20 @@ body {
     font-size: 0.9rem;
   }
 }
+
+.activity-photos {
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s;
+  background-color: steelblue;
+  color: white;
+
+  &:hover {
+    background-color: dodgerblue;
+    transform: scale(1.05);
+  }
+}

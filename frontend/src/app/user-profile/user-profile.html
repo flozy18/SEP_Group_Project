@@ -47,6 +47,7 @@
         <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
         <th (click)="sortTable(7)">Erklommene Höhe (Meter)</th>
         <th (click)="sortTable(8)">Verbrannte Kalorien (kcal)</th>
+        <th></th>
       </tr>
       </thead>
       <tbody>
@@ -59,6 +60,9 @@
         <td>{{ activity.averageSpeed }}</td>
         <td>{{ activity.elevation }}</td>
         <td>{{ activity.calories }}</td>
+        <td *ngIf="activity.id && activity.name">
+          <button class="activity-photos" (click)="editPhotos(activity.name, activity.id)"> Fotos bearbeiten </button>
+        </td>
       </tr>
       </tbody>
     </table>

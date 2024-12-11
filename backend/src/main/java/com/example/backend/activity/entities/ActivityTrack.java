@@ -21,6 +21,6 @@ public class ActivityTrack {
     @OneToMany(mappedBy = "activityTrack", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<GpxPoint> gpxPoints = new ArrayList<>();
 
-    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Activity activity;
 }

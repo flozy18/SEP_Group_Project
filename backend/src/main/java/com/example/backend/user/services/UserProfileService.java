@@ -138,6 +138,7 @@ public class UserProfileService {
         // Mapping zu DTOs
         return activities.stream()
                 .map(activity -> ActivityStatsResponse.builder()
+                        .id(activity.getId())
                         .activityName(activity.getName())
                         .activityVisibility(activity.isVisibility())
                         .totalDuration(activity.getTotalDuration())

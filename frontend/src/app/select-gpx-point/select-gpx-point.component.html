@@ -1,0 +1,42 @@
+<div class="select-gpx-point-container">
+  <h1 class="activity-name">
+    {{ activityName }}
+  </h1>
+  <h2 class="select-gpx-point-title">
+    Fotos bearbeiten
+  </h2>
+  <div class="select-gpx-point">
+    <table class="gpx-points-table" id="gpx-points-table">
+      <thead>
+      <tr>
+        <th></th>
+        <th>Breitengrad</th>
+        <th>Längengrad</th>
+        <th></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let gpxPoint of gpxPoints; let i = index">
+        <td>{{ i+1 }}</td>
+        <td>{{ gpxPoint.latitude }}</td>
+        <td>{{ gpxPoint.longitude }}</td>
+        <td>
+          <div class="button-container">
+            <button *ngIf="!gpxPoint.hasPhoto; else deleteButton" class="add-photo" (click)="addPhoto(gpxPoint.id)">
+              Foto hinzufügen
+            </button>
+            <ng-template #deleteButton>
+              <button class="delete-photo" (click)="deletePhoto(gpxPoint.id)">
+                Foto löschen
+              </button>
+              <button *ngIf="gpxPoint.hasCaption" class="delete-caption" (click)="deleteCaption(gpxPoint.id)">
+                Nur Caption löschen
+              </button>
+            </ng-template>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

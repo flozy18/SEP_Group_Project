@@ -6,6 +6,7 @@ import { catchError, tap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrentUserService } from "../current-user-service/current-user.service";
+import { Router } from "@angular/router";
 
 export enum ActivityType {
   CYCLING = 'CYCLING',
@@ -100,7 +101,7 @@ export class UserComponent implements OnInit {
   private isAscending = true;
   private sortColumn: number | null = null;
 
-  constructor(private http: HttpClient, private currentUserService: CurrentUserService) {
+  constructor(private http: HttpClient, private currentUserService: CurrentUserService, private router: Router) {
   }
 
   ngOnInit(): void {
@@ -181,7 +182,7 @@ export class UserComponent implements OnInit {
 // Funktion zum Mappen der Aktivitäten
   private mapActivities(activities: any[]): Activity[] {
     return activities.map(activity => ({
-      id: undefined,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
+      id: activity.id,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
       name: activity.activityName || '',
       visibility: activity.activityVisibility,
       type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
@@ -306,5 +307,9 @@ export class UserComponent implements OnInit {
     this.isAscending = isAscending;
     this.sortColumn = columnIndex;
     this.filteredActivities = activities; // Die sortierten Aktivitäten werden der Liste zugewiesen
+  }
+
+  editPhotos(activityName: string, activityId: number) {
+    this.router.navigate([`/gpx-point-selection/${activityName}/${activityId}`])
   }
 }
