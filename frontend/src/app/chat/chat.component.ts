@@ -105,7 +105,7 @@ export class ChatComponent {
      // const selectedFriend = this.friends.find(friend => friend.id === this.selectedFriendId);
 
       const chatData = {
-        name: `Einzelchat mit ${this.selectedFriendId}`, // Name des Freundes einfügen
+        name: `Chat mit ${this.selectedFriendId}`, // Name des Freundes einfügen
         type: 'single',
         participants: [this.userId, Number(this.selectedFriendId)],
 
