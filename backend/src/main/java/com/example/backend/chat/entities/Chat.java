@@ -2,6 +2,7 @@ package com.example.backend.chat.entities;
 
 import com.example.backend.chat.ChatType;
 import com.example.backend.user.entities.UserAccount;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -37,6 +38,7 @@ public class Chat {
 
 
     @OneToMany(mappedBy = "chat", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonBackReference
     private List<Message> messages = new ArrayList<>();
 
 }
