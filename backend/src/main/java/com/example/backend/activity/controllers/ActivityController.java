@@ -49,8 +49,8 @@ public class ActivityController {
     }
 
     //activity map inkl. koordinaten zurückgeben
-    @GetMapping("/map")
-    public ResponseEntity<?> getActivityMap(@RequestParam Long activityId) {
+    @GetMapping("/map/{activityId}")
+    public ResponseEntity<?> getActivityMap(@PathVariable Long activityId) {
         try {
             ActivityMapResponse activityMapResponse = activityService.getActivityMap(activityId);
             return ResponseEntity.ok(activityMapResponse);

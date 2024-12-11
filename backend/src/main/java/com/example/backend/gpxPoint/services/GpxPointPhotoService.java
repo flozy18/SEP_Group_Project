@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,12 +30,18 @@ public class GpxPointPhotoService {
     public GpxPointPhotoResponse getGpxPointPhoto(long gpxPointId) {
         GpxPointPhoto gpxPointPhoto = gpxPointPhotoRepository.findByGpxPointId(gpxPointId);
 
-        GpxPointPhotoResponse gpxPointPhotoResponse = new GpxPointPhotoResponse();
-        gpxPointPhotoResponse.setId(gpxPointPhoto.getId());
+        if (gpxPointPhoto == null) {
+            return null;
+        }
+
         String photoBase64 = Base64.getEncoder().encodeToString(gpxPointPhoto.getPhoto());
-        gpxPointPhotoResponse.setPhoto(photoBase64);
-        gpxPointPhotoResponse.setCaption(gpxPointPhoto.getCaption());
-        gpxPointPhotoResponse.setGpxPointId(gpxPointPhoto.getGpxPoint().getId());
+
+        GpxPointPhotoResponse gpxPointPhotoResponse = GpxPointPhotoResponse.builder()
+                        .id(gpxPointPhoto.getId())
+                        .photo(photoBase64)
+                        .caption(gpxPointPhoto.getCaption())
+                        .gpxPointId(gpxPointId)
+                        .build();
 
         return gpxPointPhotoResponse;
     }
@@ -78,5 +85,19 @@ public class GpxPointPhotoService {
                 .collect(Collectors.toList());
 
         return selectGpxPointResponses;
+    }
+
+    public List<GpxPointPhotoResponse> getGpxPointPhotos(long activityId) {
+        List<GpxPointPhoto> gpxPointPhotos = gpxPointPhotoRepository.findAllByActivityId(activityId);
+        List<GpxPointPhotoResponse> gpxPointPhotoResponses = new ArrayList<>();
+
+        for(GpxPointPhoto gpxPointPhoto : gpxPointPhotos) {
+            GpxPointPhotoResponse gpxPointPhotoResponse = this.getGpxPointPhoto(gpxPointPhoto.getGpxPoint().getId());
+            if(gpxPointPhotoResponse != null) {
+                gpxPointPhotoResponses.add(gpxPointPhotoResponse);
+            }
+        }
+
+        return gpxPointPhotoResponses;
     }
 }

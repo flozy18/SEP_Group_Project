@@ -31,4 +31,11 @@ public interface GpxPointPhotoRepository extends JpaRepository<GpxPointPhoto, Lo
             "FROM GpxPointPhoto p " +
             "WHERE p.caption IS NOT NULL")
     List<Long> findIdsWithCaption();
+
+    @Query("SELECT DISTINCT p FROM GpxPointPhoto p " +
+            "JOIN p.gpxPoint gp " +
+            "JOIN gp.activityTrack at " +
+            "JOIN at.activity a " +
+            "WHERE a.id = :activityId")
+    List<GpxPointPhoto> findAllByActivityId(@Param("activityId") Long activityId);
 }

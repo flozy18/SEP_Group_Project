@@ -10,7 +10,7 @@ import java.util.List;
 public interface GpxPointRepository extends JpaRepository<GpxPoint, Long> {
     List<GpxPoint> findByActivityTrackId(Long activityTrackId);
 
-    @Query("SELECT gp FROM GpxPoint gp " +
+    @Query("SELECT DISTINCT gp FROM GpxPoint gp " +
             "JOIN gp.activityTrack at " +
             "JOIN at.activity a " +
             "WHERE a.id = :activityId")

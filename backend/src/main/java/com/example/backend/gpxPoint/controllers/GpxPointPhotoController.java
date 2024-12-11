@@ -42,6 +42,18 @@ public class GpxPointPhotoController {
     }
 
 
+    @GetMapping("/{activityId}/photos")
+    public ResponseEntity<List<GpxPointPhotoResponse>> getGpxPointPhotos(@PathVariable long activityId) {
+        try {
+            List<GpxPointPhotoResponse> response = gpxPointPhotoService.getGpxPointPhotos(activityId);
+            return ResponseEntity.ok(response);
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
     @GetMapping("/activityTrack/{activityId}/gpxPoints")
     public ResponseEntity<List<SelectGpxPointResponse>> getGpxPoints(@PathVariable long activityId) {
         try {

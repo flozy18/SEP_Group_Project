@@ -1,6 +1,4 @@
 <h1 class="title">SEP Move</h1>
-<!-- app.component.html oder ein anderes Template, je nach Struktur -->
-
 
 <div class="startButtons" *ngIf="!currentUserService.isLoggedIn() && isStartPage()">
   <button routerLink="/login" class="loginButton">Login</button>
@@ -17,7 +15,6 @@
   <a routerLink="/aktivitaet" class="nav-link">Aktivitäten</a>
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
   <a routerLink="/Suche" class="nav-link">Suche</a>
-  <a routerLink="/map" class="nav-link">Map</a>
 </nav>
 
 <nav class="navbar" *ngIf="currentUserService.isLoggedIn() && currentUserService.isUserAdmin()">

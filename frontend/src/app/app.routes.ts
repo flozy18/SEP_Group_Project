@@ -22,5 +22,5 @@ export const routes: Routes = [
   { path: 'user-details/:userId', component: UserDetailsComponent },
   { path: 'gpx-point-selection/:activityName/:activityId', component: SelectGpxPointComponent },
   { path: 'gpx-point-photo-upload/:gpxPointId', component: GpxPointPhotoUploadComponent },
-  { path: 'map', component: MapViewerComponent }
+  { path: 'map/:activityId', component: MapViewerComponent }
 ];

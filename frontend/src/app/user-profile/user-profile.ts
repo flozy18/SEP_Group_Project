@@ -312,4 +312,8 @@ export class UserComponent implements OnInit {
   editPhotos(activityName: string, activityId: number) {
     this.router.navigate([`/gpx-point-selection/${activityName}/${activityId}`])
   }
+
+  showMap(activityId: number) {
+    this.router.navigate([`/map/${activityId}`])
+  }
 }
