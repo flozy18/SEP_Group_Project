@@ -83,4 +83,11 @@ public class ChatController {
         chatService.deleteMessage(messageId);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/messages/{messageId}/read")
+    public ResponseEntity<Void> markMessageAsRead(@PathVariable Long messageId) {
+        chatService.markMessageAsRead(messageId);
+        return ResponseEntity.noContent().build();
+    }
+
 }

@@ -96,16 +96,45 @@ body {
 .message {
   margin-bottom: 15px;
   max-width: 60%;
-  display: flex; /* Ermöglicht Flex-Positionierung */
-  flex-direction: column;
+  position: relative;
 }
 
+/* Häkchen für ungelesene Nachricht */
 .message p {
   margin: 0;
-  padding: 20px;
+  padding: 10px;
   background-color: #e1ffc7;
   border-radius: 10px;
+  position: relative;
 }
+
+/* Häkchen-Icon für gelesene Nachricht */
+.message.read p {
+  background-color: #d1e7ff;  // Helleres Blau für gelesene Nachrichten
+}
+
+/* Häkchen für gesendete Nachrichten */
+.read::after {
+  content: '\2713'; /* Unicode für das Häkchen */
+  font-size: 20px;
+  color: green;
+  position: absolute;
+  right: 5px;  /* Position des Häkchens am rechten Rand */
+  top: 30%;  /* Position nach oben verschieben (anstatt 50%) */
+  transform: translateY(-50%);
+}
+
+/* Häkchen für ungelesene gesendete Nachrichten */
+.unread::after {
+  content: '\2713'; /* Unicode für das Häkchen */
+  font-size: 20px;
+  color: gray;
+  position: absolute;
+  right: 5px;  /* Position des Häkchens am rechten Rand */
+  top: 30%;  /* Position nach oben verschieben (anstatt 50%) */
+  transform: translateY(-50%);
+}
+
 
 .sender {
   align-self: flex-end; /* Nachricht rechtsbündig */

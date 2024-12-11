@@ -204,6 +204,27 @@ export class ChatComponent {
     }
   }
 
+  markMessageAsRead(messageId: string): void {
+    if (this.currentChatId) {  // Überprüfen, ob currentChatId nicht null oder undefined ist
+      this.chatService.markMessageAsRead(this.currentChatId, messageId).subscribe(
+        () => {
+          // Nachricht als gelesen markieren (lokal)
+          const message = this.messages.find((msg) => msg.id === messageId);
+          if (message) {
+            message.read = true;
+          }
+        },
+        (error: any) => {  // Typ für 'error' festgelegt
+          console.error('Fehler beim Markieren der Nachricht als gelesen:', error);
+        }
+      );
+    } else {
+      console.error('Kein gültiger Chat ausgewählt');
+    }
+  }
+
+
+
 
 
   private refreshMessages(): void {

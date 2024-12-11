@@ -115,7 +115,6 @@ export class ChatService {
   }
 
 
-
   // Nachricht bearbeiten
   editMessage(chatId: string, messageId: string, newText: string): void {
     const chat = this.chats.find((c) => c.id === chatId);
@@ -123,7 +122,7 @@ export class ChatService {
       const message = chat.messages.find((msg) => msg.id === messageId && !msg.read);
       if (message) {
         message.text = newText;
-        this.webSocketService.sendMessage({ ...message, edited: true }); // Änderungen über WebSocket senden
+        this.webSocketService.sendMessage({...message, edited: true}); // Änderungen über WebSocket senden
       }
     }
   }
@@ -148,16 +147,8 @@ export class ChatService {
 
 
   // Nachricht als gelesen markieren
-  markMessageAsRead(chatId: string, messageId: string): void {
-    const chat = this.chats.find((c) => c.id === chatId);
-    if (chat) {
-      const message = chat.messages.find((msg) => msg.id === messageId);
-      if (message) {
-        message.read = true;
-
-        // Statusänderung über WebSocket senden
-        this.webSocketService.sendMessage({ ...message, read: true });
-      }
-    }
+  markMessageAsRead(chatId: string, messageId: string): Observable<void> {
+    const url = `${this.apiUrl}/${chatId}/messages/${messageId}/read`;  // Beispiel-URL
+    return this.http.put<void>(url, {});  // Sendet die PUT-Anfrage, um die Nachricht als gelesen zu markieren
   }
 }
