@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { tap, catchError, of } from 'rxjs'; // für RxJS-Operatoren
-import * as L from 'leaflet';
 
 @Component({
   selector: 'app-map-viewer',
@@ -26,7 +25,7 @@ export class MapViewerComponent implements OnInit {
       .then(response => response.json());
   }
 
-// Funktion zum Abrufen der Aktivitätsdaten und Bilder basierend auf der ID
+  // Funktion zum Abrufen der Aktivitätsdaten und Bilder basierend auf der ID
   loadActivity(): void {
     // Holen des Pfades aus der URL
     const path = window.location.pathname;
@@ -61,7 +60,7 @@ export class MapViewerComponent implements OnInit {
       });
   }
 
-// Funktion zum Abrufen der Aktivitätsdaten basierend auf der ID
+  // Funktion zum Abrufen der Aktivitätsdaten basierend auf der ID
   fetchActivityData(activityId: string): Promise<[any, any]> {
     return Promise.all([
       fetch(`http://localhost:8080/activity/getActivity/${activityId}`).then(response => response.json()), // Aktivitätsdaten
@@ -69,9 +68,16 @@ export class MapViewerComponent implements OnInit {
     ]);
   }
 
+  // Funktion zum Anzeigen der Aktivität auf der Karte
+  async showActivityOnMap(map: any, activityData: any, coordinates: any[], activityPhotos: string[]): Promise<void> {
+    // Dynamischer Import von Leaflet nur, wenn im Browser
+    if (typeof window === 'undefined') {
+      console.error('Leaflet ist nur im Browser verfügbar!');
+      return;
+    }
 
-// Funktion zum Anzeigen der Aktivität auf der Karte
-  showActivityOnMap(map: L.Map, activityData: any, coordinates: any[], activityPhotos: string[]): void {
+    const L = (await import('leaflet')).default; // Dynamischer Import von Leaflet
+
     const latLngs: L.LatLng[] = [];
     const markers: L.Marker[] = [];
 
@@ -106,16 +112,22 @@ export class MapViewerComponent implements OnInit {
     map.fitBounds(bounds);
   }
 
-
   // Initialisierung der Karte mit Standardansicht
-  initializeMap(): L.Map {
-    const map = L.map('map').setView([51.502, -0.142], 13);
+  initializeMap(): any {
+    // Nur sicherstellen, dass dies im Browser ausgeführt wird (window ist verfügbar)
+    if (typeof window === 'undefined') {
+      return {}; // Rückgabe eines leeren Objekts, wenn auf dem Server
+    }
 
-    // Hinzufügen einer Karte von OpenStreetMap
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    return import('leaflet').then((L) => {
+      const map = L.default.map('map').setView([51.502, -0.142], 13);
 
-    return map;
+      // Hinzufügen einer Karte von OpenStreetMap
+      L.default.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+
+      return map;
+    });
   }
 }
