@@ -13,6 +13,7 @@ import { LoginService } from "./login-service/login.service";
 import { ZweifaktorService } from "./zweifaktor-service/zweifaktor.service";
 import { ZweifaktorModule } from "./zweifaktor-service/zweifaktor.module";
 import { CurrentUserService } from "./current-user-service/current-user.service";
+import { MapViewerComponent } from "./map/map";
 
 @NgModule({
   declarations: [
@@ -27,6 +28,7 @@ import { CurrentUserService } from "./current-user-service/current-user.service"
     HttpClientModule,
     LoginModule,
     ZweifaktorModule,
+    MapViewerComponent
   ],
   providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService],
   exports: [

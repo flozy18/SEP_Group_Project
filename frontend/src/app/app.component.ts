@@ -7,6 +7,7 @@ import {CurrentUserService} from "./current-user-service/current-user.service";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
 import {HttpClient} from "@angular/common/http";
+//import { MapViewerComponent } from "./map/map";
 
 @Component({
   selector: 'app-root',
@@ -21,7 +22,7 @@ import {HttpClient} from "@angular/common/http";
     RouterOutlet,
     RouterModule,
     FormsModule,
-    CommonModule
+    CommonModule,
   ]
 })
 

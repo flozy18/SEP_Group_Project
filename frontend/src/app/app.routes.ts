@@ -9,6 +9,7 @@ import { UserSearchComponent } from "./user-search/user-search";
 import { UserDetailsComponent } from "./user-details/user-details.component";
 import { GpxPointPhotoUploadComponent } from "./gpx-point-photo-upload/gpx-point-photo-upload.component";
 import { SelectGpxPointComponent } from "./select-gpx-point/select-gpx-point.component";
+import { MapViewerComponent } from "./map/map";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -20,5 +21,6 @@ export const routes: Routes = [
   { path: 'Suche', component: UserSearchComponent },
   { path: 'user-details/:userId', component: UserDetailsComponent },
   { path: 'gpx-point-selection/:activityName/:activityId', component: SelectGpxPointComponent },
-  { path: 'gpx-point-photo-upload/:gpxPointId', component: GpxPointPhotoUploadComponent }
+  { path: 'gpx-point-photo-upload/:gpxPointId', component: GpxPointPhotoUploadComponent },
+  { path: 'map', component: MapViewerComponent }
 ];
