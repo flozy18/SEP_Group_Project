@@ -43,6 +43,9 @@ export class ChatComponent {
   userId = this.currentUserService.getUserId()// Typdeklaration für den Chat-Typ
   friends: Friend[] = [];
   selectedFriendId: number | null = null; // Der ausgewählte Freund
+  showSingleChatOptions = false;
+  showGroupChatOptions = false;
+  selectedFriendIds: number[] = []; // Für Mehrfachauswahl der Freunde
 
   constructor(private chatService: ChatService, private currentUserService: CurrentUserService) {}
 
@@ -68,7 +71,6 @@ export class ChatComponent {
       }
     );
   }
-
 
   loadChats(): void {
     this.chatService.getChats(this.userId).subscribe(
@@ -96,13 +98,8 @@ export class ChatComponent {
     );
   }
 
-
   createChatWithFriend(): void {
     if (this.selectedFriendId) {
-
-      // Finde den Freund in der Liste
-     // const selectedFriend = this.friends.find(friend => friend.id === this.selectedFriendId);
-
       const chatData = {
         name: `Chat mit ${this.selectedFriendId}`, // Name des Freundes einfügen
         type: 'single',
@@ -122,6 +119,34 @@ export class ChatComponent {
           console.error('Fehler beim Erstellen des Chats:', error);
         }
       );
+    }
+  }
+
+  createGroupChat(): void {
+    if (this.selectedFriendIds.length > 0) {
+      const participants = [this.userId, ...this.selectedFriendIds];
+
+      const chatData = {
+        name: `Gruppenchat mit ${participants.length - 1} Freunden`,
+        type: 'group',
+        participants: participants
+      };
+
+      this.chatService.createChat(chatData).subscribe(
+        (newChat) => {
+          this.chats.push(newChat);
+          this.filteredChats = this.chats;
+          this.selectedFriendIds = []; // Zurücksetzen der Auswahl
+          this.showGroupChatOptions = false; // Optionen ausblenden
+          console.log('Neuer Gruppenchat erstellt:', newChat);
+          this.loadChats(); // Aktualisiere die Chat-Liste
+        },
+        (error) => {
+          console.error('Fehler beim Erstellen des Gruppenchats:', error);
+        }
+      );
+    } else {
+      alert('Bitte wählen Sie mindestens einen Freund aus.');
     }
   }
 
@@ -188,8 +213,6 @@ export class ChatComponent {
   }
 
 
-
-
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
       this.chatService.sendMessage(this.currentChatId, this.newMessage, this.userId).subscribe(
@@ -203,7 +226,6 @@ export class ChatComponent {
       );
     }
   }
-
 
 
   deleteMessage(messageId: string): void {
@@ -247,6 +269,17 @@ export class ChatComponent {
       this.chatService.getChatMessages(this.currentChatId).subscribe((messages: Message[]) => {
         this.messages = messages; // Fülle die Nachrichten des aktuellen Chats
       });
+    }
+  }
+
+  onFriendSelectionChange(friendId: number, event: Event): void {
+    const checkbox = event.target as HTMLInputElement;
+    if (checkbox.checked) {
+      // Freund zur Liste hinzufügen
+      this.selectedFriendIds.push(friendId);
+    } else {
+      // Freund aus der Liste entfernen
+      this.selectedFriendIds = this.selectedFriendIds.filter(id => id !== friendId);
     }
   }
 

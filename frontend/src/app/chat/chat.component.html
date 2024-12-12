@@ -6,17 +6,46 @@
       <button (click)="filterChats('all')">Alle</button>
       <button (click)="filterChats('single')">Einzelchats</button>
       <button (click)="filterChats('group')">Gruppenchats</button>
-      <button class="new-chat-btn" (click)="showChatOptions = !showChatOptions">+ Neuer Chat</button>
 
-      <div *ngIf="showChatOptions">
-        <label for="friend-select">Freund auswählen:</label>
-        <select [(ngModel)]="selectedFriendId" id="friend-select">
-          <option *ngFor="let friend of friends" [value]="friend.id">
-            {{ friend.username }}
-          </option>
-        </select>
-        <button (click)="createChatWithFriend()">Chat erstellen</button>
+      <p></p>
+
+      <!-- Optionen für neuen Chat -->
+      <div>
+        <button class="new-chat-btn" (click)="showSingleChatOptions = !showSingleChatOptions">+ Neuer Einzel Chat</button>
+        <div *ngIf="showSingleChatOptions">
+          <label for="friend-select">Freund auswählen:</label>
+          <select [(ngModel)]="selectedFriendId" id="friend-select">
+            <option *ngFor="let friend of friends" [value]="friend.id">
+              {{ friend.username }}
+            </option>
+          </select>
+          <button (click)="createChatWithFriend()">Chat erstellen</button>
+        </div>
       </div>
+
+      <div>
+        <button class="new-chat-btn" (click)="showGroupChatOptions = !showGroupChatOptions">+ Neuer Gruppen Chat</button>
+        <div *ngIf="showGroupChatOptions">
+          <label>Freunde auswählen:</label>
+          <div class="friends-list">
+            <!-- Liste der Freunde mit Checkboxen -->
+            <div *ngFor="let friend of friends">
+              <label>
+                <input
+                  type="checkbox"
+                  [value]="friend.id"
+                  (change)="onFriendSelectionChange(friend.id, $event)"
+                />
+                {{ friend.username }}
+              </label>
+            </div>
+          </div>
+          <button (click)="createGroupChat()">Gruppenchat erstellen</button>
+        </div>
+      </div>
+
+
+      <span></span>
 
       <ul class="chat-list">
         <li
@@ -38,7 +67,7 @@
     <!-- Main Chat Section -->
     <div class="chat-main" *ngIf="currentChatId">
       <div class="chat-header">
-        <h3>Chat mit: {{ currentChatPartner }}</h3> <!-- Hier den Partner anzeigen -->
+        <h3>Chat mit: {{ currentChatPartner }}</h3>
       </div>
 
       <div class="chat-messages">
@@ -56,7 +85,7 @@
           <span *ngIf="message.sender === userId && message.read" class="read"></span>
           <span *ngIf="message.sender === userId && !message.read" class="unread"></span>
 
-          <!-- Lösch-Button nur für ungelesene Nachrichten -->
+          <!-- Bearbeiten und Löschen -->
           <button *ngIf="message.sender === userId && !message.read" (click)="deleteMessage(message.id)" class="delete-btn">
             löschen
           </button>
@@ -70,7 +99,7 @@
         <textarea [(ngModel)]="newMessage" placeholder="Nachricht eingeben..."></textarea>
         <button (click)="sendMessage()">Senden</button>
       </div>
-
     </div>
   </div>
 </div>
+
