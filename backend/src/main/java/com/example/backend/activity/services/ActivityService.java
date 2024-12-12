@@ -9,6 +9,7 @@ import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.repositories.UserAccountRepository;
 import com.example.backend.user.repositories.UserProfileRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -63,6 +64,34 @@ public class ActivityService {
         // Aktivität speichern und ID zurückgeben
         Activity savedActivity = activityRepository.save(activity);
         return savedActivity.getId();
+    }
+
+    public ActivityElevationResponse getActivityElevation(Long activityId) {
+        //Aktivität mit id suchen
+        Activity activity = activityRepository.findActivityById(activityId);
+        // Lade die GPX-Punkte anhand der gpxPoint Liste bzw. des  Activity-Tracks von Activity
+        List<GpxPoint> gpxPoints = gpxPointRepository.findAllByActivityId(activityId);
+        if (gpxPoints == null || gpxPoints.isEmpty()) {
+            throw new IllegalArgumentException("Es wurden keine Gpx points gefunden.");
+        }
+
+        //mappe elevation und Distance in ElevationPointResponse
+        List<ElevationPointResponse> elevations = gpxPoints.stream()
+                .map(gpxPoint -> ElevationPointResponse.builder()
+                        .timestamp(gpxPoint.getTimestamp())
+                        .elevation(gpxPoint.getElevation())
+                        .build())
+                .collect(Collectors.toList());
+        return ActivityElevationResponse.builder()
+                .activityName(activity.getName())
+                .activityType(activity.getType())
+                .totalDuration(activity.getTotalDuration())
+                .totalDistance(activity.getTotalDistance())
+                .avgSpeed(activity.getAvgSpeed())
+                .totalHeightGain(activity.getTotalHeightGain())
+                .caloriesBurned(activity.getCaloriesBurned())
+                .elevationPoints(elevations)
+                .build();
     }
 
     //methode um die activitymap response zu erstellen und zurückzugeben

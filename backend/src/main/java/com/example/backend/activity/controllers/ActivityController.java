@@ -48,6 +48,18 @@ public class ActivityController {
         }
     }
 
+    //zeitlich sortierte liste der höhen/zeitstempel zurückgeben
+    @GetMapping("/elevation")
+    public ResponseEntity<?> getActivityElevation(@RequestParam Long activityId) {
+        try {
+            ActivityElevationResponse activityElevationResponse = activityService.getActivityElevation(activityId);
+            return ResponseEntity.ok(activityElevationResponse);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     //activity map inkl. koordinaten zurückgeben
     @GetMapping("/map/{activityId}")
     public ResponseEntity<?> getActivityMap(@PathVariable Long activityId) {
