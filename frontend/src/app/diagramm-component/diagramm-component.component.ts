@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import Chart from 'chart.js/auto';
+import { Chart } from 'chart.js/auto';
+import { ActivatedRoute } from "@angular/router";
 
 @Component({
   selector: 'app-diagramm-component',
@@ -11,22 +12,25 @@ import Chart from 'chart.js/auto';
 export class DiagrammComponentComponent implements OnInit {
   // Variable für die Aktivitätsdaten
   activityData: any = {};
-
+  activityId!: number;
   chart: any;
 
   // URL des Backends, von dem die Daten abgerufen werden
-  private apiUrl = 'https://deine-backend-url.com/aktivitaet'; // Ersetze mit deiner URL
+  private apiUrl = 'http://localhost:8080/activity/getActivity'; // Ersetze mit deiner URL
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private activatedRoute: ActivatedRoute) { }
 
   ngOnInit(): void {
     // Hole die Daten vom Backend
-    this.fetchActivityData();
+    this.activatedRoute.params.subscribe((params) => {
+      this.activityId = params['activityId'];
+      this.fetchActivityData();
+    })
   }
 
   // Funktion zum Abrufen der Aktivitätsdaten
   fetchActivityData(): void {
-    this.http.get<any>(this.apiUrl)
+    this.http.get<any>(`${this.apiUrl}/${this.activityId}`)
       .subscribe(
         (data) => {
           this.activityData = data;
@@ -40,8 +44,8 @@ export class DiagrammComponentComponent implements OnInit {
 
   // Funktion zum Erstellen des Diagramms
   createChart(): void {
-    const timestamps = this.activityData.gpsData.map((data: any) => data.timestamp);
-    const elevations = this.activityData.gpsData.map((data: any) => data.elevation);
+    const timestamps = this.activityData.timestamp;
+    const elevations = this.activityData.elevation;
 
     const ctx = document.getElementById('elevationChart') as HTMLCanvasElement;
 
