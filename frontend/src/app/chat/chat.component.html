@@ -58,7 +58,10 @@
 
           <!-- Lösch-Button nur für ungelesene Nachrichten -->
           <button *ngIf="message.sender === userId && !message.read" (click)="deleteMessage(message.id)" class="delete-btn">
-            Löschen
+            löschen
+          </button>
+          <button *ngIf="message.sender === userId && !message.read" (click)="editMessage(message.id)" class="edit-btn">
+            bearbeiten
           </button>
         </div>
       </div>

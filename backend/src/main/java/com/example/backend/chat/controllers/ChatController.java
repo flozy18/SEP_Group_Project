@@ -71,7 +71,7 @@ public class ChatController {
     }
 
     // Nachricht bearbeiten
-    @PutMapping("/messages/{messageId}")
+    @PutMapping("/{chatId}/messages/{messageId}")
     public ResponseEntity<Message> editMessage(@PathVariable Long messageId, @RequestBody MessageRequest messageRequest) {
         Message updatedMessage = chatService.editMessage(messageId, messageRequest);
         return ResponseEntity.ok(updatedMessage);

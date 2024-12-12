@@ -241,6 +241,19 @@ body {
   text-decoration: underline;
 }
 
+.edit-btn {
+  background: transparent;
+  border: none;
+  color: hotpink;
+  font-size: 12px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.edit-btn:hover {
+  text-decoration: underline;
+}
+
 .message {
   margin-bottom: 25px; /* Mehr Abstand zwischen Nachrichten */
   max-width: 60%;

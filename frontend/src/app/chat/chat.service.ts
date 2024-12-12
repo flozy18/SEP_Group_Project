@@ -116,17 +116,11 @@ export class ChatService {
   }
 
 
-  // Nachricht bearbeiten
-  editMessage(chatId: string, messageId: string, newText: string): void {
-    const chat = this.chats.find((c) => c.id === chatId);
-    if (chat) {
-      const message = chat.messages.find((msg) => msg.id === messageId && !msg.read);
-      if (message) {
-        message.text = newText;
-        this.webSocketService.sendMessage({...message, edited: true}); // Änderungen über WebSocket senden
-      }
-    }
+  editMessage(chatId: string, messageId: string, newText: string): Observable<Message> {
+    const url = `${this.apiUrl}/${chatId}/messages/${messageId}`;
+    return this.http.put<Message>(url, { text: newText }); // PUT-Anfrage mit neuem Text
   }
+
 
   // Nachricht löschen
   deleteMessage(chatId: string, messageId: string): Observable<void> {

@@ -221,14 +221,25 @@ export class ChatComponent {
   }
 
 
-
   editMessage(messageId: string): void {
-    const newText = prompt('Bearbeite die Nachricht:', '');
-    if (newText && this.currentChatId) {
-      this.chatService.editMessage(this.currentChatId, messageId, newText);
-      this.refreshMessages();
+    const message = this.messages.find(msg => msg.id === messageId);
+
+    // Sicherheitsprüfung: Nur wenn die Nachricht existiert
+    if (message) {
+      const newText = prompt('Bearbeite die Nachricht:', message.text); // Standardwert ist der aktuelle Text
+      if (newText && newText.trim() && this.currentChatId) {
+        this.chatService.editMessage(this.currentChatId, messageId, newText).subscribe(
+          (updatedMessage) => {
+            message.text = updatedMessage.text; // Lokale Nachricht aktualisieren
+          },
+          (error) => {
+            console.error('Fehler beim Bearbeiten der Nachricht:', error);
+          }
+        );
+      }
     }
   }
+
 
 
   private refreshMessages(): void {
