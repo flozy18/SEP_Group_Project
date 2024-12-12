@@ -108,10 +108,6 @@ body {
   position: relative;
 }
 
-/* Häkchen-Icon für gelesene Nachricht */
-.message.read p {
-  background-color: #d1e7ff;  // Helleres Blau für gelesene Nachrichten
-}
 
 /* Häkchen für gesendete Nachrichten */
 .read::after {

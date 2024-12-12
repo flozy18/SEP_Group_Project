@@ -155,7 +155,7 @@ export class ChatComponent {
       (messages) => {
         this.messages = messages;  // Alle Nachrichten des ausgewählten Chats
 
-        // Markiere nur empfangene ungelesene Nachrichten als gelesen
+        // Markiere nur empfangene Nachrichten (nicht gesendet) als gelesen
         this.messages.forEach((message) => {
           if (!message.read && message.sender !== this.userId) {
             this.markMessageAsRead(message);  // Markiere die Nachricht als gelesen
@@ -172,6 +172,21 @@ export class ChatComponent {
       }
     );
   }
+
+
+  markMessageAsRead(message: Message): void {
+    if (this.currentChatId && message.sender !== this.userId) {  // Nachricht muss vom anderen Benutzer stammen
+      this.chatService.markMessageAsRead(this.currentChatId, message.id).subscribe(
+        () => {
+          message.read = true;  // Lokal als gelesen markieren
+        },
+        (error: HttpErrorResponse) => {
+          console.error('Fehler beim Markieren der Nachricht als gelesen:', error);
+        }
+      );
+    }
+  }
+
 
 
 
@@ -214,22 +229,6 @@ export class ChatComponent {
       this.refreshMessages();
     }
   }
-
-
-
-  markMessageAsRead(message: Message): void {
-    if (this.currentChatId && message.sender !== this.userId) {  // Nachricht muss vom anderen Benutzer stammen
-      this.chatService.markMessageAsRead(this.currentChatId, message.id).subscribe(
-        () => {
-          message.read = true;  // Lokal als gelesen markieren
-        },
-        (error: HttpErrorResponse) => {
-          console.error('Fehler beim Markieren der Nachricht als gelesen:', error);
-        }
-      );
-    }
-  }
-
 
 
   private refreshMessages(): void {

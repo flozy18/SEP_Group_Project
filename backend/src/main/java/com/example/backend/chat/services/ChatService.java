@@ -131,9 +131,9 @@ public class ChatService {
         Message message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
 
-        // Überprüfen, ob die Nachricht nicht vom aktuellen Benutzer gesendet wurde
+        // Überprüfen, ob die Nachricht vom anderen Benutzer stammt
         if (message.getSender().equals(currentUserId)) {
-            throw new IllegalArgumentException("Sie können nur Nachrichten des anderen Benutzers als gelesen markieren.");
+            throw new IllegalArgumentException("Nachricht kann nicht als gelesen markiert werden, da sie vom aktuellen Benutzer gesendet wurde.");
         }
 
         // Nachricht als gelesen markieren
@@ -142,6 +142,7 @@ public class ChatService {
             messageRepository.save(message);
         }
     }
+
 
 
 }

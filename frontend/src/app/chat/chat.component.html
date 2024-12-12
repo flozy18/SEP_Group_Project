@@ -52,11 +52,9 @@
           <p>{{ message.text }}</p>
           <span class="timestamp">{{ message.timestamp | date: 'shortTime' }}</span>
 
-          <!-- Häkchen für gelesene Nachrichten -->
-          <span *ngIf="message.sender === userId" class="read"></span>
-
-          <!-- Häkchen für ungelesene Nachrichten -->
-          <span *ngIf="message.sender === userId" class="unread" ></span>
+          <!-- Häkchen nur für gesendete Nachrichten -->
+          <span *ngIf="message.sender === userId && message.read" class="read"></span>
+          <span *ngIf="message.sender === userId && !message.read" class="unread"></span>
 
           <!-- Lösch-Button nur für ungelesene Nachrichten -->
           <button *ngIf="message.sender === userId && !message.read" (click)="deleteMessage(message.id)" class="delete-btn">

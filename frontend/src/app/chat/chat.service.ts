@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';  // Importiere HttpClient
 import { WebSocketService } from './websocket.service';// Behalte WebSocket-Service bei
 import { tap} from "rxjs/operators";
 import { catchError} from "rxjs/operators";
+import { CurrentUserService} from "../current-user-service/current-user.service";
 
 interface Message {
   id: string;
@@ -38,7 +39,7 @@ export class ChatService {
 
   private messageStream = new Subject<Message>();
 
-  constructor(private http: HttpClient, private webSocketService: WebSocketService) {
+  constructor(private http: HttpClient, private webSocketService: WebSocketService, private currentUserService: CurrentUserService) {
     this.initWebSocket();
   }
 
@@ -145,10 +146,10 @@ export class ChatService {
     );
   }
 
-
   // Nachricht als gelesen markieren
   markMessageAsRead(chatId: string, messageId: string): Observable<void> {
-    const url = `${this.apiUrl}/messages/${messageId}/read`;  // Beispiel-URL
-    return this.http.put<void>(url, {});  // Sendet die PUT-Anfrage, um die Nachricht als gelesen zu markieren
+    const url = `${this.apiUrl}/${chatId}/messages/${messageId}/read`;
+    const userId = this.currentUserService.getUserId();  // Benutzer-ID abrufen
+    return this.http.put<void>(url, null, {params: {userId: userId.toString()}});  // Übergabe von userId als RequestParam
   }
 }

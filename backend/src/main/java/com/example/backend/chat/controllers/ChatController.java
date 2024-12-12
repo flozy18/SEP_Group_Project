@@ -84,7 +84,7 @@ public class ChatController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/messages/{messageId}/read")
+    @PutMapping("/{chatId}/messages/{messageId}/read")
     public ResponseEntity<Void> markMessageAsRead(@PathVariable Long messageId, @RequestParam Long userId) {
         chatService.markMessageAsRead(messageId, userId);
         return ResponseEntity.noContent().build();
