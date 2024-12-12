@@ -20,6 +20,7 @@
             </option>
           </select>
           <button (click)="createChatWithFriend()">Chat erstellen</button>
+          <p></p>
         </div>
       </div>
 
@@ -41,6 +42,7 @@
             </div>
           </div>
           <button (click)="createGroupChat()">Gruppenchat erstellen</button>
+          <p></p>
         </div>
       </div>
 
@@ -56,9 +58,6 @@
         >
           <div class="chat-item-content">
             <span class="chat-name">{{ chat.name }}</span>
-            <span class="chat-type">
-              ({{ chat.type === 'group' ? 'Gruppe' : 'Einzel' }})
-            </span>
           </div>
         </li>
       </ul>
@@ -67,7 +66,7 @@
     <!-- Main Chat Section -->
     <div class="chat-main" *ngIf="currentChatId">
       <div class="chat-header">
-        <h3>Chat mit: {{ currentChatPartner }}</h3>
+        <h3>Chat</h3>
       </div>
 
       <div class="chat-messages">
@@ -78,6 +77,11 @@
           [class.read]="message.read"
           class="message"
         >
+          <!-- Name des Absenders oben links -->
+          <div class="message-sender" *ngIf="message.sender !== userId">
+            {{ getSenderName(message.sender) }}
+          </div>
+
           <p>{{ message.text }}</p>
           <span class="timestamp">{{ message.timestamp | date: 'shortTime' }}</span>
 

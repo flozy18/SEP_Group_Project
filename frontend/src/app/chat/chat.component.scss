@@ -94,76 +94,73 @@ body {
 }
 
 .message {
-  margin-bottom: 15px;
-  max-width: 60%;
+  margin-bottom: 25px; /* Abstand zwischen Nachrichten */
+  max-width: 60%; /* Begrenzte Breite der Nachrichten */
+  display: flex; /* Ermöglicht Flex-Positionierung */
+  flex-direction: column;
   position: relative;
 }
 
-/* Häkchen für ungelesene Nachricht */
-.message p {
-  margin: 0;
-  padding: 10px;
-  background-color: #e1ffc7;
-  border-radius: 10px;
-  position: relative;
-}
-
-
-/* Häkchen für gesendete Nachrichten */
-.read::after {
-  content: '\2713'; /* Unicode für das Häkchen */
-  font-size: 20px;
-  color: green;
-  position: absolute;
-  right: 5px;  /* Position des Häkchens am rechten Rand */
-  top: 30%;  /* Position nach oben verschieben (anstatt 50%) */
-  transform: translateY(-50%);
-}
-
-/* Häkchen für ungelesene gesendete Nachrichten */
-.unread::after {
-  content: '\2713'; /* Unicode für das Häkchen */
-  font-size: 20px;
-  color: gray;
-  position: absolute;
-  right: 5px;  /* Position des Häkchens am rechten Rand */
-  top: 30%;  /* Position nach oben verschieben (anstatt 50%) */
-  transform: translateY(-50%);
-}
-
-
+/* Nachrichten des Absenders */
 .sender {
   align-self: flex-end; /* Nachricht rechtsbündig */
   text-align: right;
 }
 
 .sender p {
-  background-color: #009bff;
-  color: #fff;
+  background-color: #009bff; /* Blaue Farbe für gesendete Nachrichten */
+  color: #fff; /* Weißer Text */
   text-align: left;
   border-radius: 10px;
   padding: 10px;
   margin: 0;
 }
 
+/* Nachrichten des Empfängers */
 .receiver {
   align-self: flex-start; /* Nachricht linksbündig */
   text-align: left;
 }
 
 .receiver p {
-  background-color: #e1ffc7;
-  color: #000;
+  background-color: #f1f1f1; /* Heller Hintergrund für empfangene Nachrichten */
+  color: #000; /* Schwarzer Text */
   text-align: left;
   border-radius: 10px;
   padding: 10px;
   margin: 0;
 }
 
+/* Name des Absenders über der Nachricht */
+.message .message-sender {
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #555;
+}
+
+/* Zeitstempel */
 .timestamp {
   font-size: 0.8rem;
   color: #777;
+  margin-top: 5px;
 }
+
+/* Nachricht anpassen, wenn sie gelesen wurde */
+.read::after {
+  content: '\2713'; /* Unicode für das Häkchen */
+  font-size: 12px;
+  color: green;
+  margin-left: 5px;
+}
+
+.unread::after {
+  content: '\2713'; /* Unicode für das Häkchen */
+  font-size: 12px;
+  color: gray;
+  margin-left: 5px;
+}
+
 
 .chat-input {
   display: flex;

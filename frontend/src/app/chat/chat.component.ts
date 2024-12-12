@@ -38,8 +38,6 @@ export class ChatComponent {
   chats: Chat[] = []; // Typdeklaration: Liste von Chats
   messages: Message[] = []; // Typdeklaration: Liste von Nachrichten
   filteredChats: Chat[] = []; // Typdeklaration: Gefilterte Chats
-  showChatOptions = false;
-  chatType: 'single' | 'group' = 'single';
   userId = this.currentUserService.getUserId()// Typdeklaration für den Chat-Typ
   friends: Friend[] = [];
   selectedFriendId: number | null = null; // Der ausgewählte Freund
@@ -101,10 +99,9 @@ export class ChatComponent {
   createChatWithFriend(): void {
     if (this.selectedFriendId) {
       const chatData = {
-        name: `Chat mit ${this.selectedFriendId}`, // Name des Freundes einfügen
+        name: `Chat mit ${this.selectedFriendId}`,
         type: 'single',
         participants: [this.userId, Number(this.selectedFriendId)],
-
       };
       console.log('Daten, die an das Backend gesendet werden:', chatData);
 
@@ -149,8 +146,6 @@ export class ChatComponent {
       alert('Bitte wählen Sie mindestens einen Freund aus.');
     }
   }
-
-
 
   filterChats(filter: 'all' | 'single' | 'group'): void {
     if (filter === 'all') {
@@ -263,7 +258,6 @@ export class ChatComponent {
   }
 
 
-
   private refreshMessages(): void {
     if (this.currentChatId) {
       this.chatService.getChatMessages(this.currentChatId).subscribe((messages: Message[]) => {
@@ -281,6 +275,35 @@ export class ChatComponent {
       // Freund aus der Liste entfernen
       this.selectedFriendIds = this.selectedFriendIds.filter(id => id !== friendId);
     }
+  }
+
+  getSenderName(senderId: number): string {
+    const sender = this.friends.find(friend => friend.id === senderId);
+    return sender ? sender.username : 'Unbekannt';
+  }
+
+
+  private colorPalette: string[] = [
+    '#FFB3BA', // Pastellrot
+    '#FFDFBA', // Pastellorange
+    '#FFFFBA', // Pastellgelb
+    '#BAFFC9', // Pastellgrün
+    '#BAE1FF', // Pastellblau
+    '#D7BAFF', // Pastellviolett
+    '#FFC2E2', // Pastellrosa
+    '#C2FFFF', // Pastelltürkis
+    '#FFD9C2', // Pastellkoralle
+    '#E6FFBA', // Pastelllimettengrün
+  ];
+
+  private userColors: Map<number, string> = new Map(); // Speichert die zugeordneten Farben
+
+  getUserColor(senderId: number): string {
+    if (!this.userColors.has(senderId)) {
+      const color = this.colorPalette[this.userColors.size % this.colorPalette.length];
+      this.userColors.set(senderId, color); // Weist eine Farbe zu
+    }
+    return this.userColors.get(senderId)!; // Gibt die Farbe zurück
   }
 
 }
