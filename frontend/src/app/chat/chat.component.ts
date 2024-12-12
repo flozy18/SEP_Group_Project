@@ -45,7 +45,8 @@ export class ChatComponent {
   showGroupChatOptions = false;
   selectedFriendIds: number[] = []; // Für Mehrfachauswahl der Freunde
 
-  constructor(private chatService: ChatService, private currentUserService: CurrentUserService) {}
+  constructor(private chatService: ChatService, private currentUserService: CurrentUserService) {
+  }
 
   ngOnInit(): void {
     this.loadChats();
@@ -151,9 +152,10 @@ export class ChatComponent {
     if (filter === 'all') {
       this.filteredChats = this.chats;
     } else {
-      this.filteredChats = this.chats.filter((chat) => chat.type === filter);
+      this.filteredChats = this.chats.filter((chat) => chat.type.toLowerCase() === filter);
     }
   }
+
 
   // Variable für den aktuellen Gesprächspartner
   currentChatPartner: string = '';
@@ -281,29 +283,4 @@ export class ChatComponent {
     const sender = this.friends.find(friend => friend.id === senderId);
     return sender ? sender.username : 'Unbekannt';
   }
-
-
-  private colorPalette: string[] = [
-    '#FFB3BA', // Pastellrot
-    '#FFDFBA', // Pastellorange
-    '#FFFFBA', // Pastellgelb
-    '#BAFFC9', // Pastellgrün
-    '#BAE1FF', // Pastellblau
-    '#D7BAFF', // Pastellviolett
-    '#FFC2E2', // Pastellrosa
-    '#C2FFFF', // Pastelltürkis
-    '#FFD9C2', // Pastellkoralle
-    '#E6FFBA', // Pastelllimettengrün
-  ];
-
-  private userColors: Map<number, string> = new Map(); // Speichert die zugeordneten Farben
-
-  getUserColor(senderId: number): string {
-    if (!this.userColors.has(senderId)) {
-      const color = this.colorPalette[this.userColors.size % this.colorPalette.length];
-      this.userColors.set(senderId, color); // Weist eine Farbe zu
-    }
-    return this.userColors.get(senderId)!; // Gibt die Farbe zurück
-  }
-
 }
