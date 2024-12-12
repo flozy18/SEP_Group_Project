@@ -49,7 +49,7 @@ public class ActivityStatisticsService {
         double avgSpeed = calculateAverageSpeed(totalDistance, totalDuration);
         double totalCalories = calculateCaloriesBurned(activity.getType(), totalDuration, weight);
         //@daniel:ich habe hier geändert
-        double totalheightGain=calculateElevationDifference(gpxPoints.getFirst(),gpxPoints.getLast());
+        double totalheightGain=calculateElevationDifference(gpxPoints);
         ZonedDateTime date = getStartDate(gpxPoints);
 
         //@ayham: noch totalHeightGain methode ergänzen, aber nur falls noch zeit
@@ -94,10 +94,22 @@ public class ActivityStatisticsService {
         return activityTrack.get(0).getTimestamp();
     }
 
-    /// /Calculate the elevation difference between two points
-    public double calculateElevationDifference(GpxPoint point1, GpxPoint point2) {
-        return point2.getElevation() - point1.getElevation();
+    //Calculate the elevation difference between two points
+    public double calculateElevationDifference(List<GpxPoint> activityTrack) {
+        double elevationDifference = 0.0;
+
+        for (int i = 1; i < activityTrack.size(); i++) {
+            double previousElevation = activityTrack.get(i - 1).getElevation();
+            double currentElevation = activityTrack.get(i).getElevation();
+
+            if (currentElevation > previousElevation) {
+                elevationDifference += (currentElevation - previousElevation);
+            }
+        }
+
+        return elevationDifference;
     }
+
 
     //
     public ZonedDateTime getActivityTimestamp(List<GpxPoint> gpxPoints) {

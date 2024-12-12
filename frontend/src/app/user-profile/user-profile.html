@@ -56,7 +56,7 @@
       <tr *ngFor="let activity of filteredActivities">
         <td>{{ activity.name }}</td>
         <td>{{ translateActivityType(activity.type) }}</td>
-        <td>{{ activity.timestamp | date:'short' }}</td>
+        <td>{{ activity.date | date:'short' }}</td>
         <td>{{ activity.duration }}</td>
         <td>{{ activity.distance }}</td>
         <td>{{ activity.averageSpeed }}</td>

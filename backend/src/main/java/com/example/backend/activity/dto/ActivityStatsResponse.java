@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.ZonedDateTime;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -15,6 +17,7 @@ public class ActivityStatsResponse {
     private String activityName;
     private boolean activityVisibility;
     private ActivityType activityType;
+    private ZonedDateTime activityDate;
     private long totalDuration;
     private double totalDistance;
     private double totalHeightGain;

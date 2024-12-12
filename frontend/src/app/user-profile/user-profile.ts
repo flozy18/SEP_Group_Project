@@ -46,7 +46,7 @@ export interface Activity {
   name: string | undefined;
   visibility: boolean | undefined;
   type: keyof typeof ActivityType; // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
-  timestamp: Date | undefined;
+  date: Date | undefined;
   duration: number | undefined; // in Minuten
   distance: number | undefined; // in Metern
   averageSpeed: number | undefined; // in km/h
@@ -74,7 +74,7 @@ export class UserComponent implements OnInit {
     'name',
     'visibility',
     'type',
-    'timestamp',
+    'date',
     'duration',
     'distance',
     'averageSpeed',
@@ -186,7 +186,7 @@ export class UserComponent implements OnInit {
       name: activity.activityName || '',
       visibility: activity.activityVisibility,
       type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
-      timestamp: new Date(), // Falls kein Datum vorhanden ist, können Sie ein Standarddatum verwenden oder das Datum vom Backend übernehmen.
+      date: activity.activityDate || new Date(), // Falls kein Datum vorhanden ist, können Sie ein Standarddatum verwenden oder das Datum vom Backend übernehmen.
       duration: activity.totalDuration || 0,
       distance: activity.totalDistance || 0,
       averageSpeed: activity.avgSpeed || 0,

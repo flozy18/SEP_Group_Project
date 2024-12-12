@@ -143,6 +143,7 @@ public class UserProfileService {
                         .activityName(activity.getName())
                         .activityType(activity.getType())
                         .activityVisibility(activity.isVisibility())
+                        .activityDate(activity.getDate())
                         .totalDuration(activity.getTotalDuration())
                         .totalDistance(activity.getTotalDistance())
                         .totalHeightGain(activity.getTotalHeightGain())
