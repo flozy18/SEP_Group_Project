@@ -148,7 +148,7 @@ export class ChatService {
 
   // Nachricht als gelesen markieren
   markMessageAsRead(chatId: string, messageId: string): Observable<void> {
-    const url = `${this.apiUrl}/${chatId}/messages/${messageId}/read`;  // Beispiel-URL
+    const url = `${this.apiUrl}/messages/${messageId}/read`;  // Beispiel-URL
     return this.http.put<void>(url, {});  // Sendet die PUT-Anfrage, um die Nachricht als gelesen zu markieren
   }
 }

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ChatService } from './chat.service';
 import { CurrentUserService} from "../current-user-service/current-user.service";
+import { HttpErrorResponse} from "@angular/common/http";
 
 interface Message {
   id: string;
@@ -152,7 +153,15 @@ export class ChatComponent {
     this.currentChatId = chatId;
     this.chatService.getChatMessages(chatId).subscribe(
       (messages) => {
-        this.messages = messages;
+        this.messages = messages;  // Alle Nachrichten des ausgewählten Chats
+
+        // Markiere nur empfangene ungelesene Nachrichten als gelesen
+        this.messages.forEach((message) => {
+          if (!message.read && message.sender !== this.userId) {
+            this.markMessageAsRead(message);  // Markiere die Nachricht als gelesen
+          }
+        });
+
         const selectedChat = this.filteredChats.find(chat => chat.id === chatId);
         if (selectedChat) {
           this.setCurrentChatPartner(selectedChat);  // Bestimme den Partner für den ausgewählten Chat
@@ -163,6 +172,8 @@ export class ChatComponent {
       }
     );
   }
+
+
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
@@ -204,26 +215,20 @@ export class ChatComponent {
     }
   }
 
-  markMessageAsRead(messageId: string): void {
-    if (this.currentChatId) {  // Überprüfen, ob currentChatId nicht null oder undefined ist
-      this.chatService.markMessageAsRead(this.currentChatId, messageId).subscribe(
+
+
+  markMessageAsRead(message: Message): void {
+    if (this.currentChatId && message.sender !== this.userId) {  // Nachricht muss vom anderen Benutzer stammen
+      this.chatService.markMessageAsRead(this.currentChatId, message.id).subscribe(
         () => {
-          // Nachricht als gelesen markieren (lokal)
-          const message = this.messages.find((msg) => msg.id === messageId);
-          if (message) {
-            message.read = true;
-          }
+          message.read = true;  // Lokal als gelesen markieren
         },
-        (error: any) => {  // Typ für 'error' festgelegt
+        (error: HttpErrorResponse) => {
           console.error('Fehler beim Markieren der Nachricht als gelesen:', error);
         }
       );
-    } else {
-      console.error('Kein gültiger Chat ausgewählt');
     }
   }
-
-
 
 
 
