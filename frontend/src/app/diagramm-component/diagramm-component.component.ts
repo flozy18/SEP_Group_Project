@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Chart } from 'chart.js/auto';
 import { ActivatedRoute } from "@angular/router";
+import { ActivityElevationResponse } from "./diagramm-models";
 
 @Component({
   selector: 'app-diagramm-component',
@@ -11,12 +12,12 @@ import { ActivatedRoute } from "@angular/router";
 })
 export class DiagrammComponentComponent implements OnInit {
   // Variable für die Aktivitätsdaten
-  activityData: any = {};
+  activityData!: ActivityElevationResponse;
   activityId!: number;
   chart: any;
 
   // URL des Backends, von dem die Daten abgerufen werden
-  private apiUrl = 'http://localhost:8080/activity/getActivity'; // Ersetze mit deiner URL
+  private apiUrl = 'http://localhost:8080/activity/elevation'; // Ersetze mit deiner URL
 
   constructor(private http: HttpClient, private activatedRoute: ActivatedRoute) { }
 
@@ -44,8 +45,14 @@ export class DiagrammComponentComponent implements OnInit {
 
   // Funktion zum Erstellen des Diagramms
   createChart(): void {
-    const timestamps = this.activityData.timestamp;
-    const elevations = this.activityData.elevation;
+    const elevationPoints = this.activityData.elevationPoints;
+    let timestamps: Date[] = [];
+    let elevations: number[] = [];
+
+    elevationPoints.forEach(ep => {
+      timestamps.push(ep.timestamp);
+      elevations.push(ep.elevation);
+    });
 
     const ctx = document.getElementById('elevationChart') as HTMLCanvasElement;
 
@@ -78,7 +85,7 @@ export class DiagrammComponentComponent implements OnInit {
             enabled: false  // Deaktiviere das eingebaute Tooltip (wird über das Popup ersetzt)
           }
         },
-        onHover: (event: any, chartElement: any) => {
+        onClick: (event: any, chartElement: any) => {
           if (chartElement.length > 0) {
             const index = chartElement[0]._index;
             this.showPopup(index); // Zeige Popup beim Hover über einen Punkt
@@ -96,13 +103,13 @@ export class DiagrammComponentComponent implements OnInit {
   showPopup(index: number): void {
     const activity = this.activityData;
     const content = `
-      <strong>Name:</strong> ${activity.name}<br>
-      <strong>Typ:</strong> ${activity.type}<br>
-      <strong>Gesamtdauer:</strong> ${activity.duration}<br>
-      <strong>Gesamtdistanz:</strong> ${activity.distance}<br>
+      <strong>Name:</strong> ${activity.activityName}<br>
+      <strong>Typ:</strong> ${activity.activityType}<br>
+      <strong>Gesamtdauer:</strong> ${activity.totalDuration}<br>
+      <strong>Gesamtdistanz:</strong> ${activity.totalDistance}<br>
       <strong>Durchschnittsgeschwindigkeit:</strong> ${activity.avgSpeed}<br>
-      <strong>Erklommene Höhe:</strong> ${activity.totalClimbed}<br>
-      <strong>Verbrannte Kalorien:</strong> ${activity.burnedCalories}
+      <strong>Erklommene Höhe:</strong> ${activity.totalHeightGain}<br>
+      <strong>Verbrannte Kalorien:</strong> ${activity.caloriesBurned}
     `;
     document.getElementById('popup-details')!.innerHTML = content;
     document.getElementById('popup')!.style.display = 'block';

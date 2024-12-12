@@ -1,5 +1,6 @@
 package com.example.backend.activity.controllers;
 
+import com.example.backend.activity.dto.ActivityElevationResponse;
 import com.example.backend.activity.dto.ActivityMapResponse;
 import com.example.backend.activity.dto.ActivityRequest;
 import com.example.backend.activity.dto.ActivityResponse;
@@ -49,8 +50,8 @@ public class ActivityController {
     }
 
     //zeitlich sortierte liste der höhen/zeitstempel zurückgeben
-    @GetMapping("/elevation")
-    public ResponseEntity<?> getActivityElevation(@RequestParam Long activityId) {
+    @GetMapping("/elevation/{activityId}")
+    public ResponseEntity<?> getActivityElevation(@PathVariable Long activityId) {
         try {
             ActivityElevationResponse activityElevationResponse = activityService.getActivityElevation(activityId);
             return ResponseEntity.ok(activityElevationResponse);

@@ -141,6 +141,7 @@ public class UserProfileService {
                 .map(activity -> ActivityStatsResponse.builder()
                         .id(activity.getId())
                         .activityName(activity.getName())
+                        .activityType(activity.getType())
                         .activityVisibility(activity.isVisibility())
                         .totalDuration(activity.getTotalDuration())
                         .totalDistance(activity.getTotalDistance())

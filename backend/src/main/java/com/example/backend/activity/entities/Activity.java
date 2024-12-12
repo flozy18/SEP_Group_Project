@@ -7,6 +7,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.ZonedDateTime;
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -20,6 +22,8 @@ public class Activity {
     @Enumerated(EnumType.STRING)
     private ActivityType type;
     private boolean visibility;
+
+    private ZonedDateTime date;
 
 
     //eigentlich überflüssig, aber in vielen code teilen noch vorhanden

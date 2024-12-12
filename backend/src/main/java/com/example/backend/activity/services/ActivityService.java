@@ -9,7 +9,6 @@ import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.repositories.UserAccountRepository;
 import com.example.backend.user.repositories.UserProfileRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -45,6 +44,7 @@ public class ActivityService {
         activity.setName(activityRequest.getName());
         activity.setType(activityRequest.getType());
         activity.setVisibility(activityRequest.isVisibility());
+        activity.setDate(null);
 
         // Finde den User, caste user zu regular user und setzt user in activity
         UserAccount userAccount = userAccountRepository.findUserAccountById(activityRequest.getUserId());
