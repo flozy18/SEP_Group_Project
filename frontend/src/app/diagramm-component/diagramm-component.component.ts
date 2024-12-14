@@ -67,11 +67,11 @@ export class DiagrammComponentComponent implements OnInit {
         datasets: [{
           label: 'Höhenänderung (m)',
           data: elevations,
-          borderColor: '#4CAF50',
+          borderColor: '#1f2023',
           fill: false,
-          pointRadius: 8,
-          pointHoverRadius: 12,
-          pointHoverBackgroundColor: '#FF5722',
+          pointRadius: 4,
+          pointHoverRadius: 8,
+          pointHoverBackgroundColor: '#d4d8dc',
         }]
       },
       options: {

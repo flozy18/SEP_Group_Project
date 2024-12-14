@@ -2,6 +2,7 @@ import { ActivityType } from "../user-details/user-details";
 
 export interface ActivityMapResponse {
   coordinates: GpxPointResponse[];
+  photos: GpxPointPhotoResponse[];
   activityName: string;
   activityType: ActivityType;
   totalDuration: number;

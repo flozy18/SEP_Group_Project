@@ -5,6 +5,9 @@ import com.example.backend.activity.entities.Activity;
 import com.example.backend.activity.entities.GpxPoint;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.activity.repositories.GpxPointRepository;
+import com.example.backend.gpxPoint.dtos.GpxPointPhotoResponse;
+import com.example.backend.gpxPoint.entities.GpxPointPhoto;
+import com.example.backend.gpxPoint.repositories.GpxPointPhotoRepository;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.repositories.UserAccountRepository;
@@ -14,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,13 +30,15 @@ public class ActivityService {
     private final ActivityRepository activityRepository;
     private final UserAccountRepository userAccountRepository;
     private final GpxPointRepository gpxPointRepository;
+    private final GpxPointPhotoRepository gpxPointPhotoRepository;
 
     @Autowired
-    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, GpxPointRepository gpxPointRepository) {
+    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, GpxPointRepository gpxPointRepository, GpxPointPhotoRepository gpxPointPhotoRepository) {
         this.activityRepository = ActivityRepository;
         this.userAccountRepository = UserAccountRepository;
         this.userProfileRepository = UserProfileRepository;
         this.gpxPointRepository = gpxPointRepository;
+        this.gpxPointPhotoRepository = gpxPointPhotoRepository;
     }
 
     //Lydie: Anpassung
@@ -117,6 +123,22 @@ public class ActivityService {
                         .build())
                 .collect(Collectors.toList());
 
+        // Lade die GPX-Punkte mit Fotos
+        List<GpxPointPhoto> gpxPointsWithPhoto = gpxPointPhotoRepository.findAllByActivityId(activityId);
+        List<GpxPointPhotoResponse> photos = null;
+
+        if(gpxPointsWithPhoto != null && gpxPointsWithPhoto.size() > 0){
+            // Mappe GPX-Daten in ActivityMapGpxPointResponse
+            photos = gpxPointsWithPhoto.stream()
+                    .map(gpxPointWithPhoto -> GpxPointPhotoResponse.builder()
+                            .photo(Base64.getEncoder().encodeToString(gpxPointWithPhoto.getPhoto()))
+                            .caption(gpxPointWithPhoto.getCaption())
+                            .id(gpxPointWithPhoto.getId())
+                            .gpxPointId(gpxPointWithPhoto.getGpxPoint().getId())
+                            .build())
+                    .collect(Collectors.toList());
+        }
+
         //mappe aktiviätsstatistiken in activityMapresponse
         return ActivityMapResponse.builder()
                 .activityName(activity.getName())
@@ -127,6 +149,7 @@ public class ActivityService {
                 .totalHeightGain(activity.getTotalHeightGain())
                 .caloriesBurned(activity.getCaloriesBurned())
                 .coordinates(coords)
+                .photos(photos)
                 .build();
     }
 
@@ -153,5 +176,4 @@ public class ActivityService {
         response.setType(activity.getType());
         return response;
     }
-
 }

@@ -16,7 +16,6 @@ export class MapViewerComponent implements OnInit {
 
   activityId!: number;
   activityMapData!: ActivityMapResponse;
-  gpxPointPhotoListResponse!: GpxPointPhotoResponse[];
 
   constructor(private activatedRoute: ActivatedRoute, private http: HttpClient) {}
 
@@ -54,12 +53,10 @@ export class MapViewerComponent implements OnInit {
         // const photos = activityMapData.coordinates.map(() => '');
 
         const map = await this.initializeMap(); // Karte initialisieren
-        this.showActivityOnMap(map, activityMapData, activityMapData.coordinates
-          // , photos
-        ); // Aktivität auf der Karte anzeigen
+        this.showActivityOnMap(map, activityMapData.coordinates, activityMapData.photos); // Aktivität auf der Karte anzeigen
 
         // Fotos nachladen
-        this.updateMapWithPhotos(map, activityMapData.coordinates);
+        // this.updateMapWithPhotos(map, activityMapData.coordinates);
 
       })
       .catch(async error => {
@@ -86,86 +83,14 @@ export class MapViewerComponent implements OnInit {
           totalHeightGain: data.totalHeightGain,
           avgSpeed: data.avgSpeed,
           caloriesBurned: data.caloriesBurned,
-          coordinates: data.coordinates
+          coordinates: data.coordinates,
+          photos: data.photos
         };
       });
   }
 
-  // Funktion zum Abrufen der Fotos basierend auf den Koordinaten und der Aktivitäts-ID
-  async loadPhotos(activityId: number) {
-    return await this.http
-      .get<GpxPointPhotoResponse[]>(`http://localhost:8080/gpxPointPhoto/${activityId}/photos`)
-      .toPromise()
-      .catch((err) => {
-        console.error('Fehler beim Laden der Fotos', err);
-        return null;
-      });
-
-    // Hier wird für jedes Koordinatenobjekt das Bild nachgeladen
-    // const photoPromises = coordinates.map((coordinate: any) => {
-    //   const photoIndex = coordinate.photoIndex;
-    //   return fetch(`http://localhost:8080/gpxPointPhoto/${gpxPointId}/photo`)
-    //     .then(response => response.json())
-    //     .then(photoBase64 => `data:image/jpeg;base64,${photoBase64}`);
-    // });
-  }
-
-  // Funktion zum Aktualisieren der Karte mit den nachgeladenen Fotos
-  async updateMapWithPhotos(map: any, coordinates: GpxPointResponse[]) {
-    const gpxPointPhotoListResponse = await this.loadPhotos(this.activityId);
-
-    if (!gpxPointPhotoListResponse) {
-      console.error('Fotos konnten nicht geladen werden.');
-      return;
-    }
-
-    this.gpxPointPhotoListResponse = gpxPointPhotoListResponse;
-
-    coordinates.forEach((coordinate: GpxPointResponse, index: number) => {
-      const marker = map.markers[index];
-      const gpxPointPhoto =  this.gpxPointPhotoListResponse.find(
-        (photo) => {
-          photo.gpxPointId === coordinate.gpxPointId
-        }
-      );
-
-      if(gpxPointPhoto) {
-        const photoBase64 = gpxPointPhoto.photo;
-        const caption = gpxPointPhoto.caption;
-
-        const popupContent = `
-        <div id="popup-content-${index}">
-          <img id="popup-img-${index}" src="${photoBase64}" alt="Bild" style="width: 200px; height: auto;">
-          <p>${caption}</p>
-          <p><strong>Aktivität:</strong> ${this.activityMapData.activityName}</p>
-          <p><strong>Typ:</strong> ${this.activityMapData.activityType}</p>
-          <p><strong>Gesamtdauer:</strong> ${this.activityMapData.totalDuration}</p>
-          <p><strong>Gesamtdistanz:</strong> ${this.activityMapData.totalDistance}</p>
-          <p><strong>Durchschnittsgeschwindigkeit:</strong> ${this.activityMapData.avgSpeed}</p>
-          <p><strong>Höhenmeter:</strong> ${this.activityMapData.totalHeightGain}</p>
-          <p><strong>Verbrannte Kalorien:</strong> ${this.activityMapData.caloriesBurned}</p>
-        </div>
-      `;
-        marker.setPopupContent(popupContent); // Aktualisiere den Popup-Inhalt mit dem Foto
-      }
-      else {
-        const popupContent = `
-        <div id="popup-content-${index}">
-          <p><strong>Aktivität:</strong> ${this.activityMapData.activityName}</p>
-          <p><strong>Typ:</strong> ${this.activityMapData.activityType}</p>
-          <p><strong>Gesamtdauer:</strong> ${this.activityMapData.totalDuration}</p>
-          <p><strong>Gesamtdistanz:</strong> ${this.activityMapData.totalDistance}</p>
-          <p><strong>Durchschnittsgeschwindigkeit:</strong> ${this.activityMapData.avgSpeed}</p>
-          <p><strong>Höhenmeter:</strong> ${this.activityMapData.totalHeightGain}</p>
-          <p><strong>Verbrannte Kalorien:</strong> ${this.activityMapData.caloriesBurned}</p>
-        </div>
-      `;
-      }
-    });
-  }
-
   // Funktion zum Anzeigen der Aktivität auf der Karte
-  async showActivityOnMap(map: any, activityData: any, coordinates: any[]): Promise<void> {
+  async showActivityOnMap(map: any, coordinates: GpxPointResponse[], photos: GpxPointPhotoResponse[]): Promise<void> {
     // Dynamischer Import von Leaflet nur, wenn im Browser
     if (typeof window === 'undefined') {
       console.error('Leaflet ist nur im Browser verfügbar!');
@@ -181,8 +106,35 @@ export class MapViewerComponent implements OnInit {
       const latLng = L.latLng(coordinate.latitude, coordinate.longitude);
       latLngs.push(latLng);
 
-      const marker = L.marker(latLng).addTo(map);
-      markers.push(marker);
+      if(photos != null) {
+        const hasPhoto: boolean = photos.find(p => p.gpxPointId == coordinate.gpxPointId) != null;
+
+        if(hasPhoto) {
+          const marker = L.marker(latLng).addTo(map);
+          const photoBase64 = coordinate.photo;
+          let caption = coordinate.caption;
+
+          if(caption == null) {
+            caption = '';
+          }
+
+          const popupContent = `
+        <div id="popup-content-${index}">
+          <img id="popup-img-${index}" src="${photoBase64}" alt="Bild" style="width: 200px; height: auto;">
+          <p>${caption}</p>
+          <p><strong>Aktivität:</strong> ${this.activityMapData.activityName}</p>
+          <p><strong>Typ:</strong> ${this.activityMapData.activityType}</p>
+          <p><strong>Gesamtdauer:</strong> ${this.activityMapData.totalDuration}</p>
+          <p><strong>Gesamtdistanz:</strong> ${this.activityMapData.totalDistance}</p>
+          <p><strong>Durchschnittsgeschwindigkeit:</strong> ${this.activityMapData.avgSpeed}</p>
+          <p><strong>Höhenmeter:</strong> ${this.activityMapData.totalHeightGain}</p>
+          <p><strong>Verbrannte Kalorien:</strong> ${this.activityMapData.caloriesBurned}</p>
+        </div>`;
+
+          marker.setPopupContent(popupContent); // Aktualisiere den Popup-Inhalt mit dem Foto
+          markers.push(marker);
+        }
+      }
     });
 
     const polyline = L.polyline(latLngs, { color: 'red', weight: 2, opacity: 0.7 }).addTo(map);
