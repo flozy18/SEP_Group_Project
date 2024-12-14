@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/friends")
@@ -30,42 +31,40 @@ public class FriendController {
     @Autowired
     UserProfileService userProfileService;
 
-    @PostMapping("/send-request")
-    public ResponseEntity<String> sendFriendRequest(@RequestBody FriendRequestDto friendRequestDto) {
-        // Hole den Sender und Empfänger basierend auf den IDs
-        UserAccount sender = userAccountRepository.findUserAccountById(friendRequestDto.getSenderId());
-        UserAccount receiver = userAccountRepository.findUserAccountById(friendRequestDto.getReceiverId());
+    @PostMapping("/send-request/{senderId}/{receiverId}")
+    public ResponseEntity<Map<String, String>> sendFriendRequest(
+            @PathVariable Long senderId,
+            @PathVariable Long receiverId) {
+        // Prüfe, ob die Benutzer existieren
+        UserAccount sender = userAccountRepository.findUserAccountById(senderId);
+        UserAccount receiver = userAccountRepository.findUserAccountById(receiverId);
 
         if (friendService.nullChecker(sender, receiver)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Benutzer nicht gefunden");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Benutzer nicht gefunden"));
         }
 
-        // Prüfe, ob der Sender sich selbst eine Anfrage senden will
-        if (sender.getId().equals(receiver.getId())) {
-            return ResponseEntity.badRequest().body("Du kannst keine Freundschaftsanfrage an dich selbst schicken.");
+        if (senderId.equals(receiverId)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Du kannst keine Freundschaftsanfrage an dich selbst schicken."));
         }
 
-        // Prüfe, ob bereits eine Freundschaftsanfrage besteht
-        if (friendService.checkFriendRequest(sender.getId(), receiver.getId())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Es besteht schon eine Freundschaftsanfrage.");
+        if (friendService.checkFriendRequest(senderId, receiverId)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "Es besteht schon eine Freundschaftsanfrage."));
         }
 
-        // Prüfe, ob die beiden Benutzer bereits Freunde sind
-        if (friendService.isFriendOf(sender.getId(), receiver.getId())) {
-            return ResponseEntity.badRequest().body("Ihr seid bereits befreundet.");
+        if (friendService.isFriendOf(senderId, receiverId)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Ihr seid bereits befreundet."));
         }
 
-        // Freundschaftsanfrage erstellen und senden
-        FriendRequest friendRequest = new FriendRequest();
-        friendRequest.setSender(sender);
-        friendRequest.setReceiver(receiver);
-        friendRequest.setCreatedDate(LocalDateTime.now());
-        friendRequest.setStatus(RequestStatus.PENDING);
+        friendService.sendFriendRequest(new FriendRequestDto(0, senderId, receiverId));
 
-        friendService.sendFriendRequest(friendRequestDto);
-
-        return ResponseEntity.ok("Freundschaftsanfrage wurde erfolgreich gesendet.");
+        return ResponseEntity.ok(Map.of("message", "Freundschaftsanfrage wurde erfolgreich gesendet."));
     }
+
+
 
     @PostMapping("/accept-request")
     public ResponseEntity<String> acceptFriendRequest(@RequestBody FriendRequestDto friendRequestDto) {

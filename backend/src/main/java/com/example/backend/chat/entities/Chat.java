@@ -23,10 +23,6 @@ public class Chat {
     @Enumerated(EnumType.STRING)
     private ChatType type; // 'single' oder 'group'
 
-    @ManyToOne
-    @JoinColumn(name = "creator_id")
-    private UserAccount creator;
-
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "chat_participants",

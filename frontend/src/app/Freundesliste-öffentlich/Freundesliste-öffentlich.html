@@ -1,0 +1,23 @@
+<div class="container">
+  <h1>Friend List</h1>
+
+  <!-- Zeige eine Fehlermeldung an, wenn der Zugriff verweigert wird -->
+  <div *ngIf="!isPublic && !isAdmin" class="error-message">
+    <p>Access to this friend list is denied.</p>
+  </div>
+
+  <!-- Wenn der Zugriff gewährt wird, zeige die Freundesliste an -->
+  <div *ngIf="isPublic || isAdmin">
+    <h2>Friends of {{friendId}}</h2>
+    <ul *ngIf="friendList.length > 0">
+      <li *ngFor="let friend of friendList">
+        <p>{{ friend.name }}</p>
+      </li>
+    </ul>
+
+    <div *ngIf="friendList.length === 0">
+      <p>No friends found.</p>
+    </div>
+  </div>
+</div>
+

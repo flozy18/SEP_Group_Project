@@ -1,0 +1,90 @@
+/* Container für alle Anfragen */
+.friend-request-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f4;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Überschrift */
+.friend-request-container h2 {
+  text-align: center;
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+/* Keine Anfragen */
+.no-requests {
+  text-align: center;
+  font-size: 18px;
+  color: #888;
+}
+
+/* Karten für jede Anfrage */
+.request-card {
+  background-color: #fff;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Information zur Anfrage */
+.request-info {
+  margin-bottom: 10px;
+}
+
+/* Buttons für Annehmen und Ablehnen */
+.request-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.accept-btn,
+.decline-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.accept-btn {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.accept-btn:hover {
+  background-color: #45a049;
+}
+
+.decline-btn {
+  background-color: #f44336;
+  color: white;
+}
+
+.decline-btn:hover {
+  background-color: #e53935;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .friend-request-container {
+    padding: 15px;
+  }
+
+  .request-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .accept-btn,
+  .decline-btn {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+}

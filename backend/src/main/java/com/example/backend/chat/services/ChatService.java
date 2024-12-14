@@ -127,16 +127,11 @@ public class ChatService {
     }
 
     @Transactional
-    public void markMessageAsRead(Long messageId, Long currentUserId) {
+    public void markMessageAsRead(Long messageId) {
         Message message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
 
-        // Überprüfen, ob die Nachricht vom anderen Benutzer stammt
-        if (message.getSender().equals(currentUserId)) {
-            throw new IllegalArgumentException("Nachricht kann nicht als gelesen markiert werden, da sie vom aktuellen Benutzer gesendet wurde.");
-        }
-
-        // Nachricht als gelesen markieren
+        // Wenn die Nachricht noch nicht gelesen wurde, setze das `read`-Flag auf true
         if (!message.isRead()) {
             message.setRead(true);
             messageRepository.save(message);

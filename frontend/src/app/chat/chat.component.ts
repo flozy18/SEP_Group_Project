@@ -259,15 +259,6 @@ export class ChatComponent {
     }
   }
 
-
-  private refreshMessages(): void {
-    if (this.currentChatId) {
-      this.chatService.getChatMessages(this.currentChatId).subscribe((messages: Message[]) => {
-        this.messages = messages; // Fülle die Nachrichten des aktuellen Chats
-      });
-    }
-  }
-
   onFriendSelectionChange(friendId: number, event: Event): void {
     const checkbox = event.target as HTMLInputElement;
     if (checkbox.checked) {
