@@ -46,7 +46,6 @@ public class ChatController {
         // ChatDto mit dem aktuellen Benutzer erstellen
         ChatDto chatDto = new ChatDto(chat, user);
 
-        System.out.println(chatDto); // Debug-Ausgabe
         return ResponseEntity.ok(chatDto);
     }
 

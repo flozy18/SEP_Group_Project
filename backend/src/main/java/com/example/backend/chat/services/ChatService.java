@@ -39,10 +39,7 @@ public class ChatService {
     public List<ChatDto> getAllChatsByUserId(Long userId) {
         UserAccount user = userAccountRepository.findUserAccountById(userId); //lade den aktuellen benutzer
         List<Chat> chats = chatRepository.findByParticipantsContaining(user); //finde alle Chats des Benutzers
-        System.out.println("Geladene Chats für Benutzer: " + user.getUsername());
-        for (Chat chat : chats) {
-            System.out.println("Chat: " + chat.getId() + ", Name: " + chat.getName());
-        }
+
         // Mappe die Chats zu DTOs und übergebe den aktuellen Benutzer
         return chats.stream()
                 .map(chat -> new ChatDto(chat, user)) // Übergibt den aktuellen Benutzer
@@ -62,16 +59,6 @@ public class ChatService {
         // Teilnehmer laden
         List<UserAccount> participants = userAccountRepository.findAllById(chatRequest.getParticipants());
         chat.setParticipants(participants);
-
-        // Dynamischer Name für Einzelchat
-        if (chat.getType() == ChatType.SINGLE && participants.size() == 2) {
-            UserAccount creator = participants.get(0); // Erster Teilnehmer
-            UserAccount otherParticipant = participants.get(1).equals(creator) ? participants.get(0) : participants.get(1);
-            chat.setName("Einzelchat mit " + otherParticipant.getUsername());
-        } else {
-            // Standardname für Gruppenchats
-            chat.setName(chatRequest.getName());
-        }
 
         return chatRepository.save(chat);
     }
@@ -138,7 +125,5 @@ public class ChatService {
             messageRepository.save(message);
         }
     }
-
-
 
 }

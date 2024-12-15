@@ -48,6 +48,7 @@
       <div class="modal-backdrop" *ngIf="showGroupChatPopup">
         <div class="modal">
           <h3>Gruppenchat erstellen</h3>
+          <p *ngIf="groupChatError" class="error">{{ groupChatError }}</p> <!-- Fehlernachricht -->
           <p>Wählen Sie mindestens zwei Freunde aus, um einen Gruppenchat zu erstellen:</p>
 
           <!-- Checkbox-Auswahl für Freunde -->
@@ -75,10 +76,6 @@
         </div>
       </div>
 
-
-
-
-
       <span></span>
 
       <ul class="chat-list">
@@ -98,7 +95,7 @@
     <!-- Main Chat Section -->
     <div class="chat-main" *ngIf="currentChatId">
       <div class="chat-header">
-        <h3>Chat</h3>
+        <h3>{{ currentChatPartner }}</h3> <!-- Hier wird der Chatname angezeigt -->
       </div>
 
       <div class="chat-messages">

@@ -42,8 +42,6 @@ export class ChatComponent {
   userId = this.currentUserService.getUserId()// Typdeklaration für den Chat-Typ
   friends: Friend[] = [];
   selectedFriendId: number | null = null; // Der ausgewählte Freund
-  showSingleChatOptions = false;
-  showGroupChatOptions = false;
   selectedFriendIds: number[] = []; // Für Mehrfachauswahl der Freunde
 
   constructor(private chatService: ChatService, private currentUserService: CurrentUserService) {
@@ -138,10 +136,10 @@ export class ChatComponent {
         // Chat hinzufügen und Modal schließen
         this.chats.push(newChat);
         this.filteredChats = this.chats;
-        this.selectedFriendId = null; // Zurücksetzen der Auswahl
         this.showSingleChatPopup = false; // Modal schließen
 
-        console.log('Neuer Einzelchat erstellt:', newChat);
+        console.log('Neuer Einzelchat erstellt:', chatData, this.selectedFriendId);
+        this.loadChats();
       },
       (error) => {
         console.error('Fehler beim Erstellen des Einzelchats:', error);
@@ -221,13 +219,16 @@ export class ChatComponent {
   // Methode zum Bestimmen des Chat-Partners
   setCurrentChatPartner(chat: Chat): void {
     if (chat.type === 'single' && chat.participants.length === 2) {
-      // Bei Einzelchats, den Namen des anderen Teilnehmers anzeigen
-      this.currentChatPartner = chat.participants.find(p => p !== this.userId.toString()) || 'Unbekannter Nutzer';
+      // Einzelchat: Den Namen des anderen Teilnehmers anzeigen
+      const friendId = chat.participants.find((p) => p !== this.userId.toString());
+      const friend = this.friends.find((f) => f.id.toString() === friendId);
+      this.currentChatPartner = friend ? `Chat mit ${friend.username}` : 'Unbekannter Nutzer';
     } else if (chat.type === 'group') {
-      // Für Gruppenchats die Teilnehmernamen anzeigen
-      this.currentChatPartner = chat.participants.join(', ');
+      // Gruppenchat: Namen der Teilnehmer als Chatnamen
+      this.currentChatPartner = chat.name;
     }
   }
+
 
   selectChat(chatId: string): void {
     this.currentChatId = chatId;
@@ -338,10 +339,6 @@ export class ChatComponent {
   getSenderName(senderId: number): string {
     const sender = this.friends.find(friend => friend.id === senderId);
     return sender ? sender.username : 'Unbekannt';
-  }
-
-  canCreateGroupChat(): boolean {
-    return this.friends.length > 1;
   }
 
 }
