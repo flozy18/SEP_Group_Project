@@ -141,6 +141,7 @@ public class UserProfileService {
         // Mapping zu DTOs
         return activities.stream()
                 .map(activity -> ActivityStatsResponse.builder()
+                        .id(activity.getId())
                         .activityName(activity.getName())
                         .activityType(activity.getType())
                         .activityVisibility(activity.isVisibility())

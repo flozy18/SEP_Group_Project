@@ -33,6 +33,13 @@
     </ul>
   </div>
 
+  <div class="activity-search">
+    <input #activitySearchInput class="activity-search-input" type="text" placeholder="Aktivitätsname">
+    <button class="activity-search-button" (click)="searchActivity(activitySearchInput.value)">
+      Suchen
+    </button>
+  </div>
+
   <!-- Aktivitätenliste für nicht-admin Nutzer -->
   <div *ngIf="user.role !== 'admin' && user.activities && user.activities.length > 0" class="activity-list">
     <h3>Liste der Aktivitäten</h3>

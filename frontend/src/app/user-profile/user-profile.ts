@@ -182,7 +182,7 @@ export class UserComponent implements OnInit {
 // Funktion zum Mappen der Aktivitäten
   private mapActivities(activities: any[]): Activity[] {
     return activities.map(activity => ({
-      id: activity.id,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
+      id: activity.id,
       name: activity.activityName || '',
       visibility: activity.activityVisibility,
       type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
@@ -319,5 +319,18 @@ export class UserComponent implements OnInit {
 
   viewChart(activityId: any): void {
     this.router.navigate([`/diagramm/${activityId}`]);
+  }
+
+  searchActivity(search: string) {
+    const userId = this.currentUserService.getUserId();
+    const url= `${this.apiUrl}/${userId}/findActivity/${search}`;
+    this.http.get<any[]>(url).subscribe(
+      (data) =>{
+        this.filteredActivities = this.mapActivities(data);
+      },
+      (error) => {
+        console.log("Fehler beim Suchen von Aktivitäten", error)
+      }
+    )
   }
 }

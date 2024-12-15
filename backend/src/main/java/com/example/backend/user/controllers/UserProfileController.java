@@ -80,9 +80,9 @@ public class UserProfileController {
     }
 
     //activities nach name suchen/filtern
-    @GetMapping("/profile/findActivity")
-    public ResponseEntity<List<ActivityStatsResponse>> findActivitiesByName(@RequestParam String userId,
-                                                                            @RequestParam String activityName) {
+    @GetMapping("/profile/{userId}/findActivity/{activityName}")
+    public ResponseEntity<List<ActivityStatsResponse>> findActivitiesByName(@PathVariable String userId,
+                                                                            @PathVariable String activityName) {
         try {
             List<ActivityStatsResponse> activityStats = userProfileService.findActivityByActivityName(userId, activityName);
             return ResponseEntity.ok(activityStats);

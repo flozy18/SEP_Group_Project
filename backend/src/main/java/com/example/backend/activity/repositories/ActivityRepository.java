@@ -18,7 +18,9 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     //query um zu einem user die activitäten mit bestimmten namen zu filtern
     @Query("SELECT a FROM Activity a " +
             "JOIN a.regularUser ru " +
-            "WHERE ru.id = :userId AND a.name = :activityName")
+            "WHERE ru.id = :userId " +
+            "AND (:activityName IS NULL OR :activityName = '' OR LOWER(a.name) " +
+            "LIKE LOWER(CONCAT('%', :activityName, '%')))")
     List<Activity> findActivityByUserProfileAndNameContainingIgnoreCase(
             @Param("userId") String userId,
             @Param("activityName") String activityName
