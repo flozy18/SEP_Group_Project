@@ -13,7 +13,6 @@ import java.time.ZonedDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ActivityStatsResponse {
-    private long id;
     private String activityName;
     private boolean activityVisibility;
     private ActivityType activityType;

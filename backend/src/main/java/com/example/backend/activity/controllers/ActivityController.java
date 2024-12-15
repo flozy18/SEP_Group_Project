@@ -73,6 +73,14 @@ public class ActivityController {
         }
     }
 
+    // TEST METHODEN
+    //zum testen des controllers mit GET
+    @GetMapping("/testactivity")
+    public String test() {
+        return "activity controller is working!";
+    }
+
+
     //activity nach id suchen (nur einen kleinen teil)
     @GetMapping("/getActivity/{activityId}")
     public ResponseEntity<ActivityResponse> getActivityById(@PathVariable Long activityId) {
@@ -82,23 +90,5 @@ public class ActivityController {
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
-    }
-
-    //activity nach name suchen (nur einen kleinen teil)
-    @GetMapping("/findActivity")
-    public ResponseEntity<ActivityResponse> findActivity(@RequestParam String activityName) {
-        try {
-            ActivityResponse activityDTO2 = activityService.findActivityByActivityName(activityName);
-            return ResponseEntity.ok(activityDTO2);
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
-    // TEST METHODEN
-    //zum testen des controllers mit GET
-    @GetMapping("/testactivity")
-    public String test() {
-        return "activity controller is working!";
     }
 }

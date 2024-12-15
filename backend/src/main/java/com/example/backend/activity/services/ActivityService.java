@@ -153,17 +153,6 @@ public class ActivityService {
                 .build();
     }
 
-    //aktivity nach Name suchen
-    //nicht wichtig, nur zum testen ob was gespeichert wird
-    public ActivityResponse findActivityByActivityName(String activityName) {
-        Activity activity = activityRepository.findActivityByName(activityName);
-        ActivityResponse response = new ActivityResponse();
-        response.setName(activity.getName());
-        response.setVisibility(activity.isVisibility());
-        response.setType(activity.getType());
-        return response;
-    }
-
     // Aktivität nach ID suchen
     //nicht wichtig, nur zum testen ob was gespeichert wird
     public ActivityResponse findActivityById(Long activityId) throws Exception {

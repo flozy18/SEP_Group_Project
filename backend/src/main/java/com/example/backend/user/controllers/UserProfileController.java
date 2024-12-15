@@ -1,5 +1,7 @@
 package com.example.backend.user.controllers;
 
+import com.example.backend.activity.dto.ActivityResponse;
+import com.example.backend.activity.dto.ActivityStatsResponse;
 import com.example.backend.user.dto.LeaderboardResponse;
 import com.example.backend.user.dto.UserProfileResponse;
 import com.example.backend.user.dto.UserProfileSimpleResponse;
@@ -44,6 +46,7 @@ public class UserProfileController {
         }
     }
 
+    //liste von nutzern zurückgeben (übersicht)
     @GetMapping("/profile/search")
     public ResponseEntity<List<UserProfileSimpleResponse>> getAllUserProfiles() {
         try {
@@ -65,11 +68,24 @@ public class UserProfileController {
         }
     }
 
+    //leaderboard aufrufen
     @GetMapping("/profile/leaderboard")
     public ResponseEntity<List<LeaderboardResponse>> getLeaderboard() {
         try {
             List<LeaderboardResponse> leaderboard = userProfileService.getLeaderboard();
             return ResponseEntity.ok(leaderboard);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    //activities nach name suchen/filtern
+    @GetMapping("/profile/findActivity")
+    public ResponseEntity<List<ActivityStatsResponse>> findActivitiesByName(@RequestParam String userId,
+                                                                            @RequestParam String activityName) {
+        try {
+            List<ActivityStatsResponse> activityStats = userProfileService.findActivityByActivityName(userId, activityName);
+            return ResponseEntity.ok(activityStats);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
