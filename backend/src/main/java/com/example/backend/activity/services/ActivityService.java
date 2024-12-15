@@ -127,15 +127,22 @@ public class ActivityService {
         List<GpxPointPhoto> gpxPointsWithPhoto = gpxPointPhotoRepository.findAllByActivityId(activityId);
         List<GpxPointPhotoResponse> photos = null;
 
+
         if(gpxPointsWithPhoto != null && gpxPointsWithPhoto.size() > 0){
+
+
             // Mappe GPX-Daten in ActivityMapGpxPointResponse
             photos = gpxPointsWithPhoto.stream()
-                    .map(gpxPointWithPhoto -> GpxPointPhotoResponse.builder()
-                            .photo(Base64.getEncoder().encodeToString(gpxPointWithPhoto.getPhoto()))
-                            .caption(gpxPointWithPhoto.getCaption())
-                            .id(gpxPointWithPhoto.getId())
-                            .gpxPointId(gpxPointWithPhoto.getGpxPoint().getId())
-                            .build())
+                    .map(gpxPointWithPhoto -> {
+                        String photoBase64 = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(gpxPointWithPhoto.getPhoto());
+
+                        return GpxPointPhotoResponse.builder()
+                                .photo(photoBase64)
+                                .caption(gpxPointWithPhoto.getCaption())
+                                .id(gpxPointWithPhoto.getId())
+                                .gpxPointId(gpxPointWithPhoto.getGpxPoint().getId())
+                                .build();
+                    })
                     .collect(Collectors.toList());
         }
 

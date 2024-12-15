@@ -107,21 +107,33 @@ export class MapViewerComponent implements OnInit {
       latLngs.push(latLng);
 
       if(photos != null) {
-        const hasPhoto: boolean = photos.find(p => p.gpxPointId == coordinate.gpxPointId) != null;
+        const photo = photos.find(p => p.gpxPointId == coordinate.gpxPointId)
 
-        if(hasPhoto) {
+        if(photo != null) {
           const marker = L.marker(latLng).addTo(map);
-          const photoBase64 = coordinate.photo;
-          let caption = coordinate.caption;
+          let caption = photo.caption;
 
           if(caption == null) {
             caption = '';
           }
 
           const popupContent = `
-        <div id="popup-content-${index}">
-          <img id="popup-img-${index}" src="${photoBase64}" alt="Bild" style="width: 200px; height: auto;">
+        <div id="photo-content-${index}">
+          <img id="photo-${index}" src="${photo.photo}" alt="Bild" style="width: 200px; height: auto;">
           <p>${caption}</p>
+        </div>`;
+
+          marker.bindPopup(popupContent);
+          marker.setPopupContent(popupContent); // Aktualisiere den Popup-Inhalt mit dem Foto
+          markers.push(marker);
+        }
+      }
+    });
+
+    const polyline = L.polyline(latLngs, { color: 'red', weight: 2, opacity: 0.7 }).addTo(map);
+
+    const activityDetails = `
+        <div id="activity-details">
           <p><strong>Aktivität:</strong> ${this.activityMapData.activityName}</p>
           <p><strong>Typ:</strong> ${this.activityMapData.activityType}</p>
           <p><strong>Gesamtdauer:</strong> ${this.activityMapData.totalDuration}</p>
@@ -131,13 +143,8 @@ export class MapViewerComponent implements OnInit {
           <p><strong>Verbrannte Kalorien:</strong> ${this.activityMapData.caloriesBurned}</p>
         </div>`;
 
-          marker.setPopupContent(popupContent); // Aktualisiere den Popup-Inhalt mit dem Foto
-          markers.push(marker);
-        }
-      }
-    });
-
-    const polyline = L.polyline(latLngs, { color: 'red', weight: 2, opacity: 0.7 }).addTo(map);
+    polyline.bindPopup(activityDetails);
+    polyline.setPopupContent(activityDetails); // Aktualisiere den Popup-Inhalt mit dem Foto
 
     const bounds = L.latLngBounds(latLngs);
     map.fitBounds(bounds);

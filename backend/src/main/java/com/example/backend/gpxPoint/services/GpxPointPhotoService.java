@@ -34,7 +34,7 @@ public class GpxPointPhotoService {
             return null;
         }
 
-        String photoBase64 = Base64.getEncoder().encodeToString(gpxPointPhoto.getPhoto());
+        String photoBase64 = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(gpxPointPhoto.getPhoto());
 
         GpxPointPhotoResponse gpxPointPhotoResponse = GpxPointPhotoResponse.builder()
                         .id(gpxPointPhoto.getId())

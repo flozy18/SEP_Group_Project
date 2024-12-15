@@ -7,7 +7,7 @@ import lombok.Data;
 @Builder
 public class GpxPointPhotoResponse {
     private long id;
-    private String photo; //base64-codiert
+    private String photo;
     private String caption;
     private long gpxPointId;
 }

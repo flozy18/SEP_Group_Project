@@ -20,7 +20,7 @@ export interface GpxPointResponse {
 
 export interface GpxPointPhotoResponse {
   id: number;
-  photo: string; //base64-codiert
+  photo: string;
   caption: string;
   gpxPointId: number;
 }
