@@ -17,7 +17,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://sepmove_db:5432/sepmove_db
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/sepmove_db
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=123456
       - SPRING_DATASOURCE_DRIVER_CLASSNAME=org.postgresql.Driver
