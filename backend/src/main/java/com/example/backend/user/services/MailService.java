@@ -45,7 +45,7 @@ public class MailService {
     public void sendMailtoReceiver(FriendRequest friendRequest) {
         String subject="Neue Freundschaftsanfrage";
         String text=String.format(
-                "Hallo %s\n\n,Sie habe eine Freundschaftsanfrage von %s",
+                "Hallo %s,\n\nSie habe eine Freundschaftsanfrage von %s erhalten",
                 friendRequest.getReceiver().getUsername(), friendRequest.getSender().getUsername()
         );
         SimpleMailMessage message = new SimpleMailMessage();
