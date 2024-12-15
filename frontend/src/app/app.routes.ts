@@ -17,6 +17,7 @@ export const routes: Routes = [
   { path: 'registrierung', component: BenutzerRegistrierungComponent },
   { path: 'aktivitaet', component: AktivitaetComponent },
   { path: 'Benutzerprofil', component: UserComponent },
+  { path: 'profil/:userId', component: UserComponent },
   { path: 'GPX/:activityId', component: UploadGpxDataComponent },
   { path: 'Suche', component: UserSearchComponent },
   { path: 'Chat', component: ChatComponent },

@@ -27,8 +27,11 @@
 </div>
 <ul id="friendList" class="friend-list">
   <li *ngFor="let user of freundesListe" class="friend-list-item">
-    <span>{{ user.username }}</span>
+    <a [routerLink]="['/profil', user.id]">
+      <span>{{ user.username }}</span>
+    </a>
   </li>
 </ul>
+
 
 

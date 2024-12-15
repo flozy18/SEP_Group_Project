@@ -46,31 +46,26 @@ export class FriendRequestComponent implements OnInit {
       ? `http://localhost:8080/friends/accept-request`
       : `http://localhost:8080/friends/reject-request`;
 
-    // Extrahieren der receiverId aus der Anfrage
-
-    const senderId = request.senderId;
-
     const requestData = {
-      id: request.id, // ID der Anfrage
-      senderId: senderId, // Der Benutzer, der die Anfrage bearbeitet
-      receiverId: this.userId, // Der Empfänger der Anfrage
+      id: request.id,
+      senderId: request.senderId,
+      receiverId: this.userId,
     };
 
-    // Sende die Anfrage mit den Daten im Body
-    this.http.post(url, requestData).subscribe(
-      (response) => {
-        console.log('Freundschaftsanfrage erfolgreich bearbeitet', response);
+    console.log('Sende Anfrage an:', url);
+    console.log('Request-Daten:', requestData);
 
-        // Entferne die Anfrage aus der Liste, wenn sie bearbeitet wurde
+    this.http.post(url, requestData).subscribe({
+      next: (response) => {
+        console.log('Serverantwort:', response);
+        alert(`Freundschaftsanfrage wurde ${action === 'accept' ? 'angenommen' : 'abgelehnt'}.`);
         this.friendRequests = this.friendRequests.filter(req => req.id !== request.id);
-
-        // Optionale Benachrichtigung an den Benutzer:
-        alert(`Die Freundschaftsanfrage wurde ${action === 'accept' ? 'angenommen' : 'abgelehnt'}.`);
       },
-      (error) => {
-        console.error('Fehler beim Bearbeiten der Freundschaftsanfrage:', error);
-        alert('Es gab ein Problem beim Bearbeiten der Anfrage.');
+      error: (error) => {
+        console.error('Fehlerdetails:', error);
+       // alert(`Fehler beim Bearbeiten der Anfrage: ${error.message || error.error}`);
       }
-    );
+    });
   }
+
 }

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NgOptimizedImage } from "@angular/common";
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from "@angular/forms";
-import { Router } from "@angular/router";
+import {Router, RouterLink} from "@angular/router";
 import { CurrentUserService } from "../current-user-service/current-user.service";
 
 export interface UserProfileSimpleResponse {
@@ -46,7 +46,7 @@ export interface User {
   selector: 'app-friend-list',
   templateUrl: './Freundesliste.html',
   standalone: true,
-  imports: [CommonModule, NgOptimizedImage, FormsModule],
+  imports: [CommonModule, NgOptimizedImage, FormsModule, RouterLink],
   styleUrls: ['./Freundesliste.css'],
 })
 export class FriendListComponent implements OnInit {

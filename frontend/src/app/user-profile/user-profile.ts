@@ -6,6 +6,7 @@ import { catchError, tap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrentUserService } from "../current-user-service/current-user.service";
+import { ActivatedRoute } from '@angular/router';
 
 export enum ActivityType {
   CYCLING = 'CYCLING',
@@ -98,11 +99,23 @@ export class UserComponent implements OnInit {
   private isAscending = true;
   private sortColumn: number | null = null;
 
-  constructor(private http: HttpClient, private currentUserService: CurrentUserService) {
-  }
-
+  constructor(
+    private http: HttpClient,
+    private currentUserService: CurrentUserService,
+    private route: ActivatedRoute // Hinzugefügt für Routenparameter
+  ) {}
   ngOnInit(): void {
-    this.getUserIdFromSessionStorage();
+    // Prüfe, ob eine userId in den Routenparametern vorhanden ist
+    this.route.paramMap.subscribe(params => {
+      const userIdFromRoute = params.get('userId');
+      if (userIdFromRoute) {
+        // Lade das Profil des Freundes (userId aus der Route)
+        this.loadUserProfile(+userIdFromRoute);
+      } else {
+        // Andernfalls lade das eigene Profil
+        this.getUserIdFromSessionStorage();
+      }
+    });
   }
 
   private getUserIdFromSessionStorage(): void {
