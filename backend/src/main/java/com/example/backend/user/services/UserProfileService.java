@@ -1,5 +1,6 @@
 package com.example.backend.user.services;
 
+import com.example.backend.activity.dto.ActivityResponse;
 import com.example.backend.activity.dto.ActivityStatsResponse;
 import com.example.backend.activity.dto.ActivitySummaryResponse;
 import com.example.backend.activity.entities.Activity;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -139,7 +141,6 @@ public class UserProfileService {
         // Mapping zu DTOs
         return activities.stream()
                 .map(activity -> ActivityStatsResponse.builder()
-                        .id(activity.getId())
                         .activityName(activity.getName())
                         .activityType(activity.getType())
                         .activityVisibility(activity.isVisibility())
@@ -152,8 +153,6 @@ public class UserProfileService {
                         .build())
                 .collect(Collectors.toList());
     }
-
-
 
     //alle userprofile komplett anzeigen, die dem username entsprechen (obsolet)
     //builder pattern für UserProfileResponse, der die eigenschaften in den anderen response setzt
@@ -215,4 +214,41 @@ public class UserProfileService {
         });
         return leaderboardResponses;
     }
+
+
+    //für userprofile extra such aufruf: activities nach Name suchen
+    public List<ActivityStatsResponse> findActivityByActivityName(String userId, String activityName) {
+
+        /*
+        // userprofile für die userId
+        UserProfile userProfile = userProfileRepository.findByUserId(userId);
+
+        // check ob userprofile vorhanden
+        if (userProfile == null) {
+            throw new RuntimeException("User profile not found with id: " + userId);
+        }
+         */
+
+        List<Activity> activities = activityRepository.findActivityByUserProfileAndNameContainingIgnoreCase(
+                userId, activityName);
+
+        // Hole alle gefilterten Aktivitäten für den User
+        // Mapping zu DTOs
+        return activities.stream()
+                .map(activity -> {
+                    ActivityStatsResponse response = new ActivityStatsResponse();
+                    response.setActivityName(activity.getName());
+                    response.setActivityType(activity.getType());
+                    response.setActivityVisibility(activity.isVisibility());
+                    response.setActivityDate(activity.getDate());
+                    response.setTotalDuration(activity.getTotalDuration());
+                    response.setTotalDistance(activity.getTotalDistance());
+                    response.setTotalHeightGain(activity.getTotalHeightGain());
+                    response.setAvgSpeed(activity.getAvgSpeed());
+                    response.setCaloriesBurned(activity.getCaloriesBurned());
+                    return response;
+                })
+                .collect(Collectors.toList());
+    }
+
 }

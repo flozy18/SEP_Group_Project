@@ -2,15 +2,25 @@ package com.example.backend.activity.repositories;
 
 import com.example.backend.activity.entities.Activity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
 public interface ActivityRepository extends JpaRepository<Activity, Long> {
-    List<Activity> findActivityByNameContainingIgnoreCase(String activityName);
     Activity findActivityByName(String activityName);
     Activity findActivityById(Long id);
     boolean existsByName(String activityName);
     List<Activity> getActivitiesByRegularUserId(Long userId);
+
+    //query um zu einem user die activitäten mit bestimmten namen zu filtern
+    @Query("SELECT a FROM Activity a " +
+            "JOIN a.regularUser ru " +
+            "WHERE ru.id = :userId AND a.name = :activityName")
+    List<Activity> findActivityByUserProfileAndNameContainingIgnoreCase(
+            @Param("userId") String userId,
+            @Param("activityName") String activityName
+    );
 }
