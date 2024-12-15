@@ -10,6 +10,7 @@ interface Message {
   chatId: string;
   timestamp: Date;
   read: boolean;
+  readBy: number[]; // IDs der Benutzer, die die Nachricht gelesen haben
 }
 
 interface Chat {
@@ -60,9 +61,15 @@ export class ChatComponent {
   subscribeToMessages(): void {
     this.chatService.getMessagesStream().subscribe(
       (message: Message) => {
-        // Füge neue Nachricht zu den Nachrichten des aktuellen Chats hinzu
-        if (this.currentChatId && message.chatId === this.currentChatId) {
-          this.messages.push(message);
+        const chat = this.chats.find((c) => c.id === message.chatId);
+
+        if (chat) {
+          // Aktualisiere die Nachrichtenliste des aktiven Chats
+          if (this.currentChatId === message.chatId) {
+            this.messages.push(message);
+          }
+        } else {
+          console.log('Neue Nachricht für unbekannten Chat:', message.chatId);
         }
       },
       (error) => {
@@ -71,17 +78,26 @@ export class ChatComponent {
     );
   }
 
+
+
   loadChats(): void {
     this.chatService.getChats(this.userId).subscribe(
       (chats) => {
         this.chats = chats;
         this.filteredChats = chats;
+
+        if (this.chats.length > 0) {
+          this.selectChat(this.chats[0].id); // Erster Chat wird ausgewählt
+        } else {
+          console.log('Keine Chats vorhanden.'); // Fallback für leere Chat-Liste
+        }
       },
       (error) => {
         console.error('Fehler beim Laden der Chats:', error);
       }
     );
   }
+
 
   loadFriendList(): void {
     const requesterId = this.userId;
@@ -97,56 +113,98 @@ export class ChatComponent {
     );
   }
 
+  showSingleChatPopup = false; // Modal für Einzelchat initialisiert
+
+// Modal für Einzelchat öffnen/schließen
+  toggleSingleChatPopup(): void {
+    this.showSingleChatPopup = !this.showSingleChatPopup;
+  }
+
+
   createChatWithFriend(): void {
-    if (this.selectedFriendId) {
-      const chatData = {
-        name: `Chat mit ${this.selectedFriendId}`,
-        type: 'single',
-        participants: [this.userId, Number(this.selectedFriendId)],
-      };
-      console.log('Daten, die an das Backend gesendet werden:', chatData);
-
-      this.chatService.createChat(chatData).subscribe(
-        (newChat) => {
-          this.chats.push(newChat);
-          this.filteredChats = this.chats;
-          console.log('Neuer Chat erstellt:', newChat);
-          this.loadChats(); // Aktualisiere die Chat-Liste
-        },
-        (error) => {
-          console.error('Fehler beim Erstellen des Chats:', error);
-        }
-      );
+    if (!this.selectedFriendId) {
+      alert('Bitte wählen Sie einen Freund aus.');
+      return;
     }
+
+    const chatData = {
+      name: `Chat mit ${this.selectedFriendId}`,
+      type: 'single',
+      participants: [this.userId, Number(this.selectedFriendId)],
+    };
+
+    this.chatService.createChat(chatData).subscribe(
+      (newChat) => {
+        // Chat hinzufügen und Modal schließen
+        this.chats.push(newChat);
+        this.filteredChats = this.chats;
+        this.selectedFriendId = null; // Zurücksetzen der Auswahl
+        this.showSingleChatPopup = false; // Modal schließen
+
+        console.log('Neuer Einzelchat erstellt:', newChat);
+      },
+      (error) => {
+        console.error('Fehler beim Erstellen des Einzelchats:', error);
+      }
+    );
   }
 
+  showGroupChatPopup = false; // Kontrolliert das Modal
+  groupChatError: string | null = null; // Fehlernachricht für Gruppenchat
+
+// Öffnet das Modal und prüft die Freundesanzahl
+  openGroupChatModal(): void {
+    if (this.friends.length <= 1) {
+      alert('Sie benötigen mindestens zwei Freunde, um einen Gruppenchat zu erstellen.');
+      return;
+    }
+    this.showGroupChatPopup = true; // Modal anzeigen
+  }
+
+// Schließt das Gruppenchat-Modal
+  closeGroupChatModal(): void {
+    this.showGroupChatPopup = false;
+    this.groupChatError = null; // Fehlernachricht zurücksetzen
+  }
+
+  // Gruppenchat erstellen
   createGroupChat(): void {
-    if (this.selectedFriendIds.length > 0) {
-      const participants = [this.userId, ...this.selectedFriendIds];
-
-      const chatData = {
-        name: `Gruppenchat mit ${participants.length - 1} Freunden`,
-        type: 'group',
-        participants: participants
-      };
-
-      this.chatService.createChat(chatData).subscribe(
-        (newChat) => {
-          this.chats.push(newChat);
-          this.filteredChats = this.chats;
-          this.selectedFriendIds = []; // Zurücksetzen der Auswahl
-          this.showGroupChatOptions = false; // Optionen ausblenden
-          console.log('Neuer Gruppenchat erstellt:', newChat);
-          this.loadChats(); // Aktualisiere die Chat-Liste
-        },
-        (error) => {
-          console.error('Fehler beim Erstellen des Gruppenchats:', error);
-        }
-      );
-    } else {
-      alert('Bitte wählen Sie mindestens einen Freund aus.');
+    if (this.selectedFriendIds.length < 2) {
+      this.groupChatError = 'Bitte wählen Sie mindestens zwei Freunde aus.';
+      return;
     }
+
+    // Hole die Namen der ausgewählten Freunde
+    const selectedFriendNames = this.friends
+      .filter((friend) => this.selectedFriendIds.includes(friend.id))
+      .map((friend) => friend.username);
+
+    // Gruppenteilnehmernamen in den Chatnamen einfügen
+    const chatName = `Gruppenchat mit ${selectedFriendNames.join(', ')}`;
+
+    const participants = [this.userId, ...this.selectedFriendIds];
+
+    const chatData = {
+      name: chatName, // Dynamischer Gruppenname
+      type: 'group',
+      participants: participants
+    };
+
+    this.chatService.createChat(chatData).subscribe(
+      (newChat) => {
+        this.chats.push(newChat);
+        this.filteredChats = this.chats;
+        this.selectedFriendIds = []; // Zurücksetzen der Auswahl
+        this.closeGroupChatModal(); // Modal schließen
+        console.log('Neuer Gruppenchat erstellt:', newChat);
+      },
+      (error) => {
+        console.error('Fehler beim Erstellen des Gruppenchats:', error);
+      }
+    );
   }
+
+
 
   filterChats(filter: 'all' | 'single' | 'group'): void {
     if (filter === 'all') {
@@ -197,17 +255,24 @@ export class ChatComponent {
 
 
   markMessageAsRead(message: Message): void {
-    if (this.currentChatId && message.sender !== this.userId) {  // Nachricht muss vom anderen Benutzer stammen
+    if (this.currentChatId && message.sender !== this.userId) {
       this.chatService.markMessageAsRead(this.currentChatId, message.id).subscribe(
         () => {
-          message.read = true;  // Lokal als gelesen markieren
+          if (!message.readBy.includes(this.userId)) {
+            message.readBy.push(this.userId); // Lokal als gelesen hinzufügen
+          }
         },
-        (error: HttpErrorResponse) => {
+        (error) => {
           console.error('Fehler beim Markieren der Nachricht als gelesen:', error);
         }
       );
     }
   }
+
+  hasChatPartnerReadMessage(message: Message): boolean {
+    return message.readBy.length > 0; // Wenn mindestens ein Benutzer die Nachricht gelesen hat
+  }
+
 
 
   sendMessage(): void {
@@ -274,4 +339,9 @@ export class ChatComponent {
     const sender = this.friends.find(friend => friend.id === senderId);
     return sender ? sender.username : 'Unbekannt';
   }
+
+  canCreateGroupChat(): boolean {
+    return this.friends.length > 1;
+  }
+
 }

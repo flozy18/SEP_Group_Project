@@ -127,13 +127,14 @@ public class ChatService {
     }
 
     @Transactional
-    public void markMessageAsRead(Long messageId) {
+    public void markMessageAsRead(Long messageId, Long userId) {
         Message message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
 
-        // Wenn die Nachricht noch nicht gelesen wurde, setze das `read`-Flag auf true
-        if (!message.isRead()) {
-            message.setRead(true);
+        // Nachricht als gelesen markieren
+        if (!message.getReadBy().contains(userId)) {
+            message.getReadBy().add(userId); // Benutzer-ID hinzufügen
+            message.setRead(true); // Allgemeiner gelesen-Status
             messageRepository.save(message);
         }
     }
