@@ -100,9 +100,12 @@ public class FriendService {
         if (requester == null || targetUser == null) {
             throw new IllegalArgumentException("One of the users does not exist.");
         }
-
-        // Prüfen, ob der requester in der Freundesliste des targetUser ist
-        return targetUser.getFriends().contains(requester);
+        for (UserAccount friend : targetUser.getFriends()) {
+            if (friend.getId().equals(requester.getId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean nullChecker(UserAccount sender, UserAccount receiver) {
