@@ -1,6 +1,7 @@
 package com.example.backend.freundelist.service;
 
 import com.example.backend.freundelist.dto.FriendRequestDto;
+import com.example.backend.freundelist.dto.RequestDtoName;
 import com.example.backend.freundelist.entities.FriendRequest;
 import com.example.backend.freundelist.entities.RequestStatus;
 import com.example.backend.freundelist.repository.FriendRequestRepository;
@@ -70,8 +71,23 @@ public class FriendService {
         userAccountRepository.save(sender);
         userAccountRepository.save(receiver);
     }
-    public List<FriendRequest> checkFriendRequest(Long userId) {
-        return friendRequestRepository.findByReceiverId(userId);
+    public List<RequestDtoName> checkFriendRequest(Long userId) {
+        var friendRequests=friendRequestRepository.findByReceiverIdAndStatus(userId,RequestStatus.PENDING) ;
+        UserAccount user = userAccountRepository.findUserAccountById(userId);
+        if (user == null) {
+            throw new IllegalArgumentException("User with ID " + userId + " not found.");
+        }
+        var receivedRequest= user.getReceivedRequests();
+         return friendRequests.stream().map(friendRequest -> {
+                    RequestDtoName friendRequestDto = new RequestDtoName();
+                    friendRequestDto.setId(friendRequest.getId());
+                    friendRequestDto.setSenderId(friendRequest.getSender().getId());
+                    friendRequestDto.setSenderName(friendRequest.getSender().getUsername());
+                    friendRequestDto.setReceiverId(friendRequest.getReceiver().getId());
+                    return friendRequestDto;
+                }
+            ).collect(Collectors.toList());
+
     }
 
     public boolean checkFriendRequest(Long senderId, Long receiverId) {

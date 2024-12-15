@@ -44,15 +44,16 @@ export class FriendRequestComponent implements OnInit {
   handleRequest(request: any, action: 'accept' | 'decline') {
     const url = action === 'accept'
       ? `http://localhost:8080/friends/accept-request`
-      : `http://localhost:8080/friends/decline-request`;
+      : `http://localhost:8080/friends/reject-request`;
 
     // Extrahieren der receiverId aus der Anfrage
-    const receiverId = request.receiverId;
+
+    const senderId = request.senderId;
 
     const requestData = {
       id: request.id, // ID der Anfrage
-      senderId: this.userId, // Der Benutzer, der die Anfrage bearbeitet
-      receiverId: receiverId, // Der Empfänger der Anfrage
+      senderId: senderId, // Der Benutzer, der die Anfrage bearbeitet
+      receiverId: this.userId, // Der Empfänger der Anfrage
     };
 
     // Sende die Anfrage mit den Daten im Body

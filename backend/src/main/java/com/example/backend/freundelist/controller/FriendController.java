@@ -1,6 +1,7 @@
 package com.example.backend.freundelist.controller;
 import com.example.backend.freundelist.dto.FriendRequestDto;
 
+import com.example.backend.freundelist.dto.RequestDtoName;
 import com.example.backend.freundelist.entities.FriendRequest;
 import com.example.backend.freundelist.entities.RequestStatus;
 import com.example.backend.freundelist.service.FriendService;
@@ -48,16 +49,17 @@ public class FriendController {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", "Du kannst keine Freundschaftsanfrage an dich selbst schicken."));
         }
+        if (friendService.isFriendOf(senderId, receiverId)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Ihr seid bereits befreundet."));
+        }
 
         if (friendService.checkFriendRequest(senderId, receiverId)) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "Es besteht schon eine Freundschaftsanfrage."));
         }
 
-        if (friendService.isFriendOf(senderId, receiverId)) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Ihr seid bereits befreundet."));
-        }
+
 
         friendService.sendFriendRequest(new FriendRequestDto(0, senderId, receiverId));
 
@@ -85,8 +87,8 @@ public class FriendController {
     }
 
     @GetMapping("/requests/{userId}")
-    public ResponseEntity<List<FriendRequest>> getFriendRequests(@PathVariable Long userId) {
-        List<FriendRequest> friendRequests = friendService.checkFriendRequest(userId);
+    public ResponseEntity<List<RequestDtoName>> getFriendRequests(@PathVariable Long userId) {
+        List<RequestDtoName> friendRequests = friendService.checkFriendRequest(userId);
         return ResponseEntity.ok(friendRequests);
     }
 

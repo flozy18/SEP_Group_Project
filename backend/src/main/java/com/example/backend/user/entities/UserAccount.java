@@ -52,10 +52,10 @@ public abstract class UserAccount {
     private List<UserAccount> friends = new ArrayList<>();
 
     @OneToMany(mappedBy = "sender", cascade = CascadeType.ALL)
-    private Set<FriendRequest> sentRequests = new HashSet<>();
+    private List<FriendRequest> sentRequests = new ArrayList<>();
 
-    @OneToMany(mappedBy = "receiver", cascade = CascadeType.ALL)
-    private Set<FriendRequest> receivedRequests = new HashSet<>();
+    @OneToMany(mappedBy = "receiver", fetch = FetchType.EAGER)
+    private List<FriendRequest> receivedRequests = new ArrayList<>();
 
     private boolean isFriendListPublic;
 

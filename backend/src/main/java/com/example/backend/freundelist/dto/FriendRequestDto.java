@@ -11,4 +11,9 @@ public class FriendRequestDto {
     public long id;
     public long senderId;
     public long receiverId;
+
+    public FriendRequestDto() {
+
+    }
 }
+

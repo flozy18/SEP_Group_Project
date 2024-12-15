@@ -7,8 +7,7 @@
 
   <div *ngFor="let request of friendRequests" class="request-card">
     <div class="request-info">
-      <p><strong>Von:</strong> Benutzer #{{ request.senderId }}</p>
-      <p><strong>Für:</strong> Benutzer #{{ request.receiverId }}</p>
+      <p><strong>Von:</strong> Benutzer {{ request.senderName }}</p>
     </div>
 
     <div class="request-actions">

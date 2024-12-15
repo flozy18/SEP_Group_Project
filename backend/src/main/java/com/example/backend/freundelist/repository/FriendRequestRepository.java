@@ -16,6 +16,7 @@ import java.util.List;
 public interface FriendRequestRepository extends JpaRepository<FriendRequest, Long> {
     List<FriendRequest> findBySenderAndReceiver(UserAccount sender, UserAccount receiver);
     FriendRequest findById(long id);
+    List<FriendRequest> findByReceiverIdAndStatus(Long receiverId, RequestStatus status);
 
     FriendRequest findBySenderIdAndReceiverId(Long senderId, Long receiverId);
 
