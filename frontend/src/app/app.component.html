@@ -16,11 +16,16 @@
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
   <a routerLink="/Suche" class="nav-link">Suche</a>
   <a routerLink="/leaderboard/" class="nav-link">Leaderboard</a>
+  <a routerLink="/Chat" class="nav-link">Chat</a>
+  <a routerLink="/Freundesliste" class="nav-link">Freundesliste</a>
+  <a routerLink="/Requests" class="nav-link">Freundschaftsanfragen</a>
 </nav>
 
 <nav class="navbar" *ngIf="currentUserService.isLoggedIn() && currentUserService.isUserAdmin()">
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
   <a routerLink="/Suche" class="nav-link">Suche</a>
+  <a routerLink="/Chat" class="nav-link">Chat</a>
+  <a routerLink="/Freundesliste" class="nav-link">Freundesliste</a>
 </nav>
 
 <router-outlet></router-outlet>

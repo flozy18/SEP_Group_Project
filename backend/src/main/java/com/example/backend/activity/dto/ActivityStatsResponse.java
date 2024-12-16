@@ -25,3 +25,5 @@ public class ActivityStatsResponse {
     private double caloriesBurned;
 }
 
+
+

@@ -12,6 +12,8 @@ import { SelectGpxPointComponent } from "./select-gpx-point/select-gpx-point.com
 import { MapViewerComponent } from "./map/map";
 import { LeaderboardComponent } from "./leaderboard-component/leaderboard-component.component";
 import { DiagrammComponentComponent } from "./diagramm-component/diagramm-component.component";
+import { FriendListComponent } from "./Freundesliste/Freundesliste";
+import { FriendRequestComponent } from "./Freundschaftsanfragen/Freundschaftsanfragen";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -19,12 +21,17 @@ export const routes: Routes = [
   { path: 'registrierung', component: BenutzerRegistrierungComponent },
   { path: 'aktivitaet', component: AktivitaetComponent },
   { path: 'Benutzerprofil', component: UserComponent },
+  { path: 'profil/:userId', component: UserComponent },
   { path: 'GPX/:activityId', component: UploadGpxDataComponent },
   { path: 'Suche', component: UserSearchComponent },
-  { path: 'user-details/:userId', component: UserDetailsComponent },
   { path: 'gpx-point-selection/:activityName/:activityId', component: SelectGpxPointComponent },
   { path: 'gpx-point-photo-upload/:gpxPointId', component: GpxPointPhotoUploadComponent },
   { path: 'map/:activityId', component: MapViewerComponent },
   { path: 'leaderboard', component: LeaderboardComponent },
-  { path: 'diagramm/:activityId',component:DiagrammComponentComponent}
+  { path: 'diagramm/:activityId',component:DiagrammComponentComponent},
+  { path: 'Chat', component: ChatComponent },
+  { path: 'user-details/:userId', component: UserDetailsComponent },
+  { path: 'Freundesliste', component: FriendListComponent },
+  { path: 'Requests', component: FriendRequestComponent }
+
 ];

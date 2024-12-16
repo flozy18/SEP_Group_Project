@@ -7,6 +7,7 @@ import {CurrentUserService} from "./current-user-service/current-user.service";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
 import {HttpClient} from "@angular/common/http";
+import {ChatModule} from "./chat/chat.module";
 //import { MapViewerComponent } from "./map/map";
 
 @Component({
@@ -23,6 +24,7 @@ import {HttpClient} from "@angular/common/http";
     RouterModule,
     FormsModule,
     CommonModule,
+    ChatModule
   ]
 })
 

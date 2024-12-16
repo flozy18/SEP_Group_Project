@@ -1,9 +1,6 @@
 package com.example.backend.user.services;
 
-import com.example.backend.user.dto.LoginRequest;
-import com.example.backend.user.dto.RegistrationRequest;
-import com.example.backend.user.dto.TwoFactorRequest;
-import com.example.backend.user.dto.CurrentUserInformationDTO;
+import com.example.backend.user.dto.*;
 import com.example.backend.user.entities.AdminUser;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
@@ -158,9 +155,11 @@ public class UserAccountService {
         return new CurrentUserInformationDTO(userAccount.getId(), role);
     }
 
-    public void logoutUser(Long userId) {
-        UserAccount userAccount = this.userAccountRepository.findUserAccountById(userId);
-        userAccount.setStatus(Status.OFFLINE);
+    public void changeListStatus(IsFriendListRequest isFriendListRequest) {
+        UserAccount userAccount=userAccountRepository.findUserAccountById(isFriendListRequest.getUserId());
+        userAccount.setFriendListPublic(isFriendListRequest.isFriendList());
         userAccountRepository.save(userAccount);
+
     }
+
 }

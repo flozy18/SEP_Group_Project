@@ -1,23 +1,27 @@
 package com.example.backend.user.controllers;
 
-
 import com.example.backend.user.dto.*;
 import com.example.backend.user.services.UserAccountService;
+import com.example.backend.user.services.UserProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/user")
 @CrossOrigin(origins ="http://localhost:4200")
 public class UserAccountController {
     private final UserAccountService userAccountService;
+    private final UserProfileService userProfileService;
 
     @Autowired
-    public UserAccountController(UserAccountService userAccountService) {
+    public UserAccountController(UserAccountService userAccountService, UserProfileService userProfileService) {
         this.userAccountService = userAccountService;
+        this.userProfileService = userProfileService;
     }
 
     //zum testen des controllers mit GET
@@ -73,18 +77,16 @@ public class UserAccountController {
         }
     }
 
+
     @GetMapping("/information/{username}")
     public CurrentUserInformationDTO getUser(@PathVariable String username) {
         return userAccountService.getUserInformation(username);
     }
 
-    @PostMapping("/logout/{userId}")
-    public ResponseEntity<?> logoutUser(@PathVariable Long userId) {
-        try {
-            this.userAccountService.logoutUser(userId);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+    @PostMapping("/friend/listchange")
+    public String listChange(@RequestBody IsFriendListRequest isFriendListRequest) {
+        userAccountService.changeListStatus(isFriendListRequest);
+        return "success";
     }
+
 }

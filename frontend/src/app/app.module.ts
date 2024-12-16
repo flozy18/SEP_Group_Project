@@ -12,6 +12,8 @@ import { LoginModule } from "./login-service/login.module";
 import { LoginService } from "./login-service/login.service";
 import { ZweifaktorService } from "./zweifaktor-service/zweifaktor.service";
 import { ZweifaktorModule } from "./zweifaktor-service/zweifaktor.module";
+import { ChatService } from "./chat/chat.service";
+import { ChatModule } from "./chat/chat.module";
 import { CurrentUserService } from "./current-user-service/current-user.service";
 import { MapViewerComponent } from "./map/map";
 import { LeaderboardComponent } from "./leaderboard-component/leaderboard-component.component";
@@ -34,8 +36,9 @@ import { DiagrammComponentComponent } from "./diagramm-component/diagramm-compon
     MapViewerComponent,
     LeaderboardComponent,
     DiagrammComponentComponent,
+    ChatModule,
   ],
-  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService],
+  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService, ChatService],
   exports: [
   ],
   bootstrap: []

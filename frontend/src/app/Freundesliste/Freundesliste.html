@@ -1,0 +1,37 @@
+<h1>Freundesliste</h1>
+<div class="search-container">
+  <!-- Eingabefeld für die Suche -->
+  <input #searchInput type="text" placeholder="Benutzer suchen..." [(ngModel)]="searchTerm" />
+
+  <!-- Button für die Suche -->
+  <button #searchButton (click)="filteredList()">Suche</button>
+</div>
+
+<!-- Benutzerliste -->
+<h3 class="user-list-heading">Benutzerliste</h3>
+<ul class="user-list">
+  <li *ngFor="let user of liste" class="user-list-item">
+    <span>{{ user.username }}</span>
+    <!-- Button zum Auswählen des Benutzers -->
+    <button (click)="onItemClick(user.id)">Freundschaftsanfrage senden</button>
+  </li>
+</ul>
+
+<h2>Freundesliste:</h2>
+<div>
+  <h2>Freundesliste: <span id="status">{{ friendListStatus ? 'Öffentlich' : 'Privat' }}</span></h2>
+  <label class="switch">
+    <input type="checkbox" [(ngModel)]="friendListStatus" (change)="toggleListStatus()">
+    <span class="slider"></span>
+  </label>
+</div>
+<ul id="friendList" class="friend-list">
+  <li *ngFor="let user of freundesListe" class="friend-list-item">
+    <a [routerLink]="['/profil', user.id]">
+      <span>{{ user.username }}</span>
+    </a>
+  </li>
+</ul>
+
+
+
