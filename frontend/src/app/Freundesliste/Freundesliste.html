@@ -30,6 +30,8 @@
     <a [routerLink]="['/profil', user.id]">
       <span>{{ user.username }}</span>
     </a>
+      <button (click)="onClickDelete(user.id)">Freundschaft beenden</button>
+
   </li>
 </ul>
 
