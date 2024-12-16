@@ -58,7 +58,7 @@ export class ChatComponent implements OnInit {
   }
 
   openWebSocketMessageReceiver() {
-    this.webSocketService.getMessages().subscribe((msg) => {
+    this.webSocketService.getMessage().subscribe((msg) => {
       console.log('Message received', msg.action, msg.chatId, msg.senderId)
       if(msg.chatId == this.currentChatId) {
         this.loadChats();

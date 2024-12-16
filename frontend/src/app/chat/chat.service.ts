@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
-import { HttpClient } from '@angular/common/http';  // Importiere HttpClient
-import { WebSocketService } from './websocket.service';// Behalte WebSocket-Service bei
+import { HttpClient } from '@angular/common/http';
+import { WebSocketService } from './websocket.service';
 import { tap} from "rxjs/operators";
 import { catchError} from "rxjs/operators";
 import { CurrentUserService} from "../current-user-service/current-user.service";
@@ -13,7 +13,7 @@ interface Message {
   chatId: string;
   timestamp: Date;
   read: boolean;
-  readBy: number[]; // IDs der Benutzer, die die Nachricht gelesen haben
+  readBy: number[];
 }
 
 interface Chat {
@@ -35,7 +35,7 @@ interface Friend {
 export class ChatService {
   private chats: Chat[] = [];
 
-  private apiUrl = 'http://localhost:8080/chats'; // Deine Backend-API-URL
+  private apiUrl = 'http://localhost:8080/chats';
   private apiUrlFriends = 'http://localhost:8080/friends';
 
   private messageStream = new Subject<Message>();
@@ -47,7 +47,7 @@ export class ChatService {
   // WebSocket initialisieren und Nachrichten empfangen
   private initWebSocket(): void {
     this.webSocketService.connect();
-    this.webSocketService.messages$.subscribe((message: Message) => {
+    this.webSocketService.getMessage().subscribe((message: Message) => {
       this.handleIncomingMessage(message);
     });
   }
@@ -94,14 +94,14 @@ export class ChatService {
 
     // Speichern der Nachricht im Backend und direkt zurückgeben
     return this.sendMessageToBackend(chatId, message as Message).pipe(
-      tap((savedMessage) => {
-        // Nachricht über WebSocket an alle Teilnehmer senden
-        this.messageStream.next(savedMessage); // Benachrichtige Abonnenten
-      }),
-      catchError((error) => {
-        console.error('Fehler beim Senden der Nachricht:', error);
-        throw error; // Fehler weiterleiten
-      })
+        tap((savedMessage) => {
+          // Nachricht über WebSocket an alle Teilnehmer senden
+          this.messageStream.next(savedMessage); // Benachrichtige Abonnenten
+        }),
+        catchError((error) => {
+          console.error('Fehler beim Senden der Nachricht:', error);
+          throw error; // Fehler weiterleiten
+        })
     );
   }
 
@@ -127,17 +127,17 @@ export class ChatService {
   deleteMessage(chatId: string, messageId: string): Observable<void> {
     const url = `${this.apiUrl}/${chatId}/messages/${messageId}`;
     return this.http.delete<void>(url).pipe(
-      tap(() => {
-        const chat = this.chats.find((c) => c.id === chatId);
-        if (chat) {
-          // Entfernen der Nachricht aus der lokalen Liste
-          chat.messages = chat.messages.filter((msg) => msg.id !== messageId);
-        }
-      }),
-      catchError((error) => {
-        console.error('Fehler beim Löschen der Nachricht:', error);
-        throw error; // Fehler weiterleiten
-      })
+        tap(() => {
+          const chat = this.chats.find((c) => c.id === chatId);
+          if (chat) {
+            // Entfernen der Nachricht aus der lokalen Liste
+            chat.messages = chat.messages.filter((msg) => msg.id !== messageId);
+          }
+        }),
+        catchError((error) => {
+          console.error('Fehler beim Löschen der Nachricht:', error);
+          throw error; // Fehler weiterleiten
+        })
     );
   }
 
@@ -148,3 +148,4 @@ export class ChatService {
     return this.http.put<void>(url, null, {params: {userId: userId.toString()}});  // Übergabe von userId als RequestParam
   }
 }
+

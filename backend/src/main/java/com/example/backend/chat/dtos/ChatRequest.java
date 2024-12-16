@@ -1,6 +1,5 @@
 package com.example.backend.chat.dtos;
 
-import com.example.backend.chat.ChatType;
 import lombok.Data;
 
 import java.util.List;
