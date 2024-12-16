@@ -24,21 +24,20 @@ export class PublicFriendListComponent implements OnInit {
   USER_API_URL = 'http://localhost:8080/user';
 
   constructor(
-    private activatedRoute: ActivatedRoute,
-    private http: HttpClient
+      private activatedRoute: ActivatedRoute,
+      private http: HttpClient
   ) { }
 
   ngOnInit(): void {
-    // Verwenden von paramMap, um die URL-Parameter zu extrahieren
     this.activatedRoute.paramMap.subscribe(params => {
       const userIdParam = params.get('userId');
       const friendIdParam = params.get('friendId');
 
-      // Überprüfe, ob die Parameter vorhanden sind
       if (userIdParam && friendIdParam) {
-        this.userId = +userIdParam;  // Konvertiere den Wert in eine Zahl
-        this.friendId = +friendIdParam;  // Konvertiere den Wert in eine Zahl
-        this.loadFriendsFriendList(); // Zugriffskontrolle durchführen
+        this.userId = +userIdParam;
+        this.friendId = +friendIdParam;
+        this.isPublic = true; // Testweise Zugriff gewähren
+        this.loadFriendsFriendList();
       } else {
         console.error("userId oder friendId fehlt im URL-Pfad");
       }
@@ -49,10 +48,19 @@ export class PublicFriendListComponent implements OnInit {
   loadFriendsFriendList(): void {
     if (this.friendId !== null) {
       this.http.get<any[]>(`${this.FRIENDLIST_API_URL}/getFriendList/${this.userId}/${this.friendId}`)
-        .subscribe(response => {
-          this.friendList = response;
-        });
+          .subscribe(response => {
+            console.log("API Response:", response);
+            this.friendList = response;
+
+            // Debug-Ausgabe
+            console.log("isPublic:", this.isPublic);    // Gibt den Wert von isPublic aus
+            console.log("isAdmin:", this.isAdmin);      // Gibt den Wert von isAdmin aus
+            console.log("friendList:", this.friendList); // Gibt die API-Daten aus
+          }, error => {
+            console.error("Fehler beim Laden der Freundesliste:", error);
+          });
+    } else {
+      console.error("friendId ist null.");
     }
   }
 }
-
