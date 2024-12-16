@@ -81,6 +81,7 @@ export class FriendListComponent implements OnInit {
     this.addSearchButtonEventListener();
     this.addUserListEventListener();
     this.listFriends(); // lädt die Freundesliste
+    this.loadFriendListStatus();
   }
 
   loadUserProfile(): void {
@@ -195,6 +196,18 @@ deleteFriend(deletedUserId: number){
     this.http.get(this.myFriendListUrl + `/${this.userId}/${this.userId}`).subscribe((data) => {
       this.freundesListe = data;
     });
+  }
+
+  loadFriendListStatus(): void {
+    // API-Aufruf, um den Status der Freundesliste abzurufen
+    this.http.get<boolean>(`http://localhost:8080/user/friendlist/status/${this.userId}`).subscribe(
+      (data) => {
+        this.friendListStatus = data;  // Setzt den Wert für den Status
+      },
+      (error) => {
+        console.error('Error loading friend list status:', error);
+      }
+    );
   }
 
   // Diese Methode wird aufgerufen, wenn der Toggle geändert wird

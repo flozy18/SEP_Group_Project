@@ -21,7 +21,13 @@
 <div>
   <h2>Freundesliste: <span id="status">{{ friendListStatus ? 'Öffentlich' : 'Privat' }}</span></h2>
   <label class="switch">
-    <input type="checkbox" [(ngModel)]="friendListStatus" (change)="toggleListStatus()">
+    <input
+      type="checkbox"
+      id="friendListCheckbox"
+      [(ngModel)]="friendListStatus"
+      (change)="toggleListStatus()"
+      [checked]="friendListStatus"
+    />
     <span class="slider"></span>
   </label>
 </div>
