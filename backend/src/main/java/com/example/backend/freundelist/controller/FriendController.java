@@ -132,4 +132,10 @@ public class FriendController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Der Benutzer ist nicht Ihr Freund");
         }
     }
+    @GetMapping("/status/{userId}")
+    public ResponseEntity<String> getFriendlistStatus(@PathVariable Long userId) {
+        boolean isPublic = friendService.isFriendListPublic(userId);
+        String status = isPublic ? "public" : "private";
+        return ResponseEntity.ok(status);
+    }
 }
