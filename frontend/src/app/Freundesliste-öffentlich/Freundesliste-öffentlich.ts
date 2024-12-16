@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   templateUrl: 'Freundesliste-öffentlich.html',
   imports: [CommonModule],
-  styleUrls: ['Freundesliste-öffentlich.scss']
+  styleUrls: ['Freundesliste-öffentlich.css']
 })
 export class PublicFriendListComponent implements OnInit {
 
@@ -55,3 +55,4 @@ export class PublicFriendListComponent implements OnInit {
     }
   }
 }
+

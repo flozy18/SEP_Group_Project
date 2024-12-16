@@ -15,6 +15,7 @@ import { DiagrammComponentComponent } from "./diagramm-component/diagramm-compon
 import { FriendListComponent } from "./Freundesliste/Freundesliste";
 import { FriendRequestComponent } from "./Freundschaftsanfragen/Freundschaftsanfragen";
 import {ChatComponent} from "./chat/chat.component";
+import { PublicFriendListComponent} from "./Freundesliste-öffentlich/Freundesliste-öffentlich";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -33,6 +34,8 @@ export const routes: Routes = [
   { path: 'Chat', component: ChatComponent },
   { path: 'user-details/:userId', component: UserDetailsComponent },
   { path: 'Freundesliste', component: FriendListComponent },
-  { path: 'Requests', component: FriendRequestComponent }
+  { path: 'Requests', component: FriendRequestComponent },
+  { path: 'friendlist', component: FriendListComponent},
+  { path: 'public-friendlist/:userId/:friendId', component: PublicFriendListComponent},
 
 ];
