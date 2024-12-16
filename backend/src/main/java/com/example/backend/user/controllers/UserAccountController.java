@@ -16,12 +16,10 @@ import java.util.List;
 @CrossOrigin(origins ="http://localhost:4200")
 public class UserAccountController {
     private final UserAccountService userAccountService;
-    private final UserProfileService userProfileService;
 
     @Autowired
-    public UserAccountController(UserAccountService userAccountService, UserProfileService userProfileService) {
+    public UserAccountController(UserAccountService userAccountService ) {
         this.userAccountService = userAccountService;
-        this.userProfileService = userProfileService;
     }
 
     //zum testen des controllers mit GET

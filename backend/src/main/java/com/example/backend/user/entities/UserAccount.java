@@ -58,6 +58,4 @@ public abstract class UserAccount {
     private List<FriendRequest> receivedRequests = new ArrayList<>();
 
     private boolean isFriendListPublic;
-
-
 }

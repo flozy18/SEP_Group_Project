@@ -85,6 +85,7 @@ public class UserAccountService {
                 regularUser.setWeight(registrationRequest.getWeight());
                 regularUser.setHeight(registrationRequest.getHeight());
                 regularUser.setBirthday(registrationRequest.getBirthday());
+                regularUser.setFriendListPublic(true);
                 // Profilbild hinzufügen (falls vorhanden)
                 if (profilePicture != null && !profilePicture.isEmpty()) {
                     regularUser.setProfilePicture(profilePicture.getBytes());
@@ -121,6 +122,7 @@ public class UserAccountService {
                 adminUser.setPassword(registrationRequest.getPassword());
                 adminUser.setEmail(registrationRequest.getEmail());
                 adminUser.setRole(registrationRequest.getRole());
+                adminUser.setFriendListPublic(true);
 
                 // Profilbild hinzufügen (falls vorhanden)
                 if (profilePicture != null && !profilePicture.isEmpty()) {

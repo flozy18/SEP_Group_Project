@@ -338,7 +338,10 @@ export class UserComponent implements OnInit {
 
   searchActivity(search: string) {
     const userId = this.currentUserService.getUserId();
-    const url= `${this.apiUrl}/${userId}/findActivity/${search}`;
+    if(search.trim().length <= 0) {
+      search = '';
+    }
+    const url= `${this.apiUrl}/${userId}/findActivity/${search.trim()}`;
     this.http.get<any[]>(url).subscribe(
       (data) =>{
         this.filteredActivities = this.mapActivities(data);
