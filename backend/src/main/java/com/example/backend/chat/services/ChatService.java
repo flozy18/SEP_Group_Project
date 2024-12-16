@@ -64,10 +64,8 @@ public class ChatService {
         chat.setParticipants(participants);
 
         // Dynamischer Name für Einzelchat
-        if (chat.getType() == ChatType.SINGLE && participants.size() == 2) {
-            UserAccount creator = participants.get(0); // Erster Teilnehmer
-            UserAccount otherParticipant = participants.get(1).equals(creator) ? participants.get(0) : participants.get(1);
-            chat.setName("Einzelchat mit " + otherParticipant.getUsername());
+        if (chat.getType() == ChatType.SINGLE) {
+            chat.setName(chatRequest.getName());
         } else {
             // Standardname für Gruppenchats
             chat.setName(chatRequest.getName());
@@ -127,17 +125,16 @@ public class ChatService {
     }
 
     @Transactional
-    public void markMessageAsRead(Long messageId) {
+    public void markMessageAsRead(Long messageId, Long userId) {
         Message message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
 
-        // Wenn die Nachricht noch nicht gelesen wurde, setze das `read`-Flag auf true
-        if (!message.isRead()) {
-            message.setRead(true);
+        // Nachricht als gelesen markieren
+        if (!message.getReadBy().contains(userId)) {
+            message.getReadBy().add(userId); // Benutzer-ID hinzufügen
+            message.setRead(true); // Allgemeiner gelesen-Status
             messageRepository.save(message);
         }
     }
-
-
 
 }

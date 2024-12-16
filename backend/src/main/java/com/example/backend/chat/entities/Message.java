@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Data
@@ -29,5 +31,8 @@ public class Message {
     private LocalDateTime timestamp;
 
     private boolean read;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<Long> readBy = new ArrayList<>(); // Liste der IDs der Benutzer, die die Nachricht gelesen haben
 
 }

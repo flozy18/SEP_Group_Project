@@ -9,27 +9,50 @@
 
       <p></p>
 
-      <!-- Optionen für neuen Chat -->
+      <!-- Optionen für neuen Einzelchat -->
       <div>
-        <button class="new-chat-btn" (click)="showSingleChatOptions = !showSingleChatOptions">+ Neuer Einzel Chat</button>
-        <div *ngIf="showSingleChatOptions">
-          <label for="friend-select">Freund auswählen:</label>
-          <select [(ngModel)]="selectedFriendId" id="friend-select">
-            <option *ngFor="let friend of friends" [value]="friend.id">
-              {{ friend.username }}
-            </option>
-          </select>
-          <button (click)="createChatWithFriend()">Chat erstellen</button>
-          <p></p>
+        <button class="new-chat-btn" (click)="toggleSingleChatPopup()">+ Neuer Einzel Chat</button>
+
+        <!-- Modal für Einzelchat -->
+        <div class="modal-backdrop" *ngIf="showSingleChatPopup">
+          <div class="modal">
+            <h3>Einzelchat erstellen</h3>
+            <p>Wählen Sie einen Freund aus, mit dem Sie chatten möchten:</p>
+
+            <!-- Dropdown-Auswahl für Freund -->
+            <div class="dropdown-container">
+              <label for="friend-select">Freund auswählen:</label>
+              <select [(ngModel)]="selectedFriendId" id="friend-select">
+                <option *ngFor="let friend of friends" [value]="friend.id">
+                  {{ friend.username }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Aktionstasten -->
+            <div class="modal-actions">
+              <button (click)="createChatWithFriend()">Erstellen</button>
+              <button (click)="toggleSingleChatPopup()">Abbrechen</button>
+            </div>
+          </div>
         </div>
       </div>
 
+
+      <!-- Gruppenchat erstellen -->
       <div>
-        <button class="new-chat-btn" (click)="showGroupChatOptions = !showGroupChatOptions">+ Neuer Gruppen Chat</button>
-        <div *ngIf="showGroupChatOptions">
-          <label>Freunde auswählen:</label>
+        <button class="new-chat-btn" (click)="openGroupChatModal()">+ Neuer Gruppen Chat</button>
+      </div>
+
+      <!-- Modal für Gruppenchat -->
+      <div class="modal-backdrop" *ngIf="showGroupChatPopup">
+        <div class="modal">
+          <h3>Gruppenchat erstellen</h3>
+          <p *ngIf="groupChatError" class="error">{{ groupChatError }}</p> <!-- Fehlernachricht -->
+          <p>Wählen Sie mindestens zwei Freunde aus, um einen Gruppenchat zu erstellen:</p>
+
+          <!-- Checkbox-Auswahl für Freunde -->
           <div class="friends-list">
-            <!-- Liste der Freunde mit Checkboxen -->
             <div *ngFor="let friend of friends">
               <label>
                 <input
@@ -41,11 +64,17 @@
               </label>
             </div>
           </div>
-          <button (click)="createGroupChat()">Gruppenchat erstellen</button>
-          <p></p>
+
+          <!-- Fehlermeldung -->
+          <p *ngIf="groupChatError" class="error">{{ groupChatError }}</p>
+
+          <!-- Aktionstasten -->
+          <div class="modal-actions">
+            <button (click)="createGroupChat()">Erstellen</button>
+            <button (click)="closeGroupChatModal()">Abbrechen</button>
+          </div>
         </div>
       </div>
-
 
       <span></span>
 
@@ -66,7 +95,7 @@
     <!-- Main Chat Section -->
     <div class="chat-main" *ngIf="currentChatId">
       <div class="chat-header">
-        <h3>Chat</h3>
+        <h3>{{ currentChatPartner }}</h3> <!-- Hier wird der Chatname angezeigt -->
       </div>
 
       <div class="chat-messages">
@@ -86,8 +115,8 @@
           <span class="timestamp">{{ message.timestamp | date: 'shortTime' }}</span>
 
           <!-- Häkchen nur für gesendete Nachrichten -->
-          <span *ngIf="message.sender === userId && message.read" class="read"></span>
-          <span *ngIf="message.sender === userId && !message.read" class="unread"></span>
+          <span *ngIf="message.sender === userId && hasChatPartnerReadMessage(message)" class="read"></span>
+          <span *ngIf="message.sender === userId && !hasChatPartnerReadMessage(message)" class="unread"></span>
 
           <!-- Bearbeiten und Löschen -->
           <button *ngIf="message.sender === userId && !message.read" (click)="deleteMessage(message.id)" class="delete-btn">

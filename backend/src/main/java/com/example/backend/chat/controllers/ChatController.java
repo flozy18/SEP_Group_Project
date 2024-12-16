@@ -46,7 +46,6 @@ public class ChatController {
         // ChatDto mit dem aktuellen Benutzer erstellen
         ChatDto chatDto = new ChatDto(chat, user);
 
-        System.out.println(chatDto); // Debug-Ausgabe
         return ResponseEntity.ok(chatDto);
     }
 
@@ -85,8 +84,10 @@ public class ChatController {
     }
 
     @PutMapping("/{chatId}/messages/{messageId}/read")
-    public ResponseEntity<Void> markMessageAsRead(@PathVariable Long messageId) {
-        chatService.markMessageAsRead(messageId);
+    public ResponseEntity<Void> markMessageAsRead( @PathVariable Long chatId,
+                                                   @PathVariable Long messageId,
+                                                   @RequestParam Long userId) {
+        chatService.markMessageAsRead(messageId, userId);
         return ResponseEntity.noContent().build();
     }
 

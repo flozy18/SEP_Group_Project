@@ -13,6 +13,7 @@ interface Message {
   chatId: string;
   timestamp: Date;
   read: boolean;
+  readBy: number[]; // IDs der Benutzer, die die Nachricht gelesen haben
 }
 
 interface Chat {
