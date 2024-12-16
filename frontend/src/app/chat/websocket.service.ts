@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
-import { Subject } from 'rxjs';
+import { filter, Subject } from 'rxjs';
 import { catchError, retry, switchMap } from 'rxjs/operators';
 import { Observable} from "rxjs";
 
@@ -35,14 +35,23 @@ export class WebSocketService {
             this.reconnectAttempts = 0; // Rücksetzversuche zurücksetzen
           },
         },
+        deserializer: (msg) => {
+          try {
+            return JSON.parse(msg.data); // Nachricht als JSON parsen
+          } catch (error) {
+            console.error('Ungültige JSON-Nachricht empfangen:', msg.data, error);
+            return null; // `null` zurückgeben bei ungültigen Daten
+          }
+        },
       });
 
       this.socket$.pipe(
         retry({ count: this.maxReconnectAttempts, delay: 2000 }), // Versuche maximal 5 Mal zu verbinden
         catchError((err) => {
           console.error('WebSocket Fehler:', err);
-          return [];
-        })
+          return []; // Keine Verarbeitung bei Fehler
+        }),
+        filter((message) => message !== null)
       ).subscribe(
         (message) => {
           this.messagesSubject$.next(message); // Weiterleitung der Nachrichten

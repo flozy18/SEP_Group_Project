@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ChatService } from './chat.service';
 import { CurrentUserService} from "../current-user-service/current-user.service";
 import { HttpErrorResponse} from "@angular/common/http";
+import { WebSocketService } from "./websocket.service";
 
 interface Message {
   id: string;
@@ -33,7 +34,7 @@ interface Friend {
   styleUrls: ['./chat.component.scss'],
 })
 
-export class ChatComponent {
+export class ChatComponent implements OnInit {
   currentChatId: string | null = null;
   newMessage = '';
   chats: Chat[] = []; // Typdeklaration: Liste von Chats
@@ -44,7 +45,7 @@ export class ChatComponent {
   selectedFriendId: number | null = null; // Der ausgewählte Freund
   selectedFriendIds: number[] = []; // Für Mehrfachauswahl der Freunde
 
-  constructor(private chatService: ChatService, private currentUserService: CurrentUserService) {
+  constructor(private chatService: ChatService, private currentUserService: CurrentUserService, private webSocketService: WebSocketService) {
   }
 
   ngOnInit(): void {
@@ -52,7 +53,17 @@ export class ChatComponent {
     this.loadFriendList();
     this.subscribeToMessages();
     console.log("Current User:" + this.userId);
+    this.openWebSocketMessageReceiver();
 
+  }
+
+  openWebSocketMessageReceiver() {
+    this.webSocketService.getMessages().subscribe((msg) => {
+      console.log('Message received', msg.action, msg.chatId, msg.senderId)
+      if(msg.chatId == this.currentChatId) {
+        this.loadChats();
+      }
+    });
   }
 
   // Abonniere den Stream der Nachrichten
@@ -288,6 +299,14 @@ export class ChatComponent {
         (error) => {
           console.error('Fehler beim Senden der Nachricht:', error);
         }
+      );
+
+      this.webSocketService.sendMessage(
+        JSON.stringify({
+          action: 'reloadMessages',
+          senderId: this.userId.toString(),
+          chatId: this.currentChatId.toString(),
+        })
       );
     }
   }
