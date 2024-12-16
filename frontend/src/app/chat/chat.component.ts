@@ -39,7 +39,7 @@ export class ChatComponent {
   chats: Chat[] = []; // Typdeklaration: Liste von Chats
   messages: Message[] = []; // Typdeklaration: Liste von Nachrichten
   filteredChats: Chat[] = []; // Typdeklaration: Gefilterte Chats
-  userId = this.currentUserService.getUserId()// Typdeklaration für den Chat-Typ
+  userId = <number> this.currentUserService.getUserId();
   friends: Friend[] = [];
   selectedFriendId: number | null = null; // Der ausgewählte Freund
   selectedFriendIds: number[] = []; // Für Mehrfachauswahl der Freunde
@@ -62,6 +62,8 @@ export class ChatComponent {
         const chat = this.chats.find((c) => c.id === message.chatId);
 
         if (chat) {
+          chat.messages.push(message);
+          console.log(this.currentChatId)
           // Aktualisiere die Nachrichtenliste des aktiven Chats
           if (this.currentChatId === message.chatId) {
             this.messages.push(message);

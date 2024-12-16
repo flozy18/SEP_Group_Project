@@ -144,7 +144,7 @@ export class ChatService {
   // Nachricht als gelesen markieren
   markMessageAsRead(chatId: string, messageId: string): Observable<void> {
     const url = `${this.apiUrl}/${chatId}/messages/${messageId}/read`;
-    const userId = this.currentUserService.getUserId();  // Benutzer-ID abrufen
+    const userId = <number> this.currentUserService.getUserId();  // Benutzer-ID abrufen
     return this.http.put<void>(url, null, {params: {userId: userId.toString()}});  // Übergabe von userId als RequestParam
   }
 }

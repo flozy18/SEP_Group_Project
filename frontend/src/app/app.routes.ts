@@ -14,6 +14,7 @@ import { LeaderboardComponent } from "./leaderboard-component/leaderboard-compon
 import { DiagrammComponentComponent } from "./diagramm-component/diagramm-component.component";
 import { FriendListComponent } from "./Freundesliste/Freundesliste";
 import { FriendRequestComponent } from "./Freundschaftsanfragen/Freundschaftsanfragen";
+import {ChatComponent} from "./chat/chat.component";
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },

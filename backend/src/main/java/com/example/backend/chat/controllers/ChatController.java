@@ -49,8 +49,6 @@ public class ChatController {
         return ResponseEntity.ok(chatDto);
     }
 
-
-
     // Nachrichten eines Chats abrufen
     @GetMapping("/{chatId}/messages")
     public ResponseEntity<List<Message>> getMessagesByChatId(@PathVariable Long chatId) {
