@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from "@angular/forms";
 import {Router, RouterLink} from "@angular/router";
 import { CurrentUserService } from "../current-user-service/current-user.service";
+import { HttpErrorResponse } from '@angular/common/http';
+
 
 export interface UserProfileSimpleResponse {
   id: number;
@@ -54,6 +56,7 @@ export class FriendListComponent implements OnInit {
   sendRequestUrl = 'http://localhost:8080/friends/send-request';
   myFriendListUrl = 'http://localhost:8080/friends/getFriendList';
   changeListStatusUrl = 'http://localhost:8080/user/friend/listchange';
+  deleteFriendUrl = 'http://localhost:8080/friends/delete-friend';
   searchTerm = '';
   liste: UserProfileSimpleResponse[] = [];
   freundesListe: any | undefined = undefined;
@@ -78,6 +81,7 @@ export class FriendListComponent implements OnInit {
     this.addSearchButtonEventListener();
     this.addUserListEventListener();
     this.listFriends(); // lädt die Freundesliste
+    this.loadFriendListStatus();
   }
 
   loadUserProfile(): void {
@@ -146,9 +150,11 @@ export class FriendListComponent implements OnInit {
         if (data.error) {
           // Fehlerbehandlung, wenn eine Fehlermeldung im JSON enthalten ist
           console.error(data.error);
+          alert(data.error.message);
         } else {
           // Erfolgsnachricht
           console.log(data.message);
+          alert(data.message);
         }
       })
       .catch((error) => {
@@ -156,12 +162,56 @@ export class FriendListComponent implements OnInit {
       });
   }
 
+  onClickDelete(userId: number):void{
+    if (!userId) {
+      console.error('Cant get FriendId');
+      return;
+    }
+    this.deleteFriend(userId);
+
+}
+  deleteFriend(deletedUserId: number) {
+    const requestBody = {
+      senderId: this.userId,
+      receiverId: deletedUserId, // Korrekte Schreibweise
+    };
+
+    this.http.delete(this.deleteFriendUrl, {
+      body: requestBody, // Body für DELETE-Methoden
+      headers: { 'Content-Type': 'application/json' },
+    }).subscribe(
+      (response: any) => {
+        console.log('Friend has been deleted successfully');
+        alert(response?.message || 'Erfolgreich gelöscht!');
+        this.listFriends(); // Aktualisiere die Freundesliste
+      },
+      (error) => {
+        console.error('Failed to delete friend:', error);
+        alert(error?.message || error?.statusText || 'Ein unbekannter Fehler ist aufgetreten');
+      }
+    );
+  }
+
+
+
 
 
   listFriends() {
     this.http.get(this.myFriendListUrl + `/${this.userId}/${this.userId}`).subscribe((data) => {
       this.freundesListe = data;
     });
+  }
+
+  loadFriendListStatus(): void {
+    // API-Aufruf, um den Status der Freundesliste abzurufen
+    this.http.get<boolean>(`http://localhost:8080/user/friendlist/status/${this.userId}`).subscribe(
+      (data) => {
+        this.friendListStatus = data;  // Setzt den Wert für den Status
+      },
+      (error) => {
+        console.error('Error loading friend list status:', error);
+      }
+    );
   }
 
   // Diese Methode wird aufgerufen, wenn der Toggle geändert wird
@@ -178,11 +228,13 @@ export class FriendListComponent implements OnInit {
     };
 
     this.http.post(this.changeListStatusUrl, requestBody).subscribe(
-      (response) => {
+      (response:any) => {
         console.log('List status updated successfully');
+        alert(response.message);
       },
       (error) => {
         console.error('Failed to update list status:', error);
+        alert(error.message);
       }
     );
   }

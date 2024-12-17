@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -69,21 +70,31 @@ public class FriendController {
 
 
     @PostMapping("/accept-request")
-    public ResponseEntity<String> acceptFriendRequest(@RequestBody FriendRequestDto friendRequestDto) {
+    public ResponseEntity<Map<String, String>> acceptFriendRequest(@RequestBody FriendRequestDto friendRequestDto) {
         friendService.addFriend(friendRequestDto);
-        return ResponseEntity.ok("Friend request accepted successfully.");
+
+        // JSON-Antwort erstellen
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Friend request accepted successfully.");
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/reject-request")
-    public ResponseEntity<String> rejectFriendRequest(@RequestBody FriendRequestDto friendRequestDto) {
+    public ResponseEntity<Map<String, String>> rejectFriendRequest(@RequestBody FriendRequestDto friendRequestDto) {
         friendService.rejectFriend(friendRequestDto);
-        return ResponseEntity.ok("Friend request rejected successfully.");
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Friend request rejected successfully.");
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/delete-friend")
-    public ResponseEntity<String> deleteFriend(@RequestBody FriendRequestDto friendRequestDto) {
+    public ResponseEntity<Map<String, String>> deleteFriend(@RequestBody FriendRequestDto friendRequestDto) {
         friendService.deleteFriend(friendRequestDto);
-        return ResponseEntity.ok("Friend deleted successfully.");
+
+        // JSON-Antwort zurückgeben
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Friend deleted successfully.");
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/requests/{userId}")
