@@ -11,7 +11,6 @@ interface Message {
   text: string;
   sender: number;
   chatId: string;
-  timestamp: Date;
   read: boolean;
   readBy: number[];
 }
@@ -57,7 +56,8 @@ export class ChatService {
     if (chat) {
       chat.messages.push(message);
     }
-    this.messageStream.next(message); // Benachrichtige Abonnenten über neue Nachrichten
+    // Sende die Nachricht an den Nachrichtenstrom
+    this.messageStream.next(message);
   }
 
   // Abrufen der Chats vom Backend
@@ -74,46 +74,6 @@ export class ChatService {
   // Chat-Daten direkt an das Backend senden
   createChat(chatData: { name: string; type: string; participants: number[] }): Observable<Chat> {
     return this.http.post<Chat>(this.apiUrl, chatData);
-  }
-
-
-  // Abrufen der Nachrichten für einen bestimmten Chat
-  getChatMessages(chatId: string): Observable<Message[]> {
-    return this.http.get<Message[]>(`${this.apiUrl}/${chatId}/messages`);  // Abrufen der Nachrichten für den Chat
-  }
-
-  // Nachricht senden
-  sendMessage(chatId: string, text: string, sender: number): Observable<Message> {
-    const message: Partial<Message> = {
-      text,
-      sender,
-      chatId,
-      timestamp: new Date(),
-      read: false,
-    };
-
-    // Speichern der Nachricht im Backend und direkt zurückgeben
-    return this.sendMessageToBackend(chatId, message as Message).pipe(
-        tap((savedMessage) => {
-          // Nachricht über WebSocket an alle Teilnehmer senden
-          this.messageStream.next(savedMessage); // Benachrichtige Abonnenten
-        }),
-        catchError((error) => {
-          console.error('Fehler beim Senden der Nachricht:', error);
-          throw error; // Fehler weiterleiten
-        })
-    );
-  }
-
-
-  // sendMessageToBackend: Nachricht an Backend senden und speichern
-  sendMessageToBackend(chatId: string, message: Message): Observable<Message> {
-    return this.http.post<Message>(`${this.apiUrl}/${chatId}/messages`, message);
-  }
-
-  // Nachrichtenstrom bereitstellen
-  getMessagesStream(): Observable<Message> {
-    return this.messageStream.asObservable();
   }
 
 
@@ -140,6 +100,27 @@ export class ChatService {
         })
     );
   }
+
+  sendMessageToBackend(chatId: string, message: Partial<Message>): Observable<Message> {
+    const payload = {
+      text: message.text, // Nachrichtentext
+      sender: message.sender // ID des Senders
+    };
+
+    return this.http.post<Message>(`${this.apiUrl}/${chatId}/messages`, payload).pipe(
+      catchError((error) => {
+        console.error('Fehler beim Speichern der Nachricht im Backend:', error);
+        throw error; // Fehler weiterleiten
+      })
+    );
+  }
+
+
+  // Nachrichtenstrom bereitstellen
+  getMessagesStream(): Observable<Message> {
+    return this.messageStream.asObservable();
+  }
+
 
   // Nachricht als gelesen markieren
   markMessageAsRead(chatId: string, messageId: string): Observable<void> {

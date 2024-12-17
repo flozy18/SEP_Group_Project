@@ -1,6 +1,8 @@
 package com.example.backend.chat.websocket;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
@@ -8,13 +10,21 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import org.springframework.web.socket.TextMessage;
 
 import java.io.IOException;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 @Component
 public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final CopyOnWriteArraySet<WebSocketSession> sessions = new CopyOnWriteArraySet<>();
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
+
+    @Autowired
+    public ChatWebSocketHandler(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper; // Verwende den global konfigurierten ObjectMapper
+    }
+
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
@@ -28,29 +38,39 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
-        System.out.println("Nachricht erhalten in Session: " + "(" + session.getId() + ")" + message.getPayload());
         String payload = message.getPayload();
-        WebSocketMessage receivedMessage = objectMapper.readValue(payload, WebSocketMessage.class);
-        broadcast(new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
-    }
 
-    private void broadcast(TextMessage message) {
-        // message wird an alle Clients gesendet
-        for (WebSocketSession session : sessions) {
-            if (session.isOpen()) {
-                try {
-                    session.sendMessage(message);
-                } catch (IOException e) {
-                    e.printStackTrace(); // Fehlerbehandlung
-                }
+        try {
+            WebSocketMessage receivedMessage = objectMapper.readValue(payload, WebSocketMessage.class);
+
+            // Wenn die Nachricht die Aktion "subscribe" ist, speichern wir die Chat-ID in der Session
+            if ("subscribe".equals(receivedMessage.getAction())) {
+                String chatId = receivedMessage.getChatId();
+                session.getAttributes().put("chatId", chatId); // Speichern der Chat-ID in den Session-Attributen
+                System.out.println("Benutzer ist Chat " + chatId + " beigetreten");
             }
+
+            // Weitere Logik für andere Aktionen wie "newMessage"
+            if ("newMessage".equals(receivedMessage.getAction())) {
+                // Hier kannst du die Nachricht weiterverarbeiten, z.B. an den richtigen Chat senden
+                sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            session.sendMessage(new TextMessage("Fehler beim Verarbeiten der Nachricht: " + e.getMessage()));
         }
     }
 
-    public void sendMessageToAll(String messageContent) throws Exception {
-        TextMessage message = new TextMessage(messageContent);
+    public void sendMessageToChat(String chatId, TextMessage message) throws IOException {
+        // Hole alle Sessions mit der entsprechenden Chat-ID
         for (WebSocketSession session : sessions) {
-            session.sendMessage(message);
+            String sessionChatId = (String) session.getAttributes().get("chatId");
+
+            // Sende Nachricht nur an die Sessions, die dem entsprechenden Chat beigetreten sind
+            if (session.isOpen() && sessionChatId != null && sessionChatId.equals(chatId)) {
+                session.sendMessage(message);
+            }
         }
     }
 }

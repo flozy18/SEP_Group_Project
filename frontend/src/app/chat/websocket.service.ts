@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Subject } from "rxjs";
+import { Observable} from "rxjs";
 
 @Injectable({
   providedIn: 'root'
@@ -20,9 +21,9 @@ export class WebSocketService {
     this.socket.onmessage = (event) => {
 
       try {
-        const data = JSON.parse(event.data);
-        this.messageSubject.next(data);
-        console.log("Nachricht empfangen:", data);
+        const receivedMessage = JSON.parse(event.data);
+        this.messageSubject.next(receivedMessage);
+        console.log("Nachricht empfangen:", receivedMessage);
       }
       catch(error) {
         this.messageSubject.next(event.data);
@@ -63,7 +64,18 @@ export class WebSocketService {
     console.log("Nachricht gesendet: ", message);
   }
 
-  getMessage() {
-    return this.messageSubject.asObservable();
+  getMessage(): Observable<any> {
+    return new Observable((observer) => {
+      this.socket.onmessage = (event) => {
+        console.log('Nachricht empfangen:', event.data);
+        try {
+          const message = JSON.parse(event.data); // JSON parsen
+          observer.next(message); // Nachricht an Subscriber senden
+        } catch (e) {
+          console.error('Fehler beim Parsen der Nachricht:', e, event.data);
+        }
+      };
+    });
   }
+
 }

@@ -13,10 +13,12 @@ import com.example.backend.user.entities.UserAccount;
 import com.example.backend.chat.dtos.ChatDto;
 
 import com.example.backend.user.repositories.UserAccountRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.socket.TextMessage;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -34,6 +36,7 @@ public class ChatService {
     private UserAccountRepository userAccountRepository;
     @Autowired
     private ChatWebSocketHandler chatWebSocketHandler;
+
 
     @Transactional (readOnly = true)
     public List<ChatDto> getAllChatsByUserId(Long userId) {
@@ -86,29 +89,30 @@ public class ChatService {
     @Transactional
     public Message sendMessage(Long chatId, MessageRequest messageRequest) {
         // Chat suchen
-        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        Chat chat = chatRepository.findById(chatId)
+                .orElseThrow(() -> new RuntimeException("Chat not found"));
 
         // Neue Nachricht erstellen und speichern
         Message newMessage = new Message();
         newMessage.setText(messageRequest.getText());
         newMessage.setSender(messageRequest.getSender());
-        newMessage.setTimestamp(LocalDateTime.now());
         newMessage.setRead(false);
         newMessage.setChat(chat);
 
         // Nachricht in der Datenbank speichern
         Message savedMessage = messageRepository.save(newMessage);
 
-        // Nachricht an alle Teilnehmer des Chats senden
+        // Nachricht nur an die Teilnehmer des aktuellen Chats senden
         try {
-            chatWebSocketHandler.sendMessageToAll(savedMessage.getText());  // Nachricht senden
+            // Umwandlung von Long in String für den WebSocket
+            chatWebSocketHandler.sendMessageToChat(String.valueOf(chatId), new TextMessage(new ObjectMapper().writeValueAsString(savedMessage)));
         } catch (Exception e) {
-            // Fehlerbehandlung falls das Senden an WebSocket fehlschlägt
             System.err.println("Error sending message via WebSocket: " + e.getMessage());
         }
 
         return savedMessage;
     }
+
 
     @Transactional
     // Nachricht bearbeiten
@@ -136,5 +140,4 @@ public class ChatService {
             messageRepository.save(message);
         }
     }
-
 }
