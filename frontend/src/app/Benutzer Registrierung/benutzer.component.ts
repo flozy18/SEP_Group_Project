@@ -73,4 +73,17 @@ export class BenutzerRegistrierungComponent implements OnInit {
   }
 
   protected readonly Role = Role;
+
+  isValidWeight(weight: number | null): boolean {
+    return weight !== null && weight > 0; // Null-Check und positive Zahl prüfen
+  }
+
+  isValidHeight(height: number | null): boolean {
+    return height !== null && height > 0; // Null-Check und positive Zahl prüfen
+  }
+
+  isValidEmail(email: string) {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailPattern.test(email);
+  }
 }

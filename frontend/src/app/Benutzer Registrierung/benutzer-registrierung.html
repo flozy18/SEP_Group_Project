@@ -1,82 +1,93 @@
-  <link rel="stylesheet" href="benutzer-registrierung.css">
+<link rel="stylesheet" href="benutzer-registrierung.css">
 
-  <div class="form-container">
-      <h1>Registrierung</h1>
+<div class="form-container">
+  <h1>Registrierung</h1>
 
-      <form (ngSubmit)="registerUser()">
+  <form (ngSubmit)="registerUser()">
 
-          <div class="role-selection">
-              <div class="button-options">
-                  <!-- Button für die Rolle "Benutzer" -->
-                  <button type="button" class="role-button"
-                          [class.active]="user.role === Role.REGULAR"
-                          (click)="setRole(Role.REGULAR)">Als Benutzer</button>
+    <div class="role-selection">
+      <div class="button-options">
+        <!-- Button für die Rolle "Benutzer" -->
+        <button type="button" class="role-button"
+                [class.active]="user.role === Role.REGULAR"
+                (click)="setRole(Role.REGULAR)">Als Benutzer</button>
 
-                  <!-- Button für die Rolle "Administrator" -->
-                  <button type="button" class="role-button"
-                          [class.active]="user.role === Role.ADMIN"
-                          (click)="setRole(Role.ADMIN)">Als Administrator</button>
-              </div>
+        <!-- Button für die Rolle "Administrator" -->
+        <button type="button" class="role-button"
+                [class.active]="user.role === Role.ADMIN"
+                (click)="setRole(Role.ADMIN)">Als Administrator</button>
+      </div>
 
-              <!-- Verborgener Input zur Speicherung der Rolle im Formular -->
-              <input type="hidden" name="role" [(ngModel)]="user.role">
-          </div>
+      <!-- Verborgener Input zur Speicherung der Rolle im Formular -->
+      <input type="hidden" name="role" [(ngModel)]="user.role">
+    </div>
 
-          <!-- Geschlecht auswählen -->
-          <div class="form-group" *ngIf="user.role === Role.REGULAR">
-              <label for="gender">Geschlecht wählen</label>
-              <select id="gender" name="gender" [(ngModel)]="user.gender" required>
-                  <option [ngValue]="'MALE'">männlich</option>
-                  <option [ngValue]="'FEMALE'">weiblich</option>
-              </select>
-          </div>
+    <!-- Geschlecht auswählen -->
+    <div class="form-group" *ngIf="user.role === Role.REGULAR">
+      <label for="gender">Geschlecht wählen</label>
+      <select id="gender" name="gender" [(ngModel)]="user.gender" required>
+        <option [ngValue]="'MALE'">männlich</option>
+        <option [ngValue]="'FEMALE'">weiblich</option>
+        <option [ngValue]="'DIVERS'">divers</option>
+      </select>
+    </div>
 
-          <!-- Vorname und Nachname -->
-          <div class="form-group">
-              <label for="firstname">Vorname</label>
-              <input type="text" id="firstname" name="firstName" [(ngModel)]="user.firstName" placeholder="Vorname eingeben" required>
-          </div>
-          <div class="form-group">
-              <label for="lastname">Nachname</label>
-              <input type="text" id="lastname" name="lastName" [(ngModel)]="user.lastName" placeholder="Nachname eingeben" required>
-          </div>
+    <!-- Vorname und Nachname -->
+    <div class="form-group">
+      <label for="firstname">Vorname</label>
+      <input type="text" id="firstname" name="firstName" [(ngModel)]="user.firstName" placeholder="Vorname eingeben" required>
+    </div>
+    <div class="form-group">
+      <label for="lastname">Nachname</label>
+      <input type="text" id="lastname" name="lastName" [(ngModel)]="user.lastName" placeholder="Nachname eingeben" required>
+    </div>
 
-          <!-- Geburtstag (nur für Regular User) -->
-          <div class="form-group" *ngIf="user.role === Role.REGULAR">
-              <label for="birthday">Geburtstag</label>
-              <input type="date" id="birthday" name="birthday" [(ngModel)]="user.birthday" required>
-          </div>
+    <!-- Geburtstag (nur für Regular User) -->
+    <div class="form-group" *ngIf="user.role === Role.REGULAR">
+      <label for="birthday">Geburtstag</label>
+      <input type="date" id="birthday" name="birthday" [(ngModel)]="user.birthday" required>
+    </div>
 
-          <!-- Größe und Gewicht -->
-          <div class="form-group" *ngIf="user.role === Role.REGULAR">
-              <label for="height">Größe (in cm)</label>
-              <input type="number" id="height" name="height" [(ngModel)]="user.height" placeholder="in cm" required >
-          </div>
-          <div class="form-group" *ngIf="user.role === Role.REGULAR">
-              <label for="weight">Gewicht (in kg)</label>
-              <input type="number" id="weight" name="weight" [(ngModel)]="user.weight" placeholder="in kg" required >
-          </div>
+    <!-- Größe und Gewicht -->
+    <div class="form-group" *ngIf="user.role === Role.REGULAR">
+      <label for="height">Größe (in cm)</label>
+      <input type="number" id="height" name="height" [(ngModel)]="user.height" placeholder="in cm" required>
+      <div *ngIf="!isValidHeight(user.height) && user.height !== null" class="error-message">
+        Größe muss größer als 0 sein.
+      </div>
+    </div>
 
-          <!-- E-Mail, Benutzername und Passwort -->
-          <div class="form-group">
-              <label for="email">E-Mail Adresse</label>
-              <input type="email" id="email" name="email" [(ngModel)]="user.email" placeholder="E-Mail eingeben" required>
-          </div>
-          <div class="form-group">
-              <label for="username">Benutzername</label>
-              <input type="text" id="username" name="username" [(ngModel)]="user.username" placeholder="Benutzername wählen" required>
-          </div>
-          <div class="form-group">
-              <label for="password">Passwort</label>
-              <input type="password" id="password" name="password" [(ngModel)]="user.password" placeholder="Passwort wählen" required>
-          </div>
+    <div class="form-group" *ngIf="user.role === Role.REGULAR">
+      <label for="weight">Gewicht (in kg)</label>
+      <input type="number" id="weight" name="weight" [(ngModel)]="user.weight" placeholder="in kg" required>
+      <div *ngIf="!isValidWeight(user.weight) && user.weight !== null" class="error-message">
+        Gewicht muss größer als 0 sein.
+      </div>
+    </div>
 
-        <div class="form-group">
-          <label for="profilePicture">Profilbild (optional)</label>
-          <input type="file" id="profilePicture" accept=".png,.jpg,.jpeg" (change)="onFileSelected($event)">
-        </div>
+    <!-- E-Mail -->
+    <div class="form-group">
+      <label for="email">E-Mail Adresse</label>
+      <input type="email" id="email" name="email" [(ngModel)]="user.email" placeholder="placeholder@domain.com" required>
+      <div *ngIf="!isValidEmail(user.email) && user.email" class="error-message">
+        Bitte geben Sie eine gültige E-Mail-Adresse ein.
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="username">Benutzername</label>
+      <input type="text" id="username" name="username" [(ngModel)]="user.username"  placeholder="Benutzername wählen" required>
+    </div>
+    <div class="form-group">
+      <label for="password">Passwort</label>
+      <input type="password" id="password" name="password" [(ngModel)]="user.password" placeholder="Passwort wählen" required>
+    </div>
+
+    <div class="form-group">
+      <label for="profilePicture">Profilbild (optional)</label>
+      <input type="file" id="profilePicture" (change)="onFileSelected($event)">
+    </div>
 
 
-        <button type="submit">Registrieren</button>
-      </form>
-  </div>
+    <button type="submit">Registrieren</button>
+  </form>
+</div>
