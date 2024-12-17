@@ -115,18 +115,23 @@ export class ChatService {
     );
   }
 
-
   // Nachrichtenstrom bereitstellen
   getMessagesStream(): Observable<Message> {
     return this.messageStream.asObservable();
   }
 
+  // Abrufen der Nachrichten für einen bestimmten Chat
+  getChatMessages(chatId: string): Observable<Message[]> {
+    return this.http.get<Message[]>(`${this.apiUrl}/${chatId}/messages`);  // Abrufen der Nachrichten für den Chat
+  }
+
 
   // Nachricht als gelesen markieren
   markMessageAsRead(chatId: string, messageId: string): Observable<void> {
+    const userId = <number>this.currentUserService.getUserId();  // Benutzer-ID abrufen
     const url = `${this.apiUrl}/${chatId}/messages/${messageId}/read`;
-    const userId = <number> this.currentUserService.getUserId();  // Benutzer-ID abrufen
     return this.http.put<void>(url, null, {params: {userId: userId.toString()}});  // Übergabe von userId als RequestParam
   }
+
 }
 

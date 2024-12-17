@@ -1,7 +1,7 @@
 package com.example.backend.chat.websocket;
 
+import com.example.backend.chat.services.ChatService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
@@ -10,21 +10,22 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import org.springframework.web.socket.TextMessage;
 
 import java.io.IOException;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
+
+import static java.lang.Long.valueOf;
 
 @Component
 public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final CopyOnWriteArraySet<WebSocketSession> sessions = new CopyOnWriteArraySet<>();
     private final ObjectMapper objectMapper;
+    private final ChatService chatService;
 
     @Autowired
-    public ChatWebSocketHandler(ObjectMapper objectMapper) {
+    public ChatWebSocketHandler(ObjectMapper objectMapper, ChatService chatService) {
         this.objectMapper = objectMapper; // Verwende den global konfigurierten ObjectMapper
+        this.chatService = chatService;
     }
-
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
@@ -56,6 +57,19 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                 sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
             }
 
+            // Neue Logik für "markRead"
+            if ("markRead".equals(receivedMessage.getAction())) {
+                Long messageId = valueOf(receivedMessage.getMessageId());
+                Long userId = valueOf(receivedMessage.getSenderId());
+
+                // Nachricht als gelesen markieren
+                chatService.markMessageAsRead(userId, messageId);
+
+                // Benachrichtige alle Teilnehmer im Chat, dass die Nachricht gelesen wurde
+                sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
+            }
+
+
         } catch (Exception e) {
             e.printStackTrace();
             session.sendMessage(new TextMessage("Fehler beim Verarbeiten der Nachricht: " + e.getMessage()));
@@ -73,4 +87,5 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             }
         }
     }
+
 }

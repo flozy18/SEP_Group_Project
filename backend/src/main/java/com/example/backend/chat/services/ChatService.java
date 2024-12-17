@@ -8,24 +8,30 @@ import com.example.backend.chat.entities.Message;
 import com.example.backend.chat.repositories.ChatRepository;
 import com.example.backend.chat.repositories.MessageRepository;
 import com.example.backend.chat.websocket.ChatWebSocketHandler;
-import com.example.backend.freundelist.repository.FriendRequestRepository;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.chat.dtos.ChatDto;
 
 import com.example.backend.user.repositories.UserAccountRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.socket.TextMessage;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 public class ChatService {
+
+
+    private final ApplicationEventPublisher eventPublisher;
+
+    @Autowired
+    public ChatService(ApplicationEventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
+    }
 
     @Autowired
     private ChatRepository chatRepository;
@@ -59,7 +65,6 @@ public class ChatService {
     public Chat createChat(ChatRequest chatRequest) {
         // Create new Chat
         Chat chat = new Chat();
-        //chat.setName(chatRequest.getName());
         chat.setType(ChatType.valueOf(chatRequest.getType().toUpperCase()));
 
         // Teilnehmer laden
@@ -73,7 +78,6 @@ public class ChatService {
             // Standardname für Gruppenchats
             chat.setName(chatRequest.getName());
         }
-
         return chatRepository.save(chat);
     }
 

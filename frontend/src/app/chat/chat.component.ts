@@ -49,6 +49,7 @@ export class ChatComponent implements OnInit {
   }
 
   ngOnInit(): void {
+
     this.loadChats(); // Lädt die Liste der verfügbaren Chats
     this.loadFriendList(); // Lädt die Freundesliste
 
@@ -70,6 +71,10 @@ export class ChatComponent implements OnInit {
             read: false,
             readBy: []
           });
+
+          // Direkt als gelesen markieren
+          this.markMessageAsRead(msg.messageId);
+
         } else {
           console.log('Neue Nachricht in einem anderen Chat:', msg.chatId);
         }
@@ -118,10 +123,44 @@ export class ChatComponent implements OnInit {
         ({ action: 'subscribe', chatId: this.currentChatId })
     );
 
-    // Optional: Namen des Chat-Partners setzen
-    const selectedChat = this.filteredChats.find(chat => chat.id === chatId);
-    if (selectedChat) {
-      this.setCurrentChatPartner(selectedChat);
+    // Lade Nachrichten
+    this.chatService.getChatMessages(chatId).subscribe(
+        (messages) => {
+          this.messages = messages;  // Alle Nachrichten des ausgewählten Chats
+
+          // Markiere nur empfangene Nachrichten (nicht gesendet) als gelesen
+          this.messages.forEach((message) => {
+            if (!message.read && message.sender !== this.userId) {
+              this.markMessageAsRead(message.id);  // Markiere die Nachricht als gelesen
+            }
+          });
+
+          // Setze aktuellen Chat-Partner
+          const selectedChat = this.filteredChats.find(chat => chat.id === chatId);
+          if (selectedChat) {
+            this.setCurrentChatPartner(selectedChat);  // Bestimme den Partner für den ausgewählten Chat
+          }
+        },
+        (error) => {
+          console.error('Fehler beim Laden der Nachrichten:', error);
+        }
+    );
+
+  }
+
+  // Variable für den aktuellen Gesprächspartner
+  currentChatPartner: string = '';
+
+  // Methode zum Bestimmen des Chat-Partners
+  setCurrentChatPartner(chat: Chat): void {
+    if (chat.type === 'single' && chat.participants.length === 2) {
+      // Einzelchat: Den Namen des anderen Teilnehmers anzeigen
+      const friendId = chat.participants.find((p) => p !== this.userId.toString());
+      const friend = this.friends.find((f) => f.id.toString() === friendId);
+      this.currentChatPartner = friend ? `Chat mit ${friend.username}` : 'Unbekannter Nutzer';
+    } else if (chat.type === 'group') {
+      // Gruppenchat: Namen der Teilnehmer als Chatnamen
+      this.currentChatPartner = chat.name;
     }
   }
 
@@ -241,31 +280,21 @@ export class ChatComponent implements OnInit {
   }
 
 
-  // Variable für den aktuellen Gesprächspartner
-  currentChatPartner: string = '';
-
-  // Methode zum Bestimmen des Chat-Partners
-  setCurrentChatPartner(chat: Chat): void {
-    if (chat.type === 'single' && chat.participants.length === 2) {
-      // Einzelchat: Den Namen des anderen Teilnehmers anzeigen
-      const friendId = chat.participants.find((p) => p !== this.userId.toString());
-      const friend = this.friends.find((f) => f.id.toString() === friendId);
-      this.currentChatPartner = friend ? `Chat mit ${friend.username}` : 'Unbekannter Nutzer';
-    } else if (chat.type === 'group') {
-      // Gruppenchat: Namen der Teilnehmer als Chatnamen
-      this.currentChatPartner = chat.name;
-    }
-  }
-
-
   markMessageAsRead(messageId: string): void {
     if (this.currentChatId) {
+      // Über WebSocket eine "read"-Aktion senden
       this.webSocketService.sendMessage({
         action: 'markRead',
         messageId: messageId,
-        senderId: this.userId
+        userId: this.userId
       });
-      console.log('Nachricht als gelesen markiert:', messageId);
+
+      // Nachricht lokal als gelesen markieren
+      const message = this.messages.find(msg => msg.id === messageId);
+      if (message && !message.readBy.includes(this.userId)) {
+        message.readBy.push(this.userId); // Benutzer zur Liste hinzufügen
+        message.read = true; // Status aktualisieren
+      }
     }
   }
 
@@ -320,8 +349,6 @@ export class ChatComponent implements OnInit {
       this.newMessage = '';
     }
   }
-
-
 
 
   deleteMessage(messageId: string): void {
