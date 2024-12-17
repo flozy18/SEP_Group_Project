@@ -40,7 +40,7 @@ export class ChatComponent implements OnInit {
   chats: Chat[] = []; // Typdeklaration: Liste von Chats
   messages: Message[] = []; // Typdeklaration: Liste von Nachrichten
   filteredChats: Chat[] = []; // Typdeklaration: Gefilterte Chats
-  userId = <number> this.currentUserService.getUserId();
+  userId!: number;
   friends: Friend[] = [];
   selectedFriendId: number | null = null; // Der ausgewählte Freund
   selectedFriendIds: number[] = []; // Für Mehrfachauswahl der Freunde
@@ -49,6 +49,7 @@ export class ChatComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.userId = <number> this.currentUserService.getUserId();
     this.loadChats();
     this.loadFriendList();
     this.subscribeToMessages();

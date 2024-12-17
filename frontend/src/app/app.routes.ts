@@ -36,6 +36,6 @@ export const routes: Routes = [
   { path: 'Freundesliste', component: FriendListComponent },
   { path: 'Requests', component: FriendRequestComponent },
   { path: 'friendlist', component: FriendListComponent},
-  { path: 'public-friendlist/:userId/:friendId', component: PublicFriendListComponent},
+  { path: 'public-friendlist/:userId/:friendId/:friendName', component: PublicFriendListComponent},
 
 ];

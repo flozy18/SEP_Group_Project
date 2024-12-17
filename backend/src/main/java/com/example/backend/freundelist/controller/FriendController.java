@@ -103,7 +103,7 @@ public class FriendController {
         return ResponseEntity.ok(friendRequests);
     }
 
-    @GetMapping("getFriendList/{requesterId}/{targetUserId}")
+    @GetMapping("/getFriendList/{requesterId}/{targetUserId}")
     public ResponseEntity<?> getFriendList(@PathVariable Long requesterId, @PathVariable Long targetUserId) {
         UserAccount requester = userAccountRepository.findUserAccountById(requesterId);
         boolean isAdmin = requester.getRole().equals(Role.ADMIN);
@@ -130,7 +130,7 @@ public class FriendController {
 
     }
 
-    @GetMapping("getFriendProfile/{requesterId}/{targetUserId}")
+    @GetMapping("/getFriendProfile/{requesterId}/{targetUserId}")
     public ResponseEntity<?> getFriendProfile(
             @PathVariable Long requesterId,
             @PathVariable Long targetUserId) {
@@ -143,10 +143,10 @@ public class FriendController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Der Benutzer ist nicht Ihr Freund");
         }
     }
-    @GetMapping("/status/{userId}")
-    public ResponseEntity<String> getFriendlistStatus(@PathVariable Long userId) {
+
+    @GetMapping("/friendlist/status/{userId}")
+    public ResponseEntity<Boolean> getFriendlistStatus(@PathVariable Long userId) {
         boolean isPublic = friendService.isFriendListPublic(userId);
-        String status = isPublic ? "public" : "private";
-        return ResponseEntity.ok(status);
+        return ResponseEntity.ok(isPublic);
     }
 }

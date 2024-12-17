@@ -248,7 +248,12 @@ export class UserDetailsComponent implements OnInit {
   }
 
   toFriendList() {
-    this.router.navigate([`/public-friendlist/${this.currentUserId}/${this.userId}`])
+    if(this.userId == this.currentUserId) {
+      this.router.navigate([`/friendlist`])
+    }
+    else {
+      this.router.navigate([`/public-friendlist/${this.currentUserId}/${this.userId}/${this.user.username}`])
+    }
   }
 }
 

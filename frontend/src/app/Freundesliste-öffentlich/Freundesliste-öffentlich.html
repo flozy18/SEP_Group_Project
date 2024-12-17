@@ -1,24 +1,26 @@
 <div class="container">
-    <h1>Friend List</h1>
+  <h1>Friend List</h1>
 
-    <!-- Zeige eine Fehlermeldung an, wenn der Zugriff verweigert wird -->
-    <div *ngIf="!isPublic && !isAdmin" class="error-message">
-        <p>Access to this friend list is denied.</p>
+  <!-- Wenn der Zugriff gewährt wird, zeige die Freundesliste an -->
+  <div *ngIf="accessAllowed; else accessDenied">
+    <h2>Friends of {{friendName}}</h2>
+    <ul *ngIf="friendList.length > 0">
+      <li *ngFor="let friend of friendList">
+        <p>{{ friend.username }}</p> <!-- Hier wurde 'name' zu 'username' geändert -->
+      </li>
+    </ul>
+
+    <div *ngIf="friendList.length === 0">
+      <p>No friends found.</p>
     </div>
+  </div>fds
 
-    <!-- Wenn der Zugriff gewährt wird, zeige die Freundesliste an -->
-    <div *ngIf="isPublic || isAdmin">
-        <h2>Friends of {{friendId}}</h2>
-        <ul *ngIf="friendList.length > 0">
-            <li *ngFor="let friend of friendList">
-                <p>{{ friend.username }}</p> <!-- Hier wurde 'name' zu 'username' geändert -->
-            </li>
-        </ul>
-
-        <div *ngIf="friendList.length === 0">
-            <p>No friends found.</p>
-        </div>
+  <!-- Zeige eine Fehlermeldung an, wenn der Zugriff verweigert wird -->
+  <ng-template #accessDenied>
+    <div class="error-message">
+      <p>Access to this friend list is denied.</p>
     </div>
+  </ng-template>
 </div>
 
 

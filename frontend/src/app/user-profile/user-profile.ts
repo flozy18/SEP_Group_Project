@@ -337,18 +337,12 @@ export class UserComponent implements OnInit {
   }
 
   searchActivity(search: string) {
-    const userId = this.currentUserService.getUserId();
-    if(search.trim().length <= 0) {
-      search = '';
-    }
-    const url= `${this.apiUrl}/${userId}/findActivity/${search.trim()}`;
-    this.http.get<any[]>(url).subscribe(
-      (data) =>{
-        this.filteredActivities = this.mapActivities(data);
-      },
-      (error) => {
-        console.log("Fehler beim Suchen von Aktivitäten", error)
-      }
-    )
+    const searchTerm = search.trim().toLowerCase();
+
+    this.filteredActivities = (this.user.activities || []).filter(activity => {
+      return (
+        activity.name?.toLowerCase().includes(searchTerm)
+      );
+    });
   }
 }

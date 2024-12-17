@@ -82,9 +82,8 @@ public class UserAccountController {
     }
 
     @PostMapping("/friend/listchange")
-    public String listChange(@RequestBody IsFriendListRequest isFriendListRequest) {
+    public ResponseEntity<?> listChange(@RequestBody IsFriendListRequest isFriendListRequest) {
         userAccountService.changeListStatus(isFriendListRequest);
-        return "success";
+        return ResponseEntity.ok().build();
     }
-
 }

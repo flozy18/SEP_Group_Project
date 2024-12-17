@@ -1,8 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { CommonModule } from '@angular/common';
+import {Component, OnInit} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
+import {HttpClient} from '@angular/common/http';
+import {CommonModule} from '@angular/common';
 
 
 @Component({
@@ -15,13 +14,13 @@ import { CommonModule } from '@angular/common';
 export class PublicFriendListComponent implements OnInit {
 
   friendList: any[] = [];
-  userId: number | null = null;  // Nullable number
-  friendId: number | null = null;  // Nullable number
-  isPublic = false;
-  isAdmin = false;
+  userId!: number;  // Nullable number
+  friendId!: number;  // Nullable number
+  friendName!: string;
 
   FRIENDLIST_API_URL = 'http://localhost:8080/friends';
   USER_API_URL = 'http://localhost:8080/user';
+  accessAllowed!: boolean;
 
   constructor(
       private activatedRoute: ActivatedRoute,
@@ -32,32 +31,34 @@ export class PublicFriendListComponent implements OnInit {
     this.activatedRoute.paramMap.subscribe(params => {
       const userIdParam = params.get('userId');
       const friendIdParam = params.get('friendId');
+      const friendNameParam = params.get('friendName');
 
-      if (userIdParam && friendIdParam) {
-        this.userId = +userIdParam;
-        this.friendId = +friendIdParam;
-        this.isPublic = true; // Testweise Zugriff gewähren
-        this.loadFriendsFriendList();
+      if (userIdParam && friendIdParam && friendNameParam) {
+        this.userId = Number(userIdParam);
+        this.friendId = Number(friendIdParam);
+        this.friendName = friendNameParam;
+        if(this.userId && this.friendId) {
+          this.loadFriendsFriendList();
+        }
       } else {
         console.error("userId oder friendId fehlt im URL-Pfad");
       }
     });
   }
 
-
   loadFriendsFriendList(): void {
     if (this.friendId !== null) {
       this.http.get<any[]>(`${this.FRIENDLIST_API_URL}/getFriendList/${this.userId}/${this.friendId}`)
-          .subscribe(response => {
-            console.log("API Response:", response);
+        .subscribe(
+          response => {
+            // console.log("API Response:", response);
             this.friendList = response;
-
+            this.accessAllowed = true;
             // Debug-Ausgabe
-            console.log("isPublic:", this.isPublic);    // Gibt den Wert von isPublic aus
-            console.log("isAdmin:", this.isAdmin);      // Gibt den Wert von isAdmin aus
-            console.log("friendList:", this.friendList); // Gibt die API-Daten aus
-          }, error => {
-            console.error("Fehler beim Laden der Freundesliste:", error);
+            // console.log("friendList:", this.friendList); // Gibt die API-Daten aus
+          },
+          error => {
+            this.accessAllowed = false;
           });
     } else {
       console.error("friendId ist null.");

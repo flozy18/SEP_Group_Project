@@ -204,9 +204,9 @@ export class FriendListComponent implements OnInit {
 
   loadFriendListStatus(): void {
     // API-Aufruf, um den Status der Freundesliste abzurufen
-    this.http.get<boolean>(`http://localhost:8080/user/friendlist/status/${this.userId}`).subscribe(
+    this.http.get<Boolean>(`http://localhost:8080/friends/friendlist/status/${this.userId}`).subscribe(
       (data) => {
-        this.friendListStatus = data;  // Setzt den Wert für den Status
+        this.friendListStatus = Boolean(data);  // Setzt den Wert für den Status
       },
       (error) => {
         console.error('Error loading friend list status:', error);
@@ -230,11 +230,11 @@ export class FriendListComponent implements OnInit {
     this.http.post(this.changeListStatusUrl, requestBody).subscribe(
       (response:any) => {
         console.log('List status updated successfully');
-        alert(response.message);
+        alert("Der Status deiner Freundesliste wurde erfolgreich geupdatet");
       },
       (error) => {
         console.error('Failed to update list status:', error);
-        alert(error.message);
+        alert("Fehler beim Ändern des Status deiner Freundesliste");
       }
     );
   }
