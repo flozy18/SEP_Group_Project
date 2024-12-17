@@ -40,7 +40,7 @@ export class ChatComponent implements OnInit {
   chats: Chat[] = []; // Typdeklaration: Liste von Chats
   messages: Message[] = []; // Typdeklaration: Liste von Nachrichten
   filteredChats: Chat[] = []; // Typdeklaration: Gefilterte Chats
-  userId = <number> this.currentUserService.getUserId();
+  userId!: number;
   friends: Friend[] = [];
   selectedFriendId: number | null = null; // Der ausgewählte Freund
   selectedFriendIds: number[] = []; // Für Mehrfachauswahl der Freunde
@@ -50,50 +50,55 @@ export class ChatComponent implements OnInit {
 
   ngOnInit(): void {
 
-    this.loadChats(); // Lädt die Liste der verfügbaren Chats
-    this.loadFriendList(); // Lädt die Freundesliste
+    this.userId = <number> this.currentUserService.getUserId();
 
-    // Abonniert den WebSocket für eingehende Nachrichten
-    this.webSocketService.getMessage().subscribe((msg) => {
-      console.log('Message received via WebSocket', msg);
+    if(this.userId) {
 
-      // Prüfen, ob die empfangene Nachricht das richtige Format hat
-      if (msg.action === 'newMessage') {
-        console.log(`Nachricht empfangen für Chat-ID: ${msg.chatId}`);
+      this.loadChats(); // Lädt die Liste der verfügbaren Chats
+      this.loadFriendList(); // Lädt die Freundesliste
 
-        // Prüfen, ob die Nachricht für den aktuell ausgewählten Chat ist
-        if (String(msg.chatId) === String(this.currentChatId)) {
-          this.messages.push({
-            id: msg.messageId,
-            text: msg.text,
-            sender: msg.senderId,
-            chatId: msg.chatId,
-            read: false,
-            readBy: []
-          });
+      // Abonniert den WebSocket für eingehende Nachrichten
+      this.webSocketService.getMessage().subscribe((msg) => {
+        console.log('Message received via WebSocket', msg);
 
-          // Direkt als gelesen markieren
-          this.markMessageAsRead(msg.messageId);
+        // Prüfen, ob die empfangene Nachricht das richtige Format hat
+        if (msg.action === 'newMessage') {
+          console.log(`Nachricht empfangen für Chat-ID: ${msg.chatId}`);
 
-        } else {
-          console.log('Neue Nachricht in einem anderen Chat:', msg.chatId);
+          // Prüfen, ob die Nachricht für den aktuell ausgewählten Chat ist
+          if (String(msg.chatId) === String(this.currentChatId)) {
+            this.messages.push({
+              id: msg.messageId,
+              text: msg.text,
+              sender: msg.senderId,
+              chatId: msg.chatId,
+              read: false,
+              readBy: []
+            });
+
+            // Direkt als gelesen markieren
+            this.markMessageAsRead(msg.messageId);
+
+          } else {
+            console.log('Neue Nachricht in einem anderen Chat:', msg.chatId);
+          }
         }
-      }
-    });
+      });
 
-    // Abonniere den Nachrichtenstrom aus dem ChatService
-    this.chatService.getMessagesStream().subscribe((newMessage: Message) => {
-      console.log('Neue Nachricht aus dem Nachrichtenstrom:', newMessage);
+      // Abonniere den Nachrichtenstrom aus dem ChatService
+      this.chatService.getMessagesStream().subscribe((newMessage: Message) => {
+        console.log('Neue Nachricht aus dem Nachrichtenstrom:', newMessage);
 
-      const chat = this.chats.find((c)=> c.id === newMessage.chatId)
+        const chat = this.chats.find((c)=> c.id === newMessage.chatId)
 
-      if(chat){
-        // Aktualisiere die Nachrichtenliste des aktiven Chats
-        if (newMessage.chatId === this.currentChatId) {
-          this.messages.push(newMessage);
+        if(chat){
+          // Aktualisiere die Nachrichtenliste des aktiven Chats
+          if (newMessage.chatId === this.currentChatId) {
+            this.messages.push(newMessage);
+          }
         }
-      }
-    });
+      });
+    }
   }
 
 
