@@ -289,7 +289,7 @@ export class ChatComponent implements OnInit {
       };
 
       // 1. Nachricht lokal hinzufügen
-      this.messages.push(tempMessage);
+      //this.messages.push(tempMessage);
 
       // 2. Nachricht an alle Teilnehmer über WebSocket senden
       this.webSocketService.sendMessage({
