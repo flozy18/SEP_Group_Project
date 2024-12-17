@@ -170,27 +170,31 @@ export class FriendListComponent implements OnInit {
     this.deleteFriend(userId);
 
 }
+  deleteFriend(deletedUserId: number) {
+    const requestBody = {
+      senderId: this.userId,
+      receiverId: deletedUserId, // Korrekte Schreibweise
+    };
+
+    this.http.delete(this.deleteFriendUrl, {
+      body: requestBody, // Body für DELETE-Methoden
+      headers: { 'Content-Type': 'application/json' },
+    }).subscribe(
+      (response: any) => {
+        console.log('Friend has been deleted successfully');
+        alert(response?.message || 'Erfolgreich gelöscht!');
+        this.listFriends(); // Aktualisiere die Freundesliste
+      },
+      (error) => {
+        console.error('Failed to delete friend:', error);
+        alert(error?.message || error?.statusText || 'Ein unbekannter Fehler ist aufgetreten');
+      }
+    );
+  }
 
 
-deleteFriend(deletedUserId: number){
-  const requestBody = {
-    senderId: this.userId,
-    recieverId: deletedUserId,
-  };
 
-  this.http.post(this.deleteFriendUrl, requestBody).subscribe(
-    (response: any) => {
-      console.log('Friend has been deleted successfully');
-      alert(response?.message || 'Erfolgreich gelöscht!');
-      this.listFriends();
-    },
-    (error) => {
-      console.error('Failed to delete friend:', error);
-      alert(error?.message || error?.statusText || 'Ein unbekannter Fehler ist aufgetreten');
-    }
-  );
 
-}
 
   listFriends() {
     this.http.get(this.myFriendListUrl + `/${this.userId}/${this.userId}`).subscribe((data) => {

@@ -63,6 +63,7 @@ public class FriendService {
         friendRequest.setStatus(RequestStatus.REJECTED);
         friendRequestRepository.save(friendRequest);
     }
+    @Transactional
     public void deleteFriend(FriendRequestDto friendRequestDto) {
         UserAccount sender = userAccountRepository.findUserAccountById(friendRequestDto.senderId);
         UserAccount receiver = userAccountRepository.findUserAccountById(friendRequestDto.receiverId);
