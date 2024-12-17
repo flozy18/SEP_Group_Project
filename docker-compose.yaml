@@ -8,6 +8,8 @@ services:
       - "4200:4200"
     networks:
       - gruppe-b-network
+    depends_on:
+      - backend
 
   backend:
     build:

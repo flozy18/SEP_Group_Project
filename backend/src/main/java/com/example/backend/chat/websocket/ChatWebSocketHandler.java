@@ -19,12 +19,12 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final CopyOnWriteArraySet<WebSocketSession> sessions = new CopyOnWriteArraySet<>();
     private final ObjectMapper objectMapper;
-    private final ChatService chatService;
+//    private final ChatService chatService;
 
     @Autowired
-    public ChatWebSocketHandler(ObjectMapper objectMapper, ChatService chatService) {
+    public ChatWebSocketHandler(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper; // Verwende den global konfigurierten ObjectMapper
-        this.chatService = chatService;
+//        this.chatService = chatService;
     }
 
     @Override
@@ -63,7 +63,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                 Long userId = valueOf(receivedMessage.getSenderId());
 
                 // Nachricht als gelesen markieren
-                chatService.markMessageAsRead(userId, messageId);
+//                chatService.markMessageAsRead(userId, messageId);
 
                 // Benachrichtige alle Teilnehmer im Chat, dass die Nachricht gelesen wurde
                 sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
