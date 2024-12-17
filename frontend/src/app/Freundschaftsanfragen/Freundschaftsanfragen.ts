@@ -63,6 +63,7 @@ export class FriendRequestComponent implements OnInit {
       },
       error: (error) => {
         console.error('Fehlerdetails:', error);
+        alert(error.message);
        // alert(`Fehler beim Bearbeiten der Anfrage: ${error.message || error.error}`);
       }
     });

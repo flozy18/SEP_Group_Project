@@ -50,18 +50,20 @@ export class UserDetailsComponent implements OnInit {
   private isAscending = true;
   private sortColumn: number | null = null;
 
-  userId!: string | null;
+  userId!: number | undefined;
+  currentUserId: number | undefined = undefined;
 
   constructor(private http: HttpClient, private currentUserService: CurrentUserService, private router: Router, private activatedRoute:ActivatedRoute) {
   }
 
   ngOnInit(): void {
+    this.currentUserId = this.currentUserService.getUserId();
     this.getUserIdFromRoute();
   }
 
   private getUserIdFromRoute(): void {
     this.activatedRoute.params.subscribe((params) => {
-      this.userId = params['userId'];
+      this.userId = +params['userId'];
       this.loadUserProfile()
     });
   }
@@ -245,4 +247,9 @@ export class UserDetailsComponent implements OnInit {
   backToSearch() {
     this.router.navigate(['/Suche'])
   }
+
+  toFriendList() {
+    this.router.navigate([`/public-friendlist/${this.currentUserId}/${this.userId}`])
+  }
 }
+
