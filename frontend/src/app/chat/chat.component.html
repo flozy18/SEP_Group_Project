@@ -112,7 +112,6 @@
           </div>
 
           <p>{{ message.text }}</p>
-          <span class="timestamp">{{ message.timestamp | date: 'shortTime' }}</span>
 
           <!-- Häkchen nur für gesendete Nachrichten -->
           <span *ngIf="message.sender === userId && hasChatPartnerReadMessage(message)" class="read"></span>

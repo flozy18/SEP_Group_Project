@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
-import { HttpClient } from '@angular/common/http';  // Importiere HttpClient
-import { WebSocketService } from './websocket.service';// Behalte WebSocket-Service bei
+import { HttpClient } from '@angular/common/http';
+import { WebSocketService } from './websocket.service';
 import { tap} from "rxjs/operators";
 import { catchError} from "rxjs/operators";
 import { CurrentUserService} from "../current-user-service/current-user.service";
@@ -11,9 +11,8 @@ interface Message {
   text: string;
   sender: number;
   chatId: string;
-  timestamp: Date;
   read: boolean;
-  readBy: number[]; // IDs der Benutzer, die die Nachricht gelesen haben
+  readBy: number[];
 }
 
 interface Chat {
@@ -35,7 +34,7 @@ interface Friend {
 export class ChatService {
   private chats: Chat[] = [];
 
-  private apiUrl = 'http://localhost:8080/chats'; // Deine Backend-API-URL
+  private apiUrl = 'http://localhost:8080/chats';
   private apiUrlFriends = 'http://localhost:8080/friends';
 
   private messageStream = new Subject<Message>();
@@ -47,7 +46,7 @@ export class ChatService {
   // WebSocket initialisieren und Nachrichten empfangen
   private initWebSocket(): void {
     this.webSocketService.connect();
-    this.webSocketService.messages$.subscribe((message: Message) => {
+    this.webSocketService.getMessage().subscribe((message: Message) => {
       this.handleIncomingMessage(message);
     });
   }
@@ -57,7 +56,8 @@ export class ChatService {
     if (chat) {
       chat.messages.push(message);
     }
-    this.messageStream.next(message); // Benachrichtige Abonnenten über neue Nachrichten
+    // Sende die Nachricht an den Nachrichtenstrom
+    this.messageStream.next(message);
   }
 
   // Abrufen der Chats vom Backend
@@ -77,46 +77,6 @@ export class ChatService {
   }
 
 
-  // Abrufen der Nachrichten für einen bestimmten Chat
-  getChatMessages(chatId: string): Observable<Message[]> {
-    return this.http.get<Message[]>(`${this.apiUrl}/${chatId}/messages`);  // Abrufen der Nachrichten für den Chat
-  }
-
-  // Nachricht senden
-  sendMessage(chatId: string, text: string, sender: number): Observable<Message> {
-    const message: Partial<Message> = {
-      text,
-      sender,
-      chatId,
-      timestamp: new Date(),
-      read: false,
-    };
-
-    // Speichern der Nachricht im Backend und direkt zurückgeben
-    return this.sendMessageToBackend(chatId, message as Message).pipe(
-      tap((savedMessage) => {
-        // Nachricht über WebSocket an alle Teilnehmer senden
-        this.messageStream.next(savedMessage); // Benachrichtige Abonnenten
-      }),
-      catchError((error) => {
-        console.error('Fehler beim Senden der Nachricht:', error);
-        throw error; // Fehler weiterleiten
-      })
-    );
-  }
-
-
-  // sendMessageToBackend: Nachricht an Backend senden und speichern
-  sendMessageToBackend(chatId: string, message: Message): Observable<Message> {
-    return this.http.post<Message>(`${this.apiUrl}/${chatId}/messages`, message);
-  }
-
-  // Nachrichtenstrom bereitstellen
-  getMessagesStream(): Observable<Message> {
-    return this.messageStream.asObservable();
-  }
-
-
   editMessage(chatId: string, messageId: string, newText: string): Observable<Message> {
     const url = `${this.apiUrl}/${chatId}/messages/${messageId}`;
     return this.http.put<Message>(url, { text: newText }); // PUT-Anfrage mit neuem Text
@@ -127,24 +87,51 @@ export class ChatService {
   deleteMessage(chatId: string, messageId: string): Observable<void> {
     const url = `${this.apiUrl}/${chatId}/messages/${messageId}`;
     return this.http.delete<void>(url).pipe(
-      tap(() => {
-        const chat = this.chats.find((c) => c.id === chatId);
-        if (chat) {
-          // Entfernen der Nachricht aus der lokalen Liste
-          chat.messages = chat.messages.filter((msg) => msg.id !== messageId);
-        }
-      }),
+        tap(() => {
+          const chat = this.chats.find((c) => c.id === chatId);
+          if (chat) {
+            // Entfernen der Nachricht aus der lokalen Liste
+            chat.messages = chat.messages.filter((msg) => msg.id !== messageId);
+          }
+        }),
+        catchError((error) => {
+          console.error('Fehler beim Löschen der Nachricht:', error);
+          throw error; // Fehler weiterleiten
+        })
+    );
+  }
+
+  sendMessageToBackend(chatId: string, message: Partial<Message>): Observable<Message> {
+    const payload = {
+      text: message.text, // Nachrichtentext
+      sender: message.sender // ID des Senders
+    };
+
+    return this.http.post<Message>(`${this.apiUrl}/${chatId}/messages`, payload).pipe(
       catchError((error) => {
-        console.error('Fehler beim Löschen der Nachricht:', error);
+        console.error('Fehler beim Speichern der Nachricht im Backend:', error);
         throw error; // Fehler weiterleiten
       })
     );
   }
 
+  // Nachrichtenstrom bereitstellen
+  getMessagesStream(): Observable<Message> {
+    return this.messageStream.asObservable();
+  }
+
+  // Abrufen der Nachrichten für einen bestimmten Chat
+  getChatMessages(chatId: string): Observable<Message[]> {
+    return this.http.get<Message[]>(`${this.apiUrl}/${chatId}/messages`);  // Abrufen der Nachrichten für den Chat
+  }
+
+
   // Nachricht als gelesen markieren
   markMessageAsRead(chatId: string, messageId: string): Observable<void> {
+    const userId = <number>this.currentUserService.getUserId();  // Benutzer-ID abrufen
     const url = `${this.apiUrl}/${chatId}/messages/${messageId}/read`;
-    const userId = <number> this.currentUserService.getUserId();  // Benutzer-ID abrufen
     return this.http.put<void>(url, null, {params: {userId: userId.toString()}});  // Übergabe von userId als RequestParam
   }
+
 }
+

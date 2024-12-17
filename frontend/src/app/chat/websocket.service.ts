@@ -1,73 +1,56 @@
 import { Injectable } from '@angular/core';
-import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
-import { filter, Subject } from 'rxjs';
-import { catchError, retry, switchMap } from 'rxjs/operators';
+import { Subject } from "rxjs";
 import { Observable} from "rxjs";
 
-
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
+
 export class WebSocketService {
-  private socket$: WebSocketSubject<any> | null = null;
-  private messagesSubject$ = new Subject<any>();
-  public messages$ = this.messagesSubject$.asObservable();
+  private socket!: WebSocket;
+  private messageSubject: Subject<any> = new Subject();
+  private reconnectAttempts: number = 0;
+  private maxReconnectAttempts: number = 10; // Maximale Anzahl von Wiederverbindungsversuchen
 
-  private WS_ENDPOINT = 'ws://localhost:8080/ws'; // WebSocket-URL
-  private reconnectAttempts = 0;
-  private maxReconnectAttempts = 5; // Maximale Anzahl der Versuche
+  constructor() {
+    this.connect()
+  }
 
-  constructor() {}
+  connect() {
+    this.socket = new WebSocket('ws://localhost:8080/ws');
+    this.socket.onmessage = (event) => {
 
-  connect(): void {
-    if (!this.socket$ || this.socket$.closed) {
-      this.socket$ = webSocket({
-        url: this.WS_ENDPOINT,
-        closeObserver: {
-          next: () => {
-            console.log('WebSocket-Verbindung geschlossen.');
-            this.socket$ = null; // Verbindung zurücksetzen
-          },
-        },
-        openObserver: {
-          next: () => {
-            console.log('WebSocket-Verbindung hergestellt.');
-            this.reconnectAttempts = 0; // Rücksetzversuche zurücksetzen
-          },
-        },
-        deserializer: (msg) => {
-          try {
-            return JSON.parse(msg.data); // Nachricht als JSON parsen
-          } catch (error) {
-            console.error('Ungültige JSON-Nachricht empfangen:', msg.data, error);
-            return null; // `null` zurückgeben bei ungültigen Daten
-          }
-        },
-      });
+      try {
+        const receivedMessage = JSON.parse(event.data);
+        this.messageSubject.next(receivedMessage);
+        console.log("Nachricht empfangen:", receivedMessage);
+      }
+      catch(error) {
+        this.messageSubject.next(event.data);
+        console.log("Nachricht empfangen:", event.data);
+      }
+    }
 
-      this.socket$.pipe(
-        retry({ count: this.maxReconnectAttempts, delay: 2000 }), // Versuche maximal 5 Mal zu verbinden
-        catchError((err) => {
-          console.error('WebSocket Fehler:', err);
-          return []; // Keine Verarbeitung bei Fehler
-        }),
-        filter((message) => message !== null)
-      ).subscribe(
-        (message) => {
-          this.messagesSubject$.next(message); // Weiterleitung der Nachrichten
-        },
-        (err) => {
-          console.error('WebSocket Fehler:', err);
-          this.reconnect(); // Bei Fehlern erneut verbinden
-        }
-      );
+    this.socket.onopen = (event)  => {
+      console.log('WebSocket-Verbindung hergestellt.');
+      this.reconnectAttempts = 0; // Rücksetzversuche zurücksetzen
+    }
+
+    this.socket.onclose = (event)  => {
+      console.log('WebSocket-Verbindung geschlossen.');
+      this.reconnect();
+    }
+
+    this.socket.onerror = (event)  => {
+      console.error('WebSocket Fehler');
     }
   }
 
-  reconnect(): void {
+  reconnect() {
     if (this.reconnectAttempts < this.maxReconnectAttempts) {
       console.log(`WebSocket: Wiederverbindung wird versucht... (Versuch ${this.reconnectAttempts + 1})`);
       setTimeout(() => {
+        console.log(`Wiederverbindungsversuch ${this.reconnectAttempts + 1}`);
         this.reconnectAttempts++;
         this.connect();
       }, 5000); // Nach 5 Sekunden neu verbinden
@@ -76,14 +59,23 @@ export class WebSocketService {
     }
   }
 
-  sendMessage(message: any): void {
-    if (this.socket$) {
-      this.socket$.next(message);
-    }
+  sendMessage(message: any) {
+    this.socket.send(JSON.stringify(message));
+    console.log("Nachricht gesendet: ", message);
   }
 
-  getMessages(): Observable<any> {
-    return this.socket$ ? this.socket$.asObservable() : new Observable();
+  getMessage(): Observable<any> {
+    return new Observable((observer) => {
+      this.socket.onmessage = (event) => {
+        console.log('Nachricht empfangen:', event.data);
+        try {
+          const message = JSON.parse(event.data); // JSON parsen
+          observer.next(message); // Nachricht an Subscriber senden
+        } catch (e) {
+          console.error('Fehler beim Parsen der Nachricht:', e, event.data);
+        }
+      };
+    });
   }
 
 }

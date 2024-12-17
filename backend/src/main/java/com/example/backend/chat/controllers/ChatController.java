@@ -1,6 +1,5 @@
 package com.example.backend.chat.controllers;
 
-import com.example.backend.chat.ChatType;
 import com.example.backend.chat.dtos.ChatDto;
 import com.example.backend.chat.dtos.ChatRequest;
 import com.example.backend.chat.dtos.MessageRequest;
@@ -10,7 +9,6 @@ import com.example.backend.chat.services.ChatService;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.repositories.UserAccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +29,14 @@ public class ChatController {
         List<ChatDto> chatDtos = chatService.getAllChatsByUserId(userId);
         return ResponseEntity.ok(chatDtos);
     }
+
+    @PostMapping("/{chatId}/messages")
+    public ResponseEntity<Message> sendMessage(@PathVariable Long chatId,
+                                               @RequestBody MessageRequest messageRequest) {
+        Message message = chatService.sendMessage(chatId, messageRequest);
+        return ResponseEntity.ok(message);
+    }
+
 
 
     // Neuen Chat erstellen
@@ -54,17 +60,6 @@ public class ChatController {
     public ResponseEntity<List<Message>> getMessagesByChatId(@PathVariable Long chatId) {
         List<Message> messages = chatService.getMessagesByChatId(chatId);
         return ResponseEntity.ok(messages);
-    }
-
-    // Nachricht senden
-    @PostMapping("/{chatId}/messages")
-    public ResponseEntity<Message> sendMessage(
-            @PathVariable Long chatId,
-            @RequestBody MessageRequest messageRequest
-    ) {
-        // Nachricht senden
-        Message message = chatService.sendMessage(chatId, messageRequest);
-        return ResponseEntity.ok(message);
     }
 
     // Nachricht bearbeiten

@@ -2,6 +2,7 @@ package com.example.backend.chat.entities;
 
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -27,8 +28,6 @@ public class Message {
     @JoinColumn(name = "chat_id", nullable = false)
     @JsonBackReference
     private Chat chat;
-
-    private LocalDateTime timestamp;
 
     private boolean read;
 
