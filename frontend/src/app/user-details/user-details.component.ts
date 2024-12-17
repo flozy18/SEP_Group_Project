@@ -21,7 +21,6 @@ export class UserDetailsComponent implements OnInit {
   readonly activityFields: (keyof Activity)[] = [
     'id',
     'name',
-    'visibility',
     'type',
     'timestamp',
     'duration',
