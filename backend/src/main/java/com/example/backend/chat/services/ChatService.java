@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
 @Service
 public class ChatService {
 
-
     private final ApplicationEventPublisher eventPublisher;
 
     @Autowired

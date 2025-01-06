@@ -37,8 +37,6 @@ public class ChatController {
         return ResponseEntity.ok(message);
     }
 
-
-
     // Neuen Chat erstellen
     @PostMapping
     public ResponseEntity<ChatDto> createChat(@RequestBody ChatRequest chatRequest) {

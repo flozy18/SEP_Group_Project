@@ -19,12 +19,12 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final CopyOnWriteArraySet<WebSocketSession> sessions = new CopyOnWriteArraySet<>();
     private final ObjectMapper objectMapper;
-//    private final ChatService chatService;
+    private final ChatService chatService;
 
     @Autowired
-    public ChatWebSocketHandler(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper; // Verwende den global konfigurierten ObjectMapper
-//        this.chatService = chatService;
+    public ChatWebSocketHandler(ObjectMapper objectMapper, ChatService chatService) {
+        this.objectMapper = objectMapper;
+        this.chatService = chatService;
     }
 
     @Override
@@ -51,22 +51,19 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                 System.out.println("Benutzer ist Chat " + chatId + " beigetreten");
             }
 
-            // Weitere Logik für andere Aktionen wie "newMessage"
+            // Weitere Logik für "newMessage"
             if ("newMessage".equals(receivedMessage.getAction())) {
-                // Hier kannst du die Nachricht weiterverarbeiten, z.B. an den richtigen Chat senden
                 sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
             }
 
             // Neue Logik für "markRead"
             if ("markRead".equals(receivedMessage.getAction())) {
-                Long messageId = valueOf(receivedMessage.getMessageId());
-                Long userId = valueOf(receivedMessage.getSenderId());
+                // Nachricht direkt als gelesen markieren, wenn der Chat geöffnet ist
+                Long chatId = Long.valueOf(receivedMessage.getChatId());
+                Long userId = Long.valueOf(receivedMessage.getSenderId());
 
                 // Nachricht als gelesen markieren
-//                chatService.markMessageAsRead(userId, messageId);
-
-                // Benachrichtige alle Teilnehmer im Chat, dass die Nachricht gelesen wurde
-                sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
+                chatService.markMessageAsRead(userId, chatId);
             }
 
 
@@ -87,5 +84,4 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             }
         }
     }
-
 }

@@ -61,29 +61,30 @@ export class ChatComponent implements OnInit {
       this.webSocketService.getMessage().subscribe((msg) => {
         console.log('Message received via WebSocket', msg);
 
-        // Prüfen, ob die empfangene Nachricht das richtige Format hat
         if (msg.action === 'newMessage') {
           console.log(`Nachricht empfangen für Chat-ID: ${msg.chatId}`);
 
-          // Prüfen, ob die Nachricht für den aktuell ausgewählten Chat ist
           if (String(msg.chatId) === String(this.currentChatId)) {
-            this.messages.push({
+            const newMessage: Message = {
               id: msg.messageId,
               text: msg.text,
               sender: msg.senderId,
               chatId: msg.chatId,
               read: false,
               readBy: []
-            });
+            };
 
-            // Direkt als gelesen markieren
-            this.markMessageAsRead(msg.messageId);
+            // Nachricht zur Liste hinzufügen
+            this.messages.push(newMessage);
 
+            // Nachricht direkt als gelesen markieren
+            this.markMessageAsRead(newMessage.id);
           } else {
             console.log('Neue Nachricht in einem anderen Chat:', msg.chatId);
           }
         }
       });
+
 
       // Abonniere den Nachrichtenstrom aus dem ChatService
       this.chatService.getMessagesStream().subscribe((newMessage: Message) => {
@@ -294,11 +295,13 @@ export class ChatComponent implements OnInit {
         userId: this.userId
       });
 
+      this.chatService.markMessageAsRead(this.currentChatId, messageId)
+
       // Nachricht lokal als gelesen markieren
       const message = this.messages.find(msg => msg.id === messageId);
       if (message && !message.readBy.includes(this.userId)) {
-        message.readBy.push(this.userId); // Benutzer zur Liste hinzufügen
         message.read = true; // Status aktualisieren
+        message.readBy.push(this.userId); // Benutzer zur Liste hinzufügen
       }
     }
   }
