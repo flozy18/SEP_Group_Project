@@ -1,6 +1,5 @@
 package com.example.backend.user.services;
 
-import com.example.backend.activity.dto.ActivityResponse;
 import com.example.backend.activity.dto.ActivityStatsResponse;
 import com.example.backend.activity.dto.ActivitySummaryResponse;
 import com.example.backend.activity.entities.Activity;
@@ -20,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -199,7 +197,7 @@ public class UserProfileService {
     //das UserProfile muss erstellt, bzw mindestens einmal aufgerufen sein vorher
     //Für jeden Benutzer eine leaderboard-zeile zur leaderboard-liste hinzufügen
     public List<LeaderboardResponse> getLeaderboard() {
-        List<UserProfile> userProfiles = userProfileRepository.findAllWithActivities();
+        List<UserProfile> userProfiles = userProfileRepository.findAllWithActivitiesAndActivitySummary();
         List<LeaderboardResponse> leaderboardResponses = new ArrayList<>();
             userProfiles.forEach(u -> {
                 LeaderboardResponse response = new LeaderboardResponse();

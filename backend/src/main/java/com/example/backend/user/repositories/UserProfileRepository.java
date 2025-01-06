@@ -17,8 +17,8 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, Long> 
 
     @Query("SELECT u FROM UserProfile u " +
             "JOIN u.activities a " +
-            "WHERE a.userProfile = u ")
-    List<UserProfile> findAllWithActivities();
+            "JOIN u.activitySummary s")
+    List<UserProfile> findAllWithActivitiesAndActivitySummary();
 
     @Query("SELECT u FROM UserProfile u WHERE u.userAccount.id=:userId")
     UserProfile findByUserId(@Param("userId") Long userId);
