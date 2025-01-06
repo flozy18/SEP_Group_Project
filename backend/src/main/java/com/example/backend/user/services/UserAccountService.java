@@ -161,7 +161,11 @@ public class UserAccountService {
         UserAccount userAccount=userAccountRepository.findUserAccountById(isFriendListRequest.getUserId());
         userAccount.setFriendListPublic(isFriendListRequest.isFriendList());
         userAccountRepository.save(userAccount);
-
     }
 
+    public void logoutUser(Long userId) {
+        UserAccount userAccount = this.userAccountRepository.findUserAccountById(userId);
+        userAccount.setStatus(Status.OFFLINE);
+        userAccountRepository.save(userAccount);
+    }
 }

@@ -91,4 +91,16 @@ public class ActivityController {
             return ResponseEntity.notFound().build();
         }
     }
+
+
+    //activity nach name suchen (nur einen kleinen teil)
+    @GetMapping("/findActivity")
+    public ResponseEntity<ActivityResponse> findActivity(@RequestParam String activityName) {
+        try {
+            ActivityResponse activityDTO2 = activityService.findActivityByActivityName(activityName);
+            return ResponseEntity.ok(activityDTO2);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }

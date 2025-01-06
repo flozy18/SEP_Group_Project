@@ -10,6 +10,7 @@ import java.util.List;
 
 @Repository
 public interface ActivityRepository extends JpaRepository<Activity, Long> {
+    List<Activity> findActivityByNameContainingIgnoreCase(String activityName);
     Activity findActivityByName(String activityName);
     Activity findActivityById(Long id);
     boolean existsByName(String activityName);

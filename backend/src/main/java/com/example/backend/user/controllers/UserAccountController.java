@@ -86,4 +86,14 @@ public class UserAccountController {
         userAccountService.changeListStatus(isFriendListRequest);
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/logout/{userId}")
+    public ResponseEntity<?> logoutUser(@PathVariable Long userId) {
+        try {
+            this.userAccountService.logoutUser(userId);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
 }

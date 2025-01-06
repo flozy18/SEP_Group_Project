@@ -172,4 +172,16 @@ public class ActivityService {
         response.setType(activity.getType());
         return response;
     }
+
+
+    //aktivity nach Name suchen
+    //nicht wichtig, nur zum testen ob was gespeichert wird
+    public ActivityResponse findActivityByActivityName(String activityName) {
+        Activity activity = activityRepository.findActivityByName(activityName);
+        ActivityResponse response = new ActivityResponse();
+        response.setName(activity.getName());
+        response.setVisibility(activity.isVisibility());
+        response.setType(activity.getType());
+        return response;
+    }
 }
