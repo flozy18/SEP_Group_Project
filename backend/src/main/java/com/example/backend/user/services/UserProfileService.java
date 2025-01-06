@@ -199,7 +199,7 @@ public class UserProfileService {
     //das UserProfile muss erstellt, bzw mindestens einmal aufgerufen sein vorher
     //Für jeden Benutzer eine leaderboard-zeile zur leaderboard-liste hinzufügen
     public List<LeaderboardResponse> getLeaderboard() {
-        List<UserProfile> userProfiles = userProfileRepository.findAll();
+        List<UserProfile> userProfiles = userProfileRepository.findAllWithActivities();
         List<LeaderboardResponse> leaderboardResponses = new ArrayList<>();
             userProfiles.forEach(u -> {
                 LeaderboardResponse response = new LeaderboardResponse();
