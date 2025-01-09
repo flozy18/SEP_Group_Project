@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrentUserService } from "../current-user-service/current-user.service";
 import { ActivatedRoute, Router } from "@angular/router";
-import { Activity, ActivityType, User } from "./user-details";
+import {Activity, ActivityType, ActivityVisibility, User} from "./user-details";
 
 @Component({
   selector: 'app-user-details',
@@ -135,7 +135,7 @@ export class UserDetailsComponent implements OnInit {
     return activities.map(activity => ({
       id: undefined,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
       name: activity.activityName || '',
-      visibility: activity.activityVisibility,
+      visibility: activity.activityVisibility as keyof typeof ActivityVisibility,
       type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
       timestamp: new Date(), // Falls kein Datum vorhanden ist, können Sie ein Standarddatum verwenden oder das Datum vom Backend übernehmen.
       duration: activity.totalDuration || 0,

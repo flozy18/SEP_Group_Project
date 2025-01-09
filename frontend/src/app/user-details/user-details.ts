@@ -5,6 +5,12 @@ export enum ActivityType {
   RUNNING = 'RUNNING'
 }
 
+export enum ActivityVisibility {
+  PUBLIC='PUBLIC',
+  PRIVATE='PRIVATE',
+  FRIENDS_ONLY='FRIENDS_ONLY'
+}
+
 export interface User {
   id: number | undefined;
   profile_picture: string | undefined;
@@ -34,7 +40,7 @@ export interface ActivitySummary {
 export interface Activity {
   id: number | undefined;
   name: string | undefined;
-  visibility: boolean | undefined;
+  visibility: keyof typeof ActivityVisibility;
   type: keyof typeof ActivityType; // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
   timestamp: Date | undefined;
   duration: number | undefined; // in Minuten
