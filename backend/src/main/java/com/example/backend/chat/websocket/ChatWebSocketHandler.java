@@ -59,11 +59,16 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             // Neue Logik für "markRead"
             if ("markRead".equals(receivedMessage.getAction())) {
                 // Nachricht direkt als gelesen markieren, wenn der Chat geöffnet ist
-                Long chatId = Long.valueOf(receivedMessage.getChatId());
+                Long messageId = Long.valueOf(receivedMessage.getMessageId());
                 Long userId = Long.valueOf(receivedMessage.getSenderId());
 
                 // Nachricht als gelesen markieren
-                chatService.markMessageAsRead(userId, chatId);
+                chatService.markMessageAsRead(userId, messageId);
+            }
+
+            if("deleteMessage".equals(receivedMessage.getAction())) {
+                chatService.deleteMessage(Long.valueOf(receivedMessage.getMessageId()));
+
             }
 
 

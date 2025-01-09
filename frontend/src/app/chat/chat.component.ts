@@ -292,6 +292,7 @@ export class ChatComponent implements OnInit {
       this.webSocketService.sendMessage({
         action: 'markRead',
         messageId: messageId,
+        chatId: this.currentChatId,
         userId: this.userId
       });
 
@@ -361,17 +362,28 @@ export class ChatComponent implements OnInit {
 
   deleteMessage(messageId: string): void {
     if (this.currentChatId) {
+      // Nachricht über WebSocket löschen
+      this.webSocketService.sendMessage({
+        action: 'deleteMessage',
+        chatId: this.currentChatId,
+        messageId: messageId,
+      });
+
+      // Nachricht über REST-API löschen und lokal aktualisieren
       this.chatService.deleteMessage(this.currentChatId, messageId).subscribe(
         () => {
-          // Nachricht erfolgreich gelöscht, lokal aktualisieren
-          this.messages = this.messages.filter((message) => message.id !== messageId);
+          console.log('Nachricht erfolgreich über REST gelöscht.');
         },
         (error) => {
-          console.error('Fehler beim Löschen der Nachricht:', error);
+          console.error('Fehler beim Löschen der Nachricht über REST:', error);
         }
       );
+
+      // Nachricht lokal entfernen, unabhängig von der Serverantwort
+      this.messages = this.messages.filter((message) => message.id !== messageId);
     }
   }
+
 
 
   editMessage(messageId: string): void {
