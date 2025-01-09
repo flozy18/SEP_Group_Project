@@ -49,7 +49,7 @@ public class ActivityService {
         Activity activity = new Activity();
         activity.setName(activityRequest.getName());
         activity.setType(activityRequest.getType());
-        activity.setVisibility(activityRequest.isVisibility());
+        activity.setVisibility(activityRequest.getVisibility());
         activity.setDate(null);
 
         // Finde den User, caste user zu regular user und setzt user in activity
@@ -168,7 +168,7 @@ public class ActivityService {
         // Beispiel: Füge die Daten der Aktivität in eine Liste
         ActivityResponse response = new ActivityResponse();
         response.setName(activity.getName());
-        response.setVisibility(activity.isVisibility());
+        response.setVisibility(activity.getVisibility());
         response.setType(activity.getType());
         return response;
     }
@@ -180,7 +180,7 @@ public class ActivityService {
         Activity activity = activityRepository.findActivityByName(activityName);
         ActivityResponse response = new ActivityResponse();
         response.setName(activity.getName());
-        response.setVisibility(activity.isVisibility());
+        response.setVisibility(activity.getVisibility());
         response.setType(activity.getType());
         return response;
     }

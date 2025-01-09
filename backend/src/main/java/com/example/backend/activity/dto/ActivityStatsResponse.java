@@ -1,6 +1,7 @@
 package com.example.backend.activity.dto;
 
 import com.example.backend.activity.entities.enums.ActivityType;
+import com.example.backend.activity.entities.enums.ActivityVisibility;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,7 +16,7 @@ import java.time.ZonedDateTime;
 public class ActivityStatsResponse {
     private long id;
     private String activityName;
-    private boolean activityVisibility;
+    private ActivityVisibility activityVisibility;
     private ActivityType activityType;
     private ZonedDateTime activityDate;
     private long totalDuration;
