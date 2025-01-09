@@ -1,24 +1,21 @@
 <div class="form-container">
   <h1>Aktivität hinzufügen</h1>
-
   <form (ngSubmit)="createActivity()">
     <!-- Radio-Button Gruppe für Sichtbarkeit -->
     <div class="radio-group">
       <div class="radio-options">
-        <label>
-          <input type="radio" name="visibility" [(ngModel)]="activity.visibility" [value]="true"> öffentlich
-        </label>
-        <label>
-          <input type="radio" name="visibility" [(ngModel)]="activity.visibility" [value]="false"> privat
-        </label>
+        <label for="activity-visibility">Sichtbarkeit wählen</label>
+        <select id="activity-visibility" name="activity-visibility" [(ngModel)]="activity.visibility">
+          <option [ngValue]="'PUBLIC'">Öffentlich</option>
+          <option [ngValue]="'PRIVATE'">Privat</option>
+          <option [ngValue]="'FRIENDS_ONLY'">Nur Freunde</option>
+        </select>
       </div>
     </div>
-
     <div class="form-group">
       <label for="activity-name">Name der Aktivität</label>
       <input type="text" id="activity-name" name="activity-name" [(ngModel)]="activity.name" placeholder="Namen eingeben">
     </div>
-
     <div class="form-group">
       <label for="activity-type">Aktivitätstyp wählen</label>
       <select id="activity-type" name="activity-type" [(ngModel)]="activity.type">
@@ -28,7 +25,6 @@
         <option [ngValue]="'WALKING'">Spazierengehen</option>
       </select>
     </div>
-
     <button type="submit">Hinzufügen</button>
   </form>
 </div>
