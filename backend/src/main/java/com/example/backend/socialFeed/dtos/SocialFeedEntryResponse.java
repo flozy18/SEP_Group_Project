@@ -12,6 +12,10 @@ import java.util.List;
 @Data
 public class SocialFeedEntryResponse {
 
+    private long socialFeedEntryId;
+    private List<Comment> comments;
+    private List<Like> likes;
+
     private String username;
 
     private long activityId;
@@ -24,7 +28,4 @@ public class SocialFeedEntryResponse {
     private double totalHeightGain;
     private double avgSpeed;
     private double caloriesBurned;
-
-    private List<Comment> comments;
-    private List<Like> likes;
 }

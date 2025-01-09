@@ -1,4 +1,4 @@
-package com.example.backend.socialFeed;
+package com.example.backend.socialFeed.repositories;
 
 import com.example.backend.socialFeed.entities.SocialFeedEntry;
 import org.springframework.data.jpa.repository.JpaRepository;

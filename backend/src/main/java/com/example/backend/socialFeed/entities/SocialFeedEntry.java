@@ -1,6 +1,7 @@
 package com.example.backend.socialFeed.entities;
 
 import com.example.backend.activity.entities.Activity;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
@@ -17,8 +18,8 @@ public class SocialFeedEntry {
     private Long id;
     @OneToOne
     private Activity activity;
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL)
     private List<Comment> comments;
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL)
     private List<Like> likes;
 }

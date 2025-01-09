@@ -1,5 +1,6 @@
 package com.example.backend.socialFeed.entities;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
@@ -13,6 +14,6 @@ public class Comment {
     private Long id;
     private Long userId;
     private String content;
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private SocialFeedEntry socialFeedEntry;
 }
