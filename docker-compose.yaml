@@ -25,16 +25,14 @@ services:
       - SPRING_DATASOURCE_DRIVER_CLASSNAME=org.postgresql.Driver
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
       - SPRING_JPA_SHOW_SQL=true
-      - SPRING_MAIL_HOST=mail_hog
-      - SPRING_MAIL_PORT=1025
-      - SPRING_MAIL_USERNAME=mailService
-      - SPRING_MAIL_PASSWORD=123456
+      - SPRING_MAIL_USERNAME=apikey
+      - SPRING_MAIL_PASSWORD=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
+      - SPRING_MAIL_FROM=sepmove-gruppeb@outlook.de
 
     networks:
       - gruppe-b-network
     depends_on:
       - db
-      - mail_hog
 
   db:
     image: postgres:latest
@@ -47,15 +45,6 @@ services:
       - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
-    networks:
-      - gruppe-b-network
-
-  mail_hog:
-    image: cd2team/mailhog:latest
-    container_name: mail_hog
-    ports:
-      - "1025:1025"
-      - "8025:8025"
     networks:
       - gruppe-b-network
 

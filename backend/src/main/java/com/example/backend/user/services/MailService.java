@@ -10,12 +10,11 @@ import org.springframework.stereotype.Service;
 public class MailService {
 
     private final JavaMailSender mailSender;
-    private final String sepmoveMailAddress;
+    private final String SEPMOVE_MAIL_ADRESS = "sepmove-gruppeb@outlook.de";
 
     @Autowired
     public MailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
-        this.sepmoveMailAddress = "sepmove@team.de";
     }
 
     public void send2FAEmail(String username, String securityCode, String email) {
@@ -34,7 +33,7 @@ public class MailService {
 
         SimpleMailMessage message = new SimpleMailMessage();
 
-        message.setFrom(sepmoveMailAddress);
+        message.setFrom(SEPMOVE_MAIL_ADRESS);
         message.setTo(email);
         message.setSubject(subject);
         message.setText(text);
@@ -45,16 +44,40 @@ public class MailService {
     public void sendMailtoReceiver(FriendRequest friendRequest) {
         String subject="Neue Freundschaftsanfrage";
         String text=String.format(
-                "Hallo %s,\n\nSie habe eine Freundschaftsanfrage von %s erhalten",
+                "Hallo %s,\n\n" +
+                "Sie habe eine Freundschaftsanfrage von %s erhalten.\n\n" +
+                "Mit freundlichen Grüßen,\n" +
+                "Dein SEP-Move-Team",
                 friendRequest.getReceiver().getUsername(), friendRequest.getSender().getUsername()
         );
+
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(sepmoveMailAddress);
+
+        message.setFrom(SEPMOVE_MAIL_ADRESS);
         message.setTo(friendRequest.getReceiver().getEmail());
         message.setSubject(subject);
         message.setText(text);
+
         mailSender.send(message);
     }
 
+    public void testMailService(String email) {
+        String subject="E-Mail Test";
+        String text=String.format(
+                "Hallo,\n\n" +
+                "Das ist ein Test.\n\n" +
+                "Mit freundlichen Grüßen,\n" +
+                "Dein SEP-Move-Team"
+        );
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setFrom(SEPMOVE_MAIL_ADRESS);
+        message.setTo(email);
+        message.setSubject(subject);
+        message.setText(text);
+
+        mailSender.send(message);
+    }
 }
 
