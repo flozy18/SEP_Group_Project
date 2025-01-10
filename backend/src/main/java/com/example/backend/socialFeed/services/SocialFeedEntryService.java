@@ -6,6 +6,9 @@ import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.socialFeed.dtos.SocialFeedEntryResponse;
 import com.example.backend.socialFeed.entities.SocialFeedEntry;
 import com.example.backend.socialFeed.repositories.SocialFeedEntryRepository;
+import com.example.backend.user.entities.UserAccount;
+import com.example.backend.user.entities.enums.Role;
+import com.example.backend.user.repositories.UserAccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,11 +20,13 @@ public class SocialFeedEntryService {
 
     private final SocialFeedEntryRepository socialFeedEntryRepository;
     private final ActivityRepository activityRepository;
+    private final UserAccountRepository userAccountRepository;
 
     @Autowired
-    public SocialFeedEntryService(SocialFeedEntryRepository socialFeedEntryRepository , ActivityRepository activityRepository) {
+    public SocialFeedEntryService(SocialFeedEntryRepository socialFeedEntryRepository , ActivityRepository activityRepository, UserAccountRepository userAccountRepository) {
         this.socialFeedEntryRepository = socialFeedEntryRepository;
         this.activityRepository = activityRepository;
+        this.userAccountRepository = userAccountRepository;
     }
 
     public void createSocialFeedEntry(Long activityId) {
@@ -38,35 +43,44 @@ public class SocialFeedEntryService {
     public List<SocialFeedEntryResponse> getSocialFeedEntries(Long userId) {
         List<SocialFeedEntry> allSocialFeedEntries = socialFeedEntryRepository.findAll();
         List<SocialFeedEntryResponse> socialFeedEntryResponses = new ArrayList<>();
+        UserAccount userAccount = userAccountRepository.findUserAccountById(userId);
 
-        for (SocialFeedEntry socialFeedEntry : allSocialFeedEntries) {
-            if (socialFeedEntry.getActivity()
-                               .getVisibility()
-                               .equals(ActivityVisibility.PUBLIC)) {
-
-                socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
-            }
-            else if (socialFeedEntry.getActivity()
-                                    .getVisibility()
-                                    .equals(ActivityVisibility.FRIENDS_ONLY)) {
+        if(userAccount.getRole().equals(Role.REGULAR)) {
+            for (SocialFeedEntry socialFeedEntry : allSocialFeedEntries) {
                 if (socialFeedEntry.getActivity()
-                                   .getRegularUser()
-                                   .getFriends()
-                                   .stream()
-                                   .anyMatch(x -> x.getId().equals(userId))) {
+                        .getVisibility()
+                        .equals(ActivityVisibility.PUBLIC)) {
+
+                    socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
+                }
+                else if (socialFeedEntry.getActivity()
+                        .getVisibility()
+                        .equals(ActivityVisibility.FRIENDS_ONLY)) {
+                    if (socialFeedEntry.getActivity()
+                            .getRegularUser()
+                            .getFriends()
+                            .stream()
+                            .anyMatch(x -> x.getId().equals(userId))) {
+                        socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
+                    }
+                }
+                else if (socialFeedEntry.getActivity()
+                        .getVisibility()
+                        .equals(ActivityVisibility.PRIVATE)
+                        && socialFeedEntry.getActivity()
+                        .getRegularUser()
+                        .getId()
+                        .equals(userId)) {
                     socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
                 }
             }
-            else if (socialFeedEntry.getActivity()
-                                    .getVisibility()
-                                    .equals(ActivityVisibility.PRIVATE)
-                    && socialFeedEntry.getActivity()
-                                      .getRegularUser()
-                                      .getId()
-                                      .equals(userId)) {
+        }
+        else {
+            for (SocialFeedEntry socialFeedEntry : allSocialFeedEntries) {
                 socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
             }
         }
+
 
         return socialFeedEntryResponses;
     }

@@ -34,7 +34,17 @@ public class LikeService {
                 .collect(Collectors.toList());
     }
 
-    public List<Long> addALike(Long socialFeedEntryId, Long userId) {
+    public Integer getLikesByActivityId(Long activityId) {
+        List<Like> likes = likeRepository.findByActivityId(activityId);
+        return likes.size();
+    }
+
+    public Integer getAllLikes(Long userId) {
+        List<Like> likes = likeRepository.findByUserId(userId);
+        return likes.size();
+    }
+
+    public void addALike(Long socialFeedEntryId, Long userId) {
         SocialFeedEntry socialFeedEntry = socialFeedEntryRepository.findById(socialFeedEntryId)
                 .orElseThrow(() ->
                     new RuntimeException("Ein SocialFeed mit der id:" + socialFeedEntryId + " konnte nicht gefunden werden.")
@@ -44,32 +54,17 @@ public class LikeService {
                           .stream()
                           .noneMatch(l -> l.getUserId().equals(userId))) {
             Like like = new Like();
-            like.setSocialFeedEntry(socialFeedEntry);
             like.setUserId(userId);
+            like.setSocialFeedEntry(socialFeedEntry);
 
             socialFeedEntry.getLikes().add(like);
 
             socialFeedEntryRepository.save(socialFeedEntry);
         }
-
-        return socialFeedEntry.getLikes()
-                .stream()
-                .map(Like::getUserId)
-                .collect(Collectors.toList());
     }
 
-    public List<Long> removeALike(Long socialFeedEntryId, Long userId) {
+    public void removeALike(Long socialFeedEntryId, Long userId) {
         Like like = likeRepository.findBySocialFeedEntryIdAndUserId(socialFeedEntryId, userId);
         likeRepository.delete(like);
-
-        SocialFeedEntry socialFeedEntry = socialFeedEntryRepository.findById(socialFeedEntryId)
-                .orElseThrow(() ->
-                        new RuntimeException("Ein SocialFeed mit der id:" + socialFeedEntryId + " konnte nicht gefunden werden.")
-                );
-
-        return socialFeedEntry.getLikes()
-                .stream()
-                .map(Like::getUserId)
-                .collect(Collectors.toList());
     }
 }

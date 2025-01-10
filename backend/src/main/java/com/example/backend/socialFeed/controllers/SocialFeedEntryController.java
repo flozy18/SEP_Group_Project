@@ -63,10 +63,10 @@ public class SocialFeedEntryController {
         }
     }
 
-    @PostMapping("/{socialFeedEntryId}/addALike/{userId}")
-    public ResponseEntity<List<Long>> addALike(@PathVariable Long socialFeedEntryId, @PathVariable Long userId) {
+    @GetMapping("/activity/{activityId}/likes")
+    public ResponseEntity<Integer> getLikesByActivityId(@PathVariable Long activityId) {
         try {
-            List<Long> likes = this.likeService.addALike(socialFeedEntryId, userId);
+            Integer likes = this.likeService.getLikesByActivityId(activityId);
             return ResponseEntity.ok(likes);
         }
         catch (Exception e) {
@@ -75,11 +75,35 @@ public class SocialFeedEntryController {
         }
     }
 
-    @DeleteMapping("/{socialFeedEntryId}/removeALike/{userId}")
-    public ResponseEntity<List<Long>> removeALike(@PathVariable Long socialFeedEntryId, @PathVariable Long userId) {
+    @GetMapping("/user/{userId}/likes")
+    public ResponseEntity<Integer> getAllLikes(@PathVariable Long userId) {
         try {
-            List<Long> likes = this.likeService.removeALike(socialFeedEntryId, userId);
+            Integer likes = this.likeService.getAllLikes(userId);
             return ResponseEntity.ok(likes);
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PostMapping("/{socialFeedEntryId}/addALike/{userId}")
+    public ResponseEntity<String> addALike(@PathVariable Long socialFeedEntryId, @PathVariable Long userId) {
+        try {
+            this.likeService.addALike(socialFeedEntryId, userId);
+            return ResponseEntity.ok("Der Like wurde erfolgreich hinzugefügt.");
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @DeleteMapping("/{socialFeedEntryId}/removeALike/{userId}")
+    public ResponseEntity<String> removeALike(@PathVariable Long socialFeedEntryId, @PathVariable Long userId) {
+        try {
+            this.likeService.removeALike(socialFeedEntryId, userId);
+            return ResponseEntity.ok("Der Like wurde erfolgreich entfernt.");
         }
         catch (Exception e) {
             e.printStackTrace();
@@ -104,10 +128,10 @@ public class SocialFeedEntryController {
         }
     }
 
-    @PostMapping("/{socialFeedEntryId}/addAComment/{userId}")
-    public ResponseEntity<List<CommentResponse>> addAComment(@PathVariable Long socialFeedEntryId, @PathVariable Long userId, @RequestParam String content) {
+    @GetMapping("/activity/{activityId}/comments")
+    public ResponseEntity<List<CommentResponse>> getCommentsByActivityId(@PathVariable Long activityId) {
         try {
-            List<CommentResponse> comments = this.commentService.addAComment(socialFeedEntryId, userId, content);
+            List<CommentResponse> comments = this.commentService.getCommentsByActivityId(activityId);
             return ResponseEntity.ok(comments);
         }
         catch (Exception e) {
@@ -116,11 +140,11 @@ public class SocialFeedEntryController {
         }
     }
 
-    @PutMapping("/{socialFeedEntryId}/editAComment/{commentId}")
-    public ResponseEntity<List<CommentResponse>> editAComment(@PathVariable Long socialFeedEntryId, @PathVariable Long commentId) {
+    @PostMapping("/{socialFeedEntryId}/addAComment/{authorId}")
+    public ResponseEntity<String> addAComment(@PathVariable Long socialFeedEntryId, @PathVariable Long authorId, @RequestParam String content) {
         try {
-            List<CommentResponse> comments = this.commentService.editAComment(socialFeedEntryId, commentId);
-            return ResponseEntity.ok(comments);
+            this.commentService.addAComment(socialFeedEntryId, authorId, content);
+            return ResponseEntity.ok("Der Kommentar wurde erfolgreich hinzugefügt.");
         }
         catch (Exception e) {
             e.printStackTrace();
@@ -128,11 +152,11 @@ public class SocialFeedEntryController {
         }
     }
 
-    @DeleteMapping("/{socialFeedEntryId}/addAComment/{commentId}")
-    public ResponseEntity<List<CommentResponse>> deleteAComment(@PathVariable Long socialFeedEntryId, @PathVariable Long commentId) {
+    @PutMapping("/removeAComment/{commentId}/{removerId}")
+    public ResponseEntity<String> removeAComment(@PathVariable Long commentId, @PathVariable Long removerId) {
         try {
-            List<CommentResponse> comments = this.commentService.deleteAComment(socialFeedEntryId, commentId);
-            return ResponseEntity.ok(comments);
+            this.commentService.removeAComment(commentId, removerId);
+            return ResponseEntity.ok("Der Kommentar wurde erfolgreich gelöscht.");
         }
         catch (Exception e) {
             e.printStackTrace();

@@ -6,15 +6,28 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface LikeRepository extends JpaRepository<Like, Long> {
 
-    @Query("SELECT s " +
-            "FROM SocialFeedEntry s " +
-            "JOIN Activity a " +
-            "JOIN RegularUser r " +
+    @Query("SELECT l " +
+            "FROM Like l " +
+            "JOIN SocialFeedEntry  s " +
             "WHERE s.id = :socialFeedEntryId " +
-            "AND r.id = :userId")
+            "AND l.userId = :userId")
     Like findBySocialFeedEntryIdAndUserId(@Param("socialFeedEntryId") Long socialFeedEntryId,
                                           @Param("userId") Long userId);
+
+    @Query("SELECT l " +
+            "FROM Like l " +
+            "JOIN SocialFeedEntry s " +
+            "JOIN Activity a " +
+            "WHERE a.id = :activityId")
+    List<Like> findByActivityId(@Param("activityId") Long activityId);
+
+    @Query("SELECT l " +
+            "FROM Like l " +
+            "WHERE l.userId = :userId")
+    List<Like> findByUserId(@Param("userId") Long userId);
 }
