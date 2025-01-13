@@ -4,12 +4,10 @@ import com.example.backend.activity.dto.ActivityStatsResponse;
 import com.example.backend.activity.dto.ActivitySummaryResponse;
 import com.example.backend.activity.entities.Activity;
 import com.example.backend.activity.entities.ActivitySummary;
+import com.example.backend.activity.entities.enums.ActivityType;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.activity.services.ActivitySummaryService;
-import com.example.backend.user.dto.LeaderboardResponse;
-import com.example.backend.user.dto.UserInfoResponse;
-import com.example.backend.user.dto.UserProfileResponse;
-import com.example.backend.user.dto.UserProfileSimpleResponse;
+import com.example.backend.user.dto.*;
 import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.entities.enums.Role;
 import com.example.backend.user.repositories.UserProfileRepository;
@@ -61,6 +59,7 @@ public class UserProfileService {
                 .userInfoResponse(mapToUserInfoResponse(userProfile))
                 .activitySummaryResponse(mapToActivitySummaryResponse(userProfile.getActivitySummary()))
                 .activityStatisticsResponse(mapToActivityStatisticsResponse(activities))
+                .achievementsResponse(calculateAchievements(userProfile.getUserAccount().getId()))
                 .build();
     }
 
@@ -248,6 +247,100 @@ public class UserProfileService {
                     return response;
                 })
                 .collect(Collectors.toList());
+    }
+
+
+    /// AB HIER ACHIEVEMENTS
+
+    // Hauptmethode zum Abrufen der Achievements
+    private List<AchievementsResponse> calculateAchievements(Long userId) {
+        List<AchievementsResponse> achievements = new ArrayList<>();
+
+        // Füge alle möglichen Achievements hinzu
+        addWalkingAchievements(userId, achievements);
+        addRunningAchievements(userId, achievements);
+        addHikingAchievements(userId, achievements);
+        addCyclingAchievements(userId, achievements);
+
+        return achievements;
+    }
+
+    private void addWalkingAchievements(Long userId, List<AchievementsResponse> achievements) {
+        List<Activity> walkingActivities = activityRepository.findActivitiesByUserIdAndType(userId, ActivityType.WALKING);
+        Double totalWalkingDistance = activityRepository.getTotalDistanceByUserIdAndType(userId, ActivityType.WALKING);
+
+        // Single Activity Achievements
+        boolean achieved2km = walkingActivities.stream()
+                .anyMatch(a -> a.getTotalDistance() >= 2000); // 2km in Metern
+        boolean achieved5km = walkingActivities.stream()
+                .anyMatch(a -> a.getTotalDistance() >= 5000);
+
+        achievements.add(new AchievementsResponse(
+                ActivityType.WALKING, "SINGLE", 2.0, achieved2km));
+        achievements.add(new AchievementsResponse(
+                ActivityType.WALKING, "SINGLE", 5.0, achieved5km));
+
+        // Total Distance Achievement
+        boolean achieved100kmTotal = totalWalkingDistance != null && totalWalkingDistance >= 100000;
+        achievements.add(new AchievementsResponse(
+                ActivityType.WALKING, "TOTAL", 100.0, achieved100kmTotal));
+    }
+
+    private void addRunningAchievements(Long userId, List<AchievementsResponse> achievements) {
+        List<Activity> runningActivities = activityRepository.findActivitiesByUserIdAndType(userId, ActivityType.RUNNING);
+        Double totalRunningDistance = activityRepository.getTotalDistanceByUserIdAndType(userId, ActivityType.RUNNING);
+
+        boolean achieved5km = runningActivities.stream()
+                .anyMatch(a -> a.getTotalDistance() >= 5000);
+        boolean achieved10km = runningActivities.stream()
+                .anyMatch(a -> a.getTotalDistance() >= 10000);
+
+        achievements.add(new AchievementsResponse(
+                ActivityType.RUNNING, "SINGLE", 5.0, achieved5km));
+        achievements.add(new AchievementsResponse(
+                ActivityType.RUNNING, "SINGLE", 10.0, achieved10km));
+
+        boolean achieved50kmTotal = totalRunningDistance != null && totalRunningDistance >= 50000;
+        achievements.add(new AchievementsResponse(
+                ActivityType.RUNNING, "TOTAL", 50.0, achieved50kmTotal));
+    }
+
+    private void addHikingAchievements(Long userId, List<AchievementsResponse> achievements) {
+        List<Activity> hikingActivities = activityRepository.findActivitiesByUserIdAndType(userId, ActivityType.HIKING);
+        Double totalHikingDistance = activityRepository.getTotalDistanceByUserIdAndType(userId, ActivityType.HIKING);
+
+        boolean achieved10km = hikingActivities.stream()
+                .anyMatch(a -> a.getTotalDistance() >= 10000);
+        boolean achieved20km = hikingActivities.stream()
+                .anyMatch(a -> a.getTotalDistance() >= 20000);
+
+        achievements.add(new AchievementsResponse(
+                ActivityType.HIKING, "SINGLE", 10.0, achieved10km));
+        achievements.add(new AchievementsResponse(
+                ActivityType.HIKING, "SINGLE", 20.0, achieved20km));
+
+        boolean achieved100kmTotal = totalHikingDistance != null && totalHikingDistance >= 100000;
+        achievements.add(new AchievementsResponse(
+                ActivityType.HIKING, "TOTAL", 100.0, achieved100kmTotal));
+    }
+
+    private void addCyclingAchievements(Long userId, List<AchievementsResponse> achievements) {
+        List<Activity> cyclingActivities = activityRepository.findActivitiesByUserIdAndType(userId, ActivityType.CYCLING);
+        Double totalCyclingDistance = activityRepository.getTotalDistanceByUserIdAndType(userId, ActivityType.CYCLING);
+
+        boolean achieved50km = cyclingActivities.stream()
+                .anyMatch(a -> a.getTotalDistance() >= 50000);
+        boolean achieved100km = cyclingActivities.stream()
+                .anyMatch(a -> a.getTotalDistance() >= 100000);
+
+        achievements.add(new AchievementsResponse(
+                ActivityType.CYCLING, "SINGLE", 50.0, achieved50km));
+        achievements.add(new AchievementsResponse(
+                ActivityType.CYCLING, "SINGLE", 100.0, achieved100km));
+
+        boolean achieved500kmTotal = totalCyclingDistance != null && totalCyclingDistance >= 500000;
+        achievements.add(new AchievementsResponse(
+                ActivityType.CYCLING, "TOTAL", 500.0, achieved500kmTotal));
     }
 
 }
