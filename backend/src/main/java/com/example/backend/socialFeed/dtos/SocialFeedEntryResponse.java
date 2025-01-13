@@ -2,8 +2,6 @@ package com.example.backend.socialFeed.dtos;
 
 import com.example.backend.activity.entities.enums.ActivityType;
 import com.example.backend.activity.entities.enums.ActivityVisibility;
-import com.example.backend.socialFeed.entities.Comment;
-import com.example.backend.socialFeed.entities.Like;
 import lombok.Data;
 
 import java.time.ZonedDateTime;
@@ -13,8 +11,8 @@ import java.util.List;
 public class SocialFeedEntryResponse {
 
     private long socialFeedEntryId;
-    private List<Comment> comments;
-    private List<Like> likes;
+
+    private List<Long> likes;
 
     private String username;
 

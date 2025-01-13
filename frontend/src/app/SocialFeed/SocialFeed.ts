@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CurrentUserService } from "../current-user-service/current-user.service";
+import {NgClass, NgForOf} from "@angular/common";
 
 
 export enum ActivityVisibility {
@@ -18,10 +19,10 @@ export enum ActivityType {
 }
 
 // Interface für das Like-Objekt
-interface Like {
-  id: number;
-  username: string;
-}
+// interface Like {
+//   id: number;
+//   username: string;
+// }
 
 interface SocialFeedEntry {
   socialFeedEntryId: number;
@@ -42,6 +43,11 @@ interface SocialFeedEntry {
 @Component({
   selector: 'app-social-feed',
   templateUrl: './SocialFeed.html',
+  standalone: true,
+  imports: [
+    NgForOf,
+    NgClass
+  ],
   styleUrls: ['./SocialFeed.css']
 })
 export class SocialFeedComponent implements OnInit {
@@ -70,7 +76,7 @@ export class SocialFeedComponent implements OnInit {
 
   getSocialFeedEntries(): Observable<any[]> {
     const apiUrl = `http://localhost:8080/socialFeed/${this.userId}`; // Anpassen an dein Backend
-    return this.http.get<any[]>(apiUrl);
+    return this.http.get<SocialFeedEntry[]>(apiUrl);
   }
 
  /* toggleLike(entry: any): void {

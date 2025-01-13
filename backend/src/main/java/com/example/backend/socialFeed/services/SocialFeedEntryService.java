@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class SocialFeedEntryService {
@@ -89,8 +90,10 @@ public class SocialFeedEntryService {
         SocialFeedEntryResponse s = new SocialFeedEntryResponse();
 
         s.setSocialFeedEntryId(socialFeedEntry.getId());
-        s.setComments(socialFeedEntry.getComments());
-        s.setLikes(socialFeedEntry.getLikes());
+        s.setLikes(socialFeedEntry.getLikes()
+                .parallelStream()
+                .map(x -> x.getUserId())
+                .collect(Collectors.toList()));
         s.setUsername(socialFeedEntry.getActivity().getRegularUser().getUsername());
         s.setActivityId(socialFeedEntry.getActivity().getId());
         s.setActivityName(socialFeedEntry.getActivity().getName());
