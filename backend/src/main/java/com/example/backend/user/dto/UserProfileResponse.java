@@ -22,5 +22,7 @@ public class UserProfileResponse {
     private ActivitySummaryResponse activitySummaryResponse;
     @JsonProperty("activityStatistics")
     private List<ActivityStatsResponse> activityStatisticsResponse;
+    @JsonProperty("achievements")
+    private List<AchievementsResponse> achievementsResponse;
 
 }

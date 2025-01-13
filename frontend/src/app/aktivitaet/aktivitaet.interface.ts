@@ -4,11 +4,16 @@ export enum ActivityType {
   HIKING = "Wandern",
   RUNNING = "Laufen"
 }
+export enum ActivityVisibility {
+  PUBLIC='PUBLIC',
+  PRIVATE='PRIVATE',
+  FRIENDS_ONLY='FRIENDS_ONLY'
+}
 
 export interface ActivityRequest {
   name: string | null;
   type: string | null;
-  visibility: boolean | null;
+  visibility: keyof typeof ActivityVisibility;
   userId: number | null;
 }
 

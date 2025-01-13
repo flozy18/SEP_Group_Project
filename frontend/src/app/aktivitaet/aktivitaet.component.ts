@@ -9,13 +9,12 @@ import { CurrentUserService } from "../current-user-service/current-user.service
   templateUrl: './aktivität-hinzufügen.html',
   styleUrls: ['./aktivitaet-hinzufügen.css']
 })
-
 export class AktivitaetComponent {
 
   activity: ActivityRequest = {
-    name: '',
-    type: '',
-    visibility: false,
+    name: null,
+    type: null,
+    visibility: 'PRIVATE', // Standardwert auf PRIVATE setzen
     userId: null
   };
 
