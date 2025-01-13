@@ -26,4 +26,13 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
             @Param("userId") String userId,
             @Param("activityName") String activityName
     );
+
+    @Query("SELECT a FROM Activity a " +
+            "WHERE a.userProfile.id = :userProfileId " +
+            "AND YEAR(a.date) = :year " +
+            "AND a.visibility = true")
+    List<Activity> findActivitiesByUserProfileAndYear(
+            @Param("userProfileId") Long userProfileId,
+            @Param("year") int year
+    );
 }

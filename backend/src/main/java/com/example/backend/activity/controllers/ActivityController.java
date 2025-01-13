@@ -1,12 +1,8 @@
 package com.example.backend.activity.controllers;
 
-import com.example.backend.activity.dto.ActivityElevationResponse;
-import com.example.backend.activity.dto.ActivityMapResponse;
-import com.example.backend.activity.dto.ActivityRequest;
-import com.example.backend.activity.dto.ActivityResponse;
+import com.example.backend.activity.dto.*;
 import com.example.backend.activity.services.ActivityGpxService;
 import com.example.backend.activity.services.ActivityService;
-import com.example.backend.activity.dto.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -103,4 +99,15 @@ public class ActivityController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @GetMapping("/yearly/{userProfileId}/{year}")
+    public ResponseEntity<?> getYearlyStatistics(@PathVariable Long userProfileId, @PathVariable int year) {
+        try {
+            YearlyActivityStatsResponse yearlyStatistics = activityService.getYearlyStatistics(userProfileId, year);
+            return ResponseEntity.ok(yearlyStatistics);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
 }

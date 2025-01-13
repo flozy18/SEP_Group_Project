@@ -2,10 +2,16 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CurrentUserService } from "../current-user-service/current-user.service";
 import { Chart } from 'chart.js';
+import {FormsModule} from "@angular/forms";
+import {CommonModule} from "@angular/common";
 
 @Component({
   selector: 'app-activity-log',
   templateUrl: './grafischesAktivitätsprotokoll.html',
+  standalone: true,
+  imports: [
+    FormsModule,CommonModule
+  ],
   styleUrls: ['./grafischesAktivitätsprotokoll.css']
 })
 export class ActivityLogComponent implements OnInit {
@@ -39,8 +45,8 @@ export class ActivityLogComponent implements OnInit {
   }
 
   // API-Aufruf, um die Daten zu holen, und Übergabe der userId als Parameter
-  fetchData(year: number, userId: number) {
-    const apiUrl = `http://localhost:8080/.../${year}/${userId}`;
+  fetchData(userId: number, year: number) {
+    const apiUrl = `http://localhost:8080/activity/yearly/${userId}/${year}`;
     this.http.get(apiUrl).subscribe((response: any) => {
       this.data = response;
       this.updateCharts();
