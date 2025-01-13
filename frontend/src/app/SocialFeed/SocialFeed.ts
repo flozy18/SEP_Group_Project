@@ -4,10 +4,39 @@ import { Observable } from 'rxjs';
 import { CurrentUserService } from "../current-user-service/current-user.service";
 
 
+export enum ActivityVisibility {
+  PUBLIC='PUBLIC',
+  PRIVATE='PRIVATE',
+  FRIENDS_ONLY='FRIENDS_ONLY'
+}
+
+export enum ActivityType {
+  CYCLING = 'CYCLING',
+  WALKING = 'WALKING',
+  HIKING = 'HIKING',
+  RUNNING = 'RUNNING'
+}
+
 // Interface für das Like-Objekt
 interface Like {
   id: number;
   username: string;
+}
+
+interface SocialFeedEntry {
+  socialFeedEntryId: number;
+  likes: { id: number}[];
+  username: string;
+  activityId: number;
+  activityName: string;
+  activityType: ActivityType;
+  visibility: ActivityVisibility;
+  date: Date;
+  totalDuration: number;
+  totalDistance: number;
+  totalHeightGain: number;
+  avgSpeed: number;
+  caloriesBurned: number;
 }
 
 @Component({
@@ -57,13 +86,13 @@ export class SocialFeedComponent implements OnInit {
     window.location.href = `/comments/${activityId}`;
   }
 
-  getVisibilityClass(visibility: string): string {
+  getVisibilityClass(visibility: ActivityVisibility): string {
     switch (visibility) {
-      case 'PUBLIC':
+      case ActivityVisibility.PUBLIC:
         return 'public';
-      case 'FRIENDS':
-        return 'friends';
-      case 'PRIVATE':
+      case ActivityVisibility.FRIENDS_ONLY:
+        return 'friends-only';
+      case ActivityVisibility.PRIVATE:
         return 'private';
       default:
         return '';
