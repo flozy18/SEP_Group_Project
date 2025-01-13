@@ -4,6 +4,7 @@ import com.example.backend.activity.entities.Activity;
 import com.example.backend.activity.entities.enums.ActivityVisibility;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.socialFeed.dtos.SocialFeedEntryResponse;
+import com.example.backend.socialFeed.entities.Like;
 import com.example.backend.socialFeed.entities.SocialFeedEntry;
 import com.example.backend.socialFeed.repositories.SocialFeedEntryRepository;
 import com.example.backend.user.entities.UserAccount;
@@ -46,42 +47,39 @@ public class SocialFeedEntryService {
         List<SocialFeedEntryResponse> socialFeedEntryResponses = new ArrayList<>();
         UserAccount userAccount = userAccountRepository.findUserAccountById(userId);
 
-        if(userAccount.getRole().equals(Role.REGULAR)) {
+        if(userAccount.getRole().equals(Role.ADMIN)) {
+            for (SocialFeedEntry socialFeedEntry : allSocialFeedEntries) {
+                socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
+            }
+        }
+        else {
             for (SocialFeedEntry socialFeedEntry : allSocialFeedEntries) {
                 if (socialFeedEntry.getActivity()
-                        .getVisibility()
-                        .equals(ActivityVisibility.PUBLIC)) {
-
-                    socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
-                }
-                else if (socialFeedEntry.getActivity()
-                        .getVisibility()
-                        .equals(ActivityVisibility.FRIENDS_ONLY)) {
-                    if (socialFeedEntry.getActivity()
-                            .getRegularUser()
-                            .getFriends()
-                            .stream()
-                            .anyMatch(x -> x.getId().equals(userId))) {
-                        socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
-                    }
-                }
-                else if (socialFeedEntry.getActivity()
-                        .getVisibility()
-                        .equals(ActivityVisibility.PRIVATE)
-                        && socialFeedEntry.getActivity()
                         .getRegularUser()
                         .getId()
                         .equals(userId)) {
                     socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
                 }
+                else {
+                    if (socialFeedEntry.getActivity()
+                            .getVisibility()
+                            .equals(ActivityVisibility.PUBLIC)) {
+                        socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
+                    }
+                    else if (socialFeedEntry.getActivity()
+                            .getVisibility()
+                            .equals(ActivityVisibility.FRIENDS_ONLY)) {
+                        if (socialFeedEntry.getActivity()
+                                .getRegularUser()
+                                .getFriends()
+                                .stream()
+                                .anyMatch(x -> x.getId().equals(userId))) {
+                            socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
+                        }
+                    }
+                }
             }
         }
-        else {
-            for (SocialFeedEntry socialFeedEntry : allSocialFeedEntries) {
-                socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
-            }
-        }
-
 
         return socialFeedEntryResponses;
     }
@@ -92,7 +90,7 @@ public class SocialFeedEntryService {
         s.setSocialFeedEntryId(socialFeedEntry.getId());
         s.setLikes(socialFeedEntry.getLikes()
                 .parallelStream()
-                .map(x -> x.getUserId())
+                .map(Like::getUserId)
                 .collect(Collectors.toList()));
         s.setUsername(socialFeedEntry.getActivity().getRegularUser().getUsername());
         s.setActivityId(socialFeedEntry.getActivity().getId());

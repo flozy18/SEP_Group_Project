@@ -224,13 +224,13 @@ export class UserComponent implements OnInit {
   // Funktion zur Übersetzung des Activity-Typs
   public translateActivityType(activityType: keyof typeof ActivityType): string {
     switch (activityType) {
-      case 'CYCLING':
+      case ActivityType.CYCLING:
         return 'Radfahren';
-      case 'WALKING':
+      case ActivityType.HIKING:
         return 'Wandern';
-      case 'HIKING':
+      case ActivityType.WALKING:
         return 'Spazierengehen';
-      case 'RUNNING':
+      case ActivityType.RUNNING:
         return 'Laufen';
       default:
         return "Unbekannter Typ";
