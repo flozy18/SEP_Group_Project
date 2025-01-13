@@ -1,6 +1,7 @@
 package com.example.backend.activity.repositories;
 
 import com.example.backend.activity.entities.Activity;
+import com.example.backend.activity.entities.enums.ActivityType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,5 +26,25 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     List<Activity> findActivityByUserProfileAndNameContainingIgnoreCase(
             @Param("userId") String userId,
             @Param("activityName") String activityName
+    );
+
+    //alle Aktivitäten eines bestimmten Typs für einen User finden
+    @Query("SELECT a FROM Activity a " +
+            "JOIN a.regularUser ru " +
+            "WHERE ru.id = :userId " +
+            "AND a.type = :activityType")
+    List<Activity> findActivitiesByUserIdAndType(
+            @Param("userId") Long userId,
+            @Param("activityType") ActivityType activityType
+    );
+
+    // gesamtdistanz berechnen pro Aktivitätstyp
+    @Query("SELECT SUM(a.totalDistance) FROM Activity a " +
+            "JOIN a.regularUser ru " +
+            "WHERE ru.id = :userId " +
+            "AND a.type = :activityType")
+    Double getTotalDistanceByUserIdAndType(
+            @Param("userId") Long userId,
+            @Param("activityType") ActivityType activityType
     );
 }

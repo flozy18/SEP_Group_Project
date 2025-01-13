@@ -1,6 +1,7 @@
 package com.example.backend.user.controllers;
 
 import com.example.backend.user.dto.*;
+import com.example.backend.user.services.MailService;
 import com.example.backend.user.services.UserAccountService;
 import com.example.backend.user.services.UserProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +17,12 @@ import java.util.List;
 @CrossOrigin(origins ="http://localhost:4200")
 public class UserAccountController {
     private final UserAccountService userAccountService;
+    private final MailService mailService;
 
     @Autowired
-    public UserAccountController(UserAccountService userAccountService ) {
+    public UserAccountController(UserAccountService userAccountService, MailService mailService) {
         this.userAccountService = userAccountService;
+        this.mailService = mailService;
     }
 
     //zum testen des controllers mit GET
@@ -93,6 +96,17 @@ public class UserAccountController {
             this.userAccountService.logoutUser(userId);
             return ResponseEntity.ok().build();
         } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PostMapping("/testMailService")
+    public ResponseEntity<?> testMailService(@RequestParam("email") String email) {
+        try {
+            this.mailService.testMailService(email);
+            return ResponseEntity.ok("Test bestanden.");
+        } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.badRequest().build();
         }
     }

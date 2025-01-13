@@ -36,6 +36,7 @@ export interface User {
   birthday?: Date; // Neu hinzugefügt
   activitySummary?: ActivitySummary | undefined;
   activities?: Activity[];
+  achievements?: string[]; //Erfolge
 }
 
 export interface ActivitySummary {
@@ -65,6 +66,7 @@ export interface UserProfileResponse {
   userInfo: User;
   activitySummary: ActivitySummary;
   activityStatistics: Activity[];
+  achievements: string[]; //sicherstellen, dass backend dieses feld liefert
 }
 
 @Component({
@@ -99,6 +101,7 @@ export class UserComponent implements OnInit {
     email: undefined,
     activitySummary: undefined,
     activities: [],
+    achievements: []
   };
 
   searchQuery: string = '';
@@ -161,6 +164,7 @@ export class UserComponent implements OnInit {
               activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
               //activities: data.activityStatistics || [], // Mapping der Aktivitätenliste
               //activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
+              achievements: data.userInfo?.achievements || []
             };
 
             console.log('Zugewiesener Benutzer:', this.user);
@@ -184,6 +188,7 @@ export class UserComponent implements OnInit {
               birthday: undefined,
               activitySummary: undefined,
               activities: [],
+              achievements: []
             };
             this.filteredActivities = [];
           }
