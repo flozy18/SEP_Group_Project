@@ -1,16 +1,13 @@
 <h1 class="title">SEP Move</h1>
-
 <div class="startButtons" *ngIf="!currentUserService.isLoggedIn() && isStartPage()">
   <button routerLink="/login" class="loginButton">Login</button>
   <button routerLink="/registrierung" class="registerButton">Registrierung</button>
 </div>
-
 <div class="userDetails" *ngIf="currentUserService.isLoggedIn()">
   <span>Id: {{currentUserService.getUserId()}}</span>
   <span>Benutzername: {{currentUserService.getUserName()}}</span>
   <button class="logout" (click)="logout()">Logout</button>
 </div>
-
 <nav class="navbar" *ngIf="currentUserService.isLoggedIn() && currentUserService.isUserRegular()">
   <a routerLink="/aktivitaet" class="nav-link">Aktivitäten</a>
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
@@ -19,14 +16,14 @@
   <a routerLink="/Chat" class="nav-link">Chat</a>
   <a routerLink="/Freundesliste" class="nav-link">Freundesliste</a>
   <a routerLink="/Requests" class="nav-link">Freundschaftsanfragen</a>
+  <a routerLink="/socialFeed" class="nav-link">Social Feed</a>
 </nav>
-
 <nav class="navbar" *ngIf="currentUserService.isLoggedIn() && currentUserService.isUserAdmin()">
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
   <a routerLink="/Suche" class="nav-link">Suche</a>
   <a routerLink="/Chat" class="nav-link">Chat</a>
   <a routerLink="/Freundesliste" class="nav-link">Freundesliste</a>
   <a routerLink="/Requests" class="nav-link">Freundschaftsanfragen</a>
+  <a routerLink="/socialFeed" class="nav-link">Social Feed</a>
 </nav>
-
 <router-outlet></router-outlet>

@@ -19,6 +19,9 @@ import { MapViewerComponent } from "./map/map";
 import { LeaderboardComponent } from "./leaderboard-component/leaderboard-component.component";
 import { LeaderboardService } from "./leaderboard-component/LeaderboardService";
 import { DiagrammComponentComponent } from "./diagramm-component/diagramm-component.component";
+import { SocialFeedComponent } from "./SocialFeed/SocialFeed";
+import { CommonModule } from '@angular/common';  // CommonModule importieren
+
 
 @NgModule({
   declarations: [
@@ -37,6 +40,8 @@ import { DiagrammComponentComponent } from "./diagramm-component/diagramm-compon
     LeaderboardComponent,
     DiagrammComponentComponent,
     ChatModule,
+    SocialFeedComponent,
+    CommonModule,
   ],
   providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService, ChatService],
   exports: [
