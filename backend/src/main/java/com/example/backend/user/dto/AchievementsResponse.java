@@ -13,9 +13,8 @@ import lombok.NoArgsConstructor;
 public class AchievementsResponse {
 
     private ActivityType activityType;
-    private String name;
-    private String description;
+    private String achievementType;  // "SINGLE" oder "TOTAL"
+    private double requiredDistance;
     private boolean isAchieved;
-    private String achievedDate;
 
 }
