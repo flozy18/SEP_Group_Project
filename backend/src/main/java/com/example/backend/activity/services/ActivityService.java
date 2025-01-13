@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -183,5 +184,84 @@ public class ActivityService {
         response.setVisibility(activity.isVisibility());
         response.setType(activity.getType());
         return response;
+    }
+
+    /// Aktivitätsprotokoll methoden
+    public YearlyActivityStatsResponse getYearlyStatistics(Long userProfileId, int year) {
+        // Aktivitäten für das gewählte Jahr laden
+        List<Activity> activities = activityRepository.findActivitiesByUserProfileAndYear(userProfileId, year);
+        if (activities == null || activities.isEmpty()) {
+            throw new IllegalArgumentException("Es wurden keine Aktivitäten für das Jahr " + year + " gefunden.");
+        }
+
+        // Initialisiere die monatlichen Statistiken
+        List<MonthlyStatsResponse> monthlyStats = initializeMonthlyStats();
+
+        // Gruppiere und mappe die Aktivitäten nach Monaten
+        activities.stream()
+                .collect(Collectors.groupingBy(
+                        activity -> activity.getDate().getMonthValue() - 1))
+                .forEach((month, monthActivities) -> {
+                    monthlyStats.set(month, calculateMonthlyStatistics(monthActivities));
+                });
+
+        return YearlyActivityStatsResponse.builder()
+                .year(year)
+                .monthlyStats(monthlyStats)
+                .build();
+    }
+
+    private List<MonthlyStatsResponse> initializeMonthlyStats() {
+        List<MonthlyStatsResponse> stats = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            stats.add(MonthlyStatsResponse.builder()
+                    .activityCount(0)
+                    .totalDuration(0)
+                    .totalDistance(0.0)
+                    .averageSpeed(0.0)
+                    .maxSpeed(0.0)
+                    .caloriesBurned(0.0)
+                    .elevationGain(0.0)
+                    .build());
+        }
+        return stats;
+    }
+
+    private MonthlyStatsResponse calculateMonthlyStatistics(List<Activity> activities) {
+        double totalDistance = activities.stream()
+                .mapToDouble(Activity::getTotalDistance)
+                .sum();
+
+        long totalDuration = activities.stream()
+                .mapToLong(Activity::getTotalDuration)
+                .sum();
+
+        double averageSpeed = activities.stream()
+                .mapToDouble(Activity::getAvgSpeed)
+                .average()
+                .orElse(0.0);
+
+        double maxSpeed = activities.stream()
+                .mapToDouble(Activity::getAvgSpeed)
+                .max()
+                .orElse(0.0);
+
+        double totalCalories = activities.stream()
+                .mapToDouble(Activity::getCaloriesBurned)
+                .sum();
+
+        double totalElevation = activities.stream()
+                .mapToDouble(Activity::getTotalHeightGain)
+                .sum();
+
+        return MonthlyStatsResponse.builder()
+                .activityCount(activities.size())
+                .totalDuration(totalDuration)
+                .totalDistance(totalDistance)
+                .averageSpeed(averageSpeed)
+                .maxSpeed(maxSpeed)
+                .caloriesBurned(totalCalories)
+                .elevationGain(totalElevation)
+                .build();
     }
 }
