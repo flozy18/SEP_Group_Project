@@ -2,6 +2,7 @@ package com.example.backend.user.services;
 
 import com.example.backend.freundelist.entities.FriendRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -10,7 +11,9 @@ import org.springframework.stereotype.Service;
 public class MailService {
 
     private final JavaMailSender mailSender;
-    private final String SEPMOVE_MAIL_ADRESS = "sepmove-gruppeb@outlook.de";
+    @Value("${spring.mail.username}")
+    private String SEPMOVE_MAIL_ADRESS;
+
 
     @Autowired
     public MailService(JavaMailSender mailSender) {
@@ -21,14 +24,14 @@ public class MailService {
         String subject = "Super-Sicherheitscode für die Anmeldung in deinem SEP-Move-Profil";
         String text = String.format(
                 "Hallo %s,\n\n" +
-                        "Willkommen zurück und vielen Dank für deine Anmeldung! " +
-                        "Wir freuen uns auf deine Aktivitäten auf unserer Webseite\n\n" +
-                        "Bitte gib den unten stehenden Super-Sicherheitscode auf unserer Webseite ein" +
-                        ", um dich in deinem Profil anzumelden.\n\n" +
-                        "%s\n\n" +
-                        "Mit freundlichen Grüßen,\n" +
-                        "Dein SEP-Move-Team",
-                username, securityCode
+                "Willkommen zurück und vielen Dank für deine Anmeldung! " +
+                "Wir freuen uns auf deine Aktivitäten auf unserer Webseite\n\n" +
+                "Bitte gib den unten stehenden Super-Sicherheitscode auf unserer Webseite ein" +
+                 ", um dich in deinem Profil anzumelden.\n\n" +
+                 "%s\n\n" +
+                 "Mit freundlichen Grüßen,\n" +
+                 "Dein SEP-Move-Team",
+                 username, securityCode
         );
 
         SimpleMailMessage message = new SimpleMailMessage();

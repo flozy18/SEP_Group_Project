@@ -25,9 +25,14 @@ services:
       - SPRING_DATASOURCE_DRIVER_CLASSNAME=org.postgresql.Driver
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
       - SPRING_JPA_SHOW_SQL=true
-      - SPRING_MAIL_USERNAME=apikey
-      - SPRING_MAIL_PASSWORD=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
-      - SPRING_MAIL_FROM=sepmove-gruppeb@outlook.de
+      - SPRING_MAIL_HOST=smtp.web.de
+      - SPRING_MAIL_PORT=587
+      - SPRING_MAIL_USERNAME=sepmove@web.de
+      - SPRING_MAIL_PASSWORD=sepmove123
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED=true
+      - SPRING_MAIL_PROTOCOL=smtp
 
     networks:
       - gruppe-b-network
