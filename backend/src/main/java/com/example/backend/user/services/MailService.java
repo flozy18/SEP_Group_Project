@@ -14,7 +14,6 @@ public class MailService {
     @Value("${spring.mail.username}")
     private String SEPMOVE_MAIL_ADRESS;
 
-
     @Autowired
     public MailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
