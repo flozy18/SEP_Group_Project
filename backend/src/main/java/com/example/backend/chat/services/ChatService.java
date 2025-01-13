@@ -110,7 +110,6 @@ public class ChatService {
             // Umwandlung von Long in String für den WebSocket
             chatWebSocketHandler.sendMessageToChat(String.valueOf(chatId), new TextMessage(new ObjectMapper().writeValueAsString(savedMessage)));
         } catch (Exception e) {
-            System.err.println("Error sending message via WebSocket: " + e.getMessage());
         }
 
         return savedMessage;
@@ -120,7 +119,7 @@ public class ChatService {
     @Transactional
     // Nachricht bearbeiten
     public Message editMessage(Long messageId, MessageRequest messageRequest) {
-        Message message = messageRepository.findById(messageId).orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
+        Message message = messageRepository.findById(messageId).orElseThrow(() -> new RuntimeException());
         message.setText(messageRequest.getText());
         return messageRepository.save(message);
     }
@@ -132,9 +131,9 @@ public class ChatService {
     }
 
     @Transactional
-    public void markMessageAsRead(Long messageId, Long userId) {
+    public Message markMessageAsRead(Long chatId, Long messageId, Long userId) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
+                .orElseThrow(() -> new RuntimeException());
 
         // Nachricht als gelesen markieren
         if (!message.getReadBy().contains(userId)) {
@@ -142,5 +141,14 @@ public class ChatService {
             message.setRead(true); // Allgemeiner gelesen-Status
             messageRepository.save(message);
         }
+
+        // Nachricht nur an die Teilnehmer des aktuellen Chats senden
+        try {
+            // Umwandlung von Long in String für den WebSocket
+            chatWebSocketHandler.sendMessageToChat(String.valueOf(chatId), new TextMessage(new ObjectMapper().writeValueAsString(message)));
+        } catch (Exception e) {
+        }
+
+        return message;
     }
 }

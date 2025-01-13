@@ -78,7 +78,7 @@ public class ChatController {
     public ResponseEntity<Void> markMessageAsRead( @PathVariable Long chatId,
                                                    @PathVariable Long messageId,
                                                    @RequestParam Long userId) {
-        chatService.markMessageAsRead(messageId, userId);
+        chatService.markMessageAsRead(chatId, messageId, userId);
         return ResponseEntity.noContent().build();
     }
 

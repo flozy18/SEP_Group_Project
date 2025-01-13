@@ -12,8 +12,6 @@ import org.springframework.web.socket.TextMessage;
 import java.io.IOException;
 import java.util.concurrent.CopyOnWriteArraySet;
 
-import static java.lang.Long.valueOf;
-
 @Component
 public class ChatWebSocketHandler extends TextWebSocketHandler {
 
@@ -48,7 +46,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             if ("subscribe".equals(receivedMessage.getAction())) {
                 String chatId = receivedMessage.getChatId();
                 session.getAttributes().put("chatId", chatId); // Speichern der Chat-ID in den Session-Attributen
-                System.out.println("Benutzer ist Chat " + chatId + " beigetreten");
             }
 
             // Weitere Logik für "newMessage"
@@ -59,17 +56,33 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             // Neue Logik für "markRead"
             if ("markRead".equals(receivedMessage.getAction())) {
                 // Nachricht direkt als gelesen markieren, wenn der Chat geöffnet ist
-                Long messageId = Long.valueOf(receivedMessage.getMessageId());
+                Long messageId = Long.valueOf(receivedMessage.getChatId());
                 Long userId = Long.valueOf(receivedMessage.getSenderId());
+                Long chatId = Long.valueOf(receivedMessage.getChatId());
+
+                sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
 
                 // Nachricht als gelesen markieren
-                chatService.markMessageAsRead(userId, messageId);
-            }
-
-            if("deleteMessage".equals(receivedMessage.getAction())) {
-                chatService.deleteMessage(Long.valueOf(receivedMessage.getMessageId()));
+                chatService.markMessageAsRead(chatId,userId, messageId);
 
             }
+
+            if ("deleteMessage".equals(receivedMessage.getAction())) {
+                Long messageId = Long.valueOf(receivedMessage.getMessageId());
+                Long chatId = Long.valueOf(receivedMessage.getChatId());
+
+                // Nachricht löschen
+                chatService.deleteMessage(messageId);
+
+                // Broadcast: Löschaktion an alle Teilnehmer des Chats senden
+                WebSocketMessage deleteNotification = new WebSocketMessage();
+                deleteNotification.setAction("deleteMessage");
+                deleteNotification.setMessageId(receivedMessage.getMessageId());
+                deleteNotification.setChatId(receivedMessage.getChatId());
+
+                sendMessageToChat(String.valueOf(chatId), new TextMessage(objectMapper.writeValueAsString(deleteNotification)));
+            }
+
 
 
         } catch (Exception e) {

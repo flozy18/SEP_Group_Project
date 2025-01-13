@@ -77,8 +77,19 @@ export class ChatComponent implements OnInit {
             // Nachricht zur Liste hinzufügen
             this.messages.push(newMessage);
 
-            // Nachricht direkt als gelesen markieren
-            this.markMessageAsRead(newMessage.id);
+            // Setze aktuellen Chat-Partner
+            const selectedChat = this.filteredChats.find(chat => chat.id === msg.chatId);
+            if (selectedChat) {
+              this.setCurrentChatPartner(selectedChat);  // Bestimme den Partner für den ausgewählten Chat
+            }
+
+            // Markiere nur empfangene Nachrichten (nicht gesendet) als gelesen
+            this.messages.forEach((message) => {
+              if (!message.read && message.sender !== this.userId) {
+                this.markMessageAsRead(message.id.toString());
+              }
+            });
+
           } else {
             console.log('Neue Nachricht in einem anderen Chat:', msg.chatId);
           }
@@ -133,19 +144,6 @@ export class ChatComponent implements OnInit {
     this.chatService.getChatMessages(chatId).subscribe(
         (messages) => {
           this.messages = messages;  // Alle Nachrichten des ausgewählten Chats
-
-          // Markiere nur empfangene Nachrichten (nicht gesendet) als gelesen
-          this.messages.forEach((message) => {
-            if (!message.read && message.sender !== this.userId) {
-              this.markMessageAsRead(message.id);  // Markiere die Nachricht als gelesen
-            }
-          });
-
-          // Setze aktuellen Chat-Partner
-          const selectedChat = this.filteredChats.find(chat => chat.id === chatId);
-          if (selectedChat) {
-            this.setCurrentChatPartner(selectedChat);  // Bestimme den Partner für den ausgewählten Chat
-          }
         },
         (error) => {
           console.error('Fehler beim Laden der Nachrichten:', error);
@@ -288,12 +286,11 @@ export class ChatComponent implements OnInit {
 
   markMessageAsRead(messageId: string): void {
     if (this.currentChatId) {
-      // Über WebSocket eine "read"-Aktion senden
       this.webSocketService.sendMessage({
         action: 'markRead',
-        messageId: messageId,
         chatId: this.currentChatId,
-        userId: this.userId
+        senderId: this.userId,
+        messageId: messageId,
       });
 
       this.chatService.markMessageAsRead(this.currentChatId, messageId)
@@ -307,12 +304,9 @@ export class ChatComponent implements OnInit {
     }
   }
 
-
   hasChatPartnerReadMessage(message: Message): boolean {
     return message.readBy.length > 0; // Wenn mindestens ein Benutzer die Nachricht gelesen hat
   }
-
-
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
@@ -325,9 +319,6 @@ export class ChatComponent implements OnInit {
         read: false,
         readBy: []
       };
-
-      // 1. Nachricht lokal hinzufügen
-      //this.messages.push(tempMessage);
 
       // 2. Nachricht an alle Teilnehmer über WebSocket senden
       this.webSocketService.sendMessage({
@@ -366,6 +357,7 @@ export class ChatComponent implements OnInit {
       this.webSocketService.sendMessage({
         action: 'deleteMessage',
         chatId: this.currentChatId,
+        senderId: this.userId,
         messageId: messageId,
       });
 
@@ -379,7 +371,7 @@ export class ChatComponent implements OnInit {
         }
       );
 
-      // Nachricht lokal entfernen, unabhängig von der Serverantwort
+      // Nachricht lokal entfernen
       this.messages = this.messages.filter((message) => message.id !== messageId);
     }
   }
