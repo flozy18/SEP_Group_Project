@@ -30,7 +30,7 @@ export interface User {
   birthday?: Date; // Neu hinzugefügt
   activitySummary?: ActivitySummary | undefined;
   activities?: Activity[];
-  achievements?: string[]; //Erfolge
+  achievements?: Achievement[];
 }
 
 export interface ActivitySummary {
@@ -56,11 +56,18 @@ export interface Activity {
   calories: number | undefined; // in kcal
 }
 
+export interface Achievement {
+  activityType: keyof typeof ActivityType;
+  achievementType: 'SINGLE' | 'TOTAL';
+  requiredDistance: number;
+  achieved: boolean;
+}
+
 export interface UserProfileResponse {
   userInfo: User;
   activitySummary: ActivitySummary;
   activityStatistics: Activity[];
-  achievements: string[]; //sicherstellen, dass backend dieses feld liefert
+  achievements: string[],
 }
 
 @Component({
@@ -95,9 +102,10 @@ export class UserComponent implements OnInit {
     email: undefined,
     activitySummary: undefined,
     activities: [],
-    achievements: []
+    achievements: [], // Neu hinzugefügt
   };
 
+  formattedAchievements: string[] = [];
   searchQuery: string = '';
   filteredActivities: Activity[] = [];
   private apiUrl = 'http://localhost:8080/user/profile';
@@ -158,8 +166,10 @@ export class UserComponent implements OnInit {
               activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
               //activities: data.activityStatistics || [], // Mapping der Aktivitätenliste
               //activities: this.mapActivities(data.activityStatistics) || [], // Aktivitäten richtig mappen
-              achievements: data.userInfo?.achievements || []
+              achievements: data.achievements
             };
+            this.formattedAchievements = this.formatAchievements(data.achievements || []);
+            console.log('Formatierte Achievements:', this.formattedAchievements);
 
             console.log('Zugewiesener Benutzer:', this.user);
 
@@ -182,7 +192,7 @@ export class UserComponent implements OnInit {
               birthday: undefined,
               activitySummary: undefined,
               activities: [],
-              achievements: []
+              achievements: [] // Neu hinzugefügt
             };
             this.filteredActivities = [];
           }
@@ -215,6 +225,21 @@ export class UserComponent implements OnInit {
     }));
   }
 
+  private formatAchievements(achievements: Achievement[]): string[] {
+    return achievements
+      .filter((achievement) => achievement.achieved) // Nur erreichte Erfolge
+      .map((achievement) => {
+        const activity = this.translateActivityType(achievement.activityType);
+        const type =
+          achievement.achievementType === 'SINGLE'
+            ? 'in einer einzigen Aktivität'
+            : 'insgesamt';
+        const distance = achievement.requiredDistance;
+
+        return `${activity}: ${distance} km ${type} - erreicht`;
+      });
+  }
+
   // Funktion zur Übersetzung des Activity-Typs
   public translateActivityType(activityType: keyof typeof ActivityType): string {
     switch (activityType) {
@@ -238,8 +263,8 @@ export class UserComponent implements OnInit {
     return regex.test(str);
   }
 
-  getUser(id: number): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`);
+  getUser(id: number): Observable<UserProfileResponse> {
+    return this.http.get<UserProfileResponse>(`${this.apiUrl}/${id}`);
   }
 
   // loadProfilePicture(): void {

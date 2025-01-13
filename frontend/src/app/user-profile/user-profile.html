@@ -19,18 +19,18 @@
     <p *ngIf="user.birthday" id="birthday" class="profile-details">Geburtstag: {{ user.birthday | date:'shortDate' }}</p>
   </div>
 
-  <!-- Erfolge-Liste -->
-  <div *ngIf="user.achievements && user.achievements.length > 0" class="achievements">
+  <div class="achievements">
     <h3>Erfolge</h3>
-    <ul class="achievements-list">
-      <li *ngFor="let achievement of user.achievements">
+    <ul *ngIf="formattedAchievements.length > 0; else noAchievements">
+      <li *ngFor="let achievement of formattedAchievements">
         {{ achievement }}
       </li>
     </ul>
+    <ng-template #noAchievements>
+      <p>Keine Erfolge verfügbar.</p>
+    </ng-template>
   </div>
-  <div *ngIf="!user.achievements || user.achievements.length === 0" class="no-achievements">
-    <p>Keine Erfolge verfügbar.</p>
-    </div>
+
 
   <!-- Aktivitätszusammenfassung für nicht-admin Nutzer -->
   <div *ngIf="user.role !== 'admin' && user.activitySummary" class="activity-summary">
