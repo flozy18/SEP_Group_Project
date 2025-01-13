@@ -19,6 +19,7 @@ import { MapViewerComponent } from "./map/map";
 import { LeaderboardComponent } from "./leaderboard-component/leaderboard-component.component";
 import { LeaderboardService } from "./leaderboard-component/LeaderboardService";
 import { DiagrammComponentComponent } from "./diagramm-component/diagramm-component.component";
+import { ActivityLogComponent } from "./grafischesAktivitätsprotokoll/grafischesAktivitätsprotokoll";
 
 @NgModule({
   declarations: [
@@ -37,6 +38,7 @@ import { DiagrammComponentComponent } from "./diagramm-component/diagramm-compon
     LeaderboardComponent,
     DiagrammComponentComponent,
     ChatModule,
+    ActivityLogComponent
   ],
   providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService, ChatService],
   exports: [

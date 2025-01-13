@@ -10,7 +10,6 @@
   <span>Benutzername: {{currentUserService.getUserName()}}</span>
   <button class="logout" (click)="logout()">Logout</button>
 </div>
-
 <nav class="navbar" *ngIf="currentUserService.isLoggedIn() && currentUserService.isUserRegular()">
   <a routerLink="/aktivitaet" class="nav-link">Aktivitäten</a>
   <a routerLink="/Benutzerprofil" class="nav-link">Benutzerprofil</a>
@@ -19,6 +18,7 @@
   <a routerLink="/Chat" class="nav-link">Chat</a>
   <a routerLink="/Freundesliste" class="nav-link">Freundesliste</a>
   <a routerLink="/Requests" class="nav-link">Freundschaftsanfragen</a>
+  <a routerLink="/activityLog" class="nav-link">Activity Log</a>
 </nav>
 
 <nav class="navbar" *ngIf="currentUserService.isLoggedIn() && currentUserService.isUserAdmin()">
@@ -27,6 +27,7 @@
   <a routerLink="/Chat" class="nav-link">Chat</a>
   <a routerLink="/Freundesliste" class="nav-link">Freundesliste</a>
   <a routerLink="/Requests" class="nav-link">Freundschaftsanfragen</a>
+  <a routerLink="/activityLog" class="nav-link">Activity Log</a>
 </nav>
 
 <router-outlet></router-outlet>
