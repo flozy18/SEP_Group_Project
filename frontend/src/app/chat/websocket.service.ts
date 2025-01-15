@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Subject } from "rxjs";
-import { Observable} from "rxjs";
+import { Subject, Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class WebSocketService {
   private socket!: WebSocket;
   private messageSubject: Subject<any> = new Subject();
@@ -13,44 +11,66 @@ export class WebSocketService {
   private maxReconnectAttempts: number = 10; // Maximale Anzahl von Wiederverbindungsversuchen
 
   constructor() {
-    this.connect()
+    this.connect();
   }
 
   connect() {
     this.socket = new WebSocket('ws://localhost:8080/ws');
-    this.socket.onmessage = (event) => {
 
+    this.socket.onmessage = (event) => {
       try {
         const receivedMessage = JSON.parse(event.data);
-        this.messageSubject.next(receivedMessage);
-        console.log("Nachricht empfangen:", receivedMessage);
-      }
-      catch(error) {
-        this.messageSubject.next(event.data);
-        console.log("Nachricht empfangen:", event.data);
-      }
-    }
 
-    this.socket.onopen = (event)  => {
+        // Nachricht basierend auf Aktion verarbeiten
+        switch (receivedMessage.action) {
+          case 'deleteMessage':
+            console.log('Nachricht gelöscht:', receivedMessage.messageId);
+            this.messageSubject.next({
+              type: 'delete',
+              messageId: receivedMessage.messageId,
+              chatId: receivedMessage.chatId,
+            });
+            break;
+
+          case 'markRead':
+            console.log('Nachricht als gelesen markiert:', receivedMessage.messageId);
+            this.messageSubject.next({
+              type: 'read',
+              messageId: receivedMessage.messageId,
+              chatId: receivedMessage.chatId,
+              userId: receivedMessage.senderId,
+            });
+            break;
+
+          default:
+            console.log('Unbekannte Aktion empfangen:', receivedMessage.action);
+            this.messageSubject.next(receivedMessage);
+        }
+      } catch (error) {
+        console.error('Fehler beim Verarbeiten der Nachricht:', error, event.data);
+        this.messageSubject.next(event.data);
+      }
+    };
+
+    this.socket.onopen = () => {
       console.log('WebSocket-Verbindung hergestellt.');
       this.reconnectAttempts = 0; // Rücksetzversuche zurücksetzen
-    }
+    };
 
-    this.socket.onclose = (event)  => {
+    this.socket.onclose = () => {
       console.log('WebSocket-Verbindung geschlossen.');
       this.reconnect();
-    }
+    };
 
-    this.socket.onerror = (event)  => {
+    this.socket.onerror = () => {
       console.error('WebSocket Fehler');
-    }
+    };
   }
 
   reconnect() {
     if (this.reconnectAttempts < this.maxReconnectAttempts) {
       console.log(`WebSocket: Wiederverbindung wird versucht... (Versuch ${this.reconnectAttempts + 1})`);
       setTimeout(() => {
-        console.log(`Wiederverbindungsversuch ${this.reconnectAttempts + 1}`);
         this.reconnectAttempts++;
         this.connect();
       }, 5000); // Nach 5 Sekunden neu verbinden
@@ -61,21 +81,13 @@ export class WebSocketService {
 
   sendMessage(message: any) {
     this.socket.send(JSON.stringify(message));
-    console.log("Nachricht gesendet: ", message);
+    console.log('Nachricht gesendet:', message);
+
+    // Wenn du möchtest, dass die Nachricht auch sofort in der UI angezeigt wird
   }
+
 
   getMessage(): Observable<any> {
-    return new Observable((observer) => {
-      this.socket.onmessage = (event) => {
-        console.log('Nachricht empfangen:', event.data);
-        try {
-          const message = JSON.parse(event.data); // JSON parsen
-          observer.next(message); // Nachricht an Subscriber senden
-        } catch (e) {
-          console.error('Fehler beim Parsen der Nachricht:', e, event.data);
-        }
-      };
-    });
+    return this.messageSubject.asObservable();
   }
-
 }

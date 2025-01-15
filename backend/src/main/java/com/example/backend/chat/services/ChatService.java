@@ -8,6 +8,7 @@ import com.example.backend.chat.entities.Message;
 import com.example.backend.chat.repositories.ChatRepository;
 import com.example.backend.chat.repositories.MessageRepository;
 import com.example.backend.chat.websocket.ChatWebSocketHandler;
+import com.example.backend.chat.websocket.WebSocketMessage;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.chat.dtos.ChatDto;
 
@@ -56,8 +57,6 @@ public class ChatService {
                 .map(chat -> new ChatDto(chat, user)) // Übergibt den aktuellen Benutzer
                 .collect(Collectors.toList());
     }
-
-
 
     @Transactional
     // Methode zum Erstellen eines Chats
@@ -125,30 +124,54 @@ public class ChatService {
     }
 
     @Transactional
-    // Nachricht löschen
     public void deleteMessage(Long messageId) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
+
         messageRepository.deleteById(messageId);
+
+        // Benachrichtigung über WebSocket
+        try {
+            WebSocketMessage deleteNotification = new WebSocketMessage();
+            deleteNotification.setAction("deleteMessage");
+            deleteNotification.setMessageId(String.valueOf(messageId));
+            deleteNotification.setChatId(String.valueOf(message.getChat().getId()));
+
+            chatWebSocketHandler.sendMessageToChat(
+                    String.valueOf(message.getChat().getId()),
+                    new TextMessage(new ObjectMapper().writeValueAsString(deleteNotification))
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
+
 
     @Transactional
     public Message markMessageAsRead(Long chatId, Long messageId, Long userId) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException());
+                .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
 
-        // Nachricht als gelesen markieren
-        if (!message.getReadBy().contains(userId)) {
-            message.getReadBy().add(userId); // Benutzer-ID hinzufügen
-            message.setRead(true); // Allgemeiner gelesen-Status
-            messageRepository.save(message);
-        }
+        message.setRead(true);
+        messageRepository.save(message);
 
-        // Nachricht nur an die Teilnehmer des aktuellen Chats senden
+        // Benachrichtigung über WebSocket
         try {
-            // Umwandlung von Long in String für den WebSocket
-            chatWebSocketHandler.sendMessageToChat(String.valueOf(chatId), new TextMessage(new ObjectMapper().writeValueAsString(message)));
+            WebSocketMessage readNotification = new WebSocketMessage();
+            readNotification.setAction("markRead");
+            readNotification.setMessageId(String.valueOf(messageId));
+            readNotification.setChatId(String.valueOf(chatId));
+            readNotification.setSenderId(String.valueOf(userId));
+
+            chatWebSocketHandler.sendMessageToChat(
+                    String.valueOf(chatId),
+                    new TextMessage(new ObjectMapper().writeValueAsString(readNotification))
+            );
         } catch (Exception e) {
+            e.printStackTrace();
         }
 
         return message;
     }
+
 }

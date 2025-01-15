@@ -310,45 +310,35 @@ export class ChatComponent implements OnInit {
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
-      const messageId = uuidv4(); // Temporäre ID für die Nachricht
-      const tempMessage = {
-        id: messageId,
-        text: this.newMessage,
-        sender: this.userId,
-        chatId: this.currentChatId,
-        read: false,
-        readBy: []
-      };
-
-      // 2. Nachricht an alle Teilnehmer über WebSocket senden
-      this.webSocketService.sendMessage({
+      // Nachricht vorbereiten
+      const messagePayload = {
         action: 'newMessage',
         chatId: this.currentChatId,
         senderId: this.userId,
-        messageId: messageId,
-        text: this.newMessage
-      });
+        text: this.newMessage,
+      };
 
-      // 3. Nachricht ans Backend senden und dort speichern
-      this.chatService.sendMessageToBackend(this.currentChatId, tempMessage).subscribe(
-          (savedMessage) => {
-            // 4. Backend-Antwort zurückgeben und temporäre Nachricht mit den gespeicherten Daten ersetzen
-            const index = this.messages.findIndex(msg => msg.id === messageId);
-            if (index !== -1) {
-              this.messages[index] = savedMessage; // Ersetze die temporäre Nachricht mit der gespeicherten Nachricht
-            }
-          },
-          (error) => {
-            console.error('Fehler beim Senden der Nachricht ans Backend:', error);
-            // Optional: Fehlerbehandlung - z.B. Nachricht entfernen oder Fehlerzustand anzeigen
-            this.messages = this.messages.filter(msg => msg.id !== messageId); // Optional: Nachricht bei Fehler löschen
-          }
+      // Nachricht über WebSocket senden
+      this.webSocketService.sendMessage(messagePayload);
+
+      // Nachricht an das Backend senden (damit sie auch persistent gespeichert wird)
+      this.chatService.sendMessageToBackend(this.currentChatId, messagePayload).subscribe(
+        (savedMessage) => {
+          // Nachricht erst nach erfolgreicher Speicherung im Backend hinzufügen
+          this.messages.push(savedMessage);
+          console.log('Nachricht erfolgreich gesendet:', savedMessage);
+        },
+        (error) => {
+          console.error('Fehler beim Senden der Nachricht ans Backend:', error);
+        }
       );
 
       // Eingabefeld leeren
       this.newMessage = '';
     }
   }
+
+
 
 
   deleteMessage(messageId: string): void {

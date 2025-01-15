@@ -55,26 +55,31 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
             // Neue Logik für "markRead"
             if ("markRead".equals(receivedMessage.getAction())) {
-                // Nachricht direkt als gelesen markieren, wenn der Chat geöffnet ist
-                Long messageId = Long.valueOf(receivedMessage.getChatId());
+                long messageId = receivedMessage.getMessageId().hashCode(); // Hashing verwenden
                 Long userId = Long.valueOf(receivedMessage.getSenderId());
                 Long chatId = Long.valueOf(receivedMessage.getChatId());
 
-                sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
-
                 // Nachricht als gelesen markieren
-                chatService.markMessageAsRead(chatId,userId, messageId);
+                chatService.markMessageAsRead(chatId, messageId, userId);
 
+                // Broadcast an alle Clients
+                WebSocketMessage readNotification = new WebSocketMessage();
+                readNotification.setAction("markRead");
+                readNotification.setMessageId(receivedMessage.getMessageId());
+                readNotification.setChatId(receivedMessage.getChatId());
+                readNotification.setSenderId(receivedMessage.getSenderId());
+
+                sendMessageToChat(String.valueOf(chatId), new TextMessage(objectMapper.writeValueAsString(readNotification)));
             }
 
             if ("deleteMessage".equals(receivedMessage.getAction())) {
-                Long messageId = Long.valueOf(receivedMessage.getMessageId());
+                long messageId = receivedMessage.getMessageId().hashCode(); // Hashing verwenden
                 Long chatId = Long.valueOf(receivedMessage.getChatId());
 
                 // Nachricht löschen
                 chatService.deleteMessage(messageId);
 
-                // Broadcast: Löschaktion an alle Teilnehmer des Chats senden
+                // Broadcast: Löschaktion an alle Teilnehmer senden
                 WebSocketMessage deleteNotification = new WebSocketMessage();
                 deleteNotification.setAction("deleteMessage");
                 deleteNotification.setMessageId(receivedMessage.getMessageId());
@@ -82,8 +87,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
                 sendMessageToChat(String.valueOf(chatId), new TextMessage(objectMapper.writeValueAsString(deleteNotification)));
             }
-
-
 
         } catch (Exception e) {
             e.printStackTrace();
