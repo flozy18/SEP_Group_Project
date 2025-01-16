@@ -1,0 +1,41 @@
+.like-container {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Abstand zwischen Button und Like-Zähler */
+  font-family: Arial, sans-serif;
+}
+
+.like-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: #f2f2f2;
+  }
+
+  &:active {
+    background-color: #e0e0e0;
+  }
+}
+
+.heart-icon {
+  font-size: 24px;
+  color: #ccc; /* Standardfarbe für das Herz-Icon */
+  transition: color 0.3s ease;
+
+  &.filled {
+    color: red; /* Farbe für ein geliktes Herz */
+  }
+}
+
+.like-count {
+  font-size: 14px;
+  color: #555;
+}
