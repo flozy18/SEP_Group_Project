@@ -1,0 +1,26 @@
+<div class="comment-wrapper">
+  <div class="comments-container">
+    <!-- Sidebar -->
+    <div class="comment-sidebar">
+      <h3>Kommentare</h3>
+    </div>
+
+    <!-- Main Comment Section -->
+    <div class="comments-main">
+      <div class="comments">
+        <div *ngFor="let comment of comments" class="comment">
+          <p>{{ comment.content }}</p>
+          <small>Von: {{ comment.authorName }}</small>
+
+          <!-- Bearbeiten und Löschen -->
+          <button *ngIf="canDeleteComment(comment)" (click)="deleteComment(comment.id)" class="delete-btn">Löschen</button>
+        </div>
+      </div>
+
+      <div class="comment-input">
+        <textarea placeholder="Kommentar eingeben..."></textarea>
+        <button (click)="addComment()">Senden</button>
+      </div>
+    </div>
+  </div>
+</div>
