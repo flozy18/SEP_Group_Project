@@ -1,0 +1,16 @@
+<div class="container">
+  <h1>Grafisches Aktivitätsprotokoll</h1>
+
+  <label for="yearSelect">Wählen Sie das Jahr:</label>
+  <select id="yearSelect" [(ngModel)]="selectedYear" (change)="updateCharts()">
+    <option *ngFor="let year of years" [value]="year">{{ year }}</option>
+  </select>
+
+  <!-- Diagramme für verschiedene Statistiken -->
+  <div *ngFor="let stat of statistics">
+    <div class="chart-container">
+      <h3>{{ stat.label }}</h3>
+      <canvas [id]="stat.id"></canvas>
+    </div>
+  </div>
+</div>

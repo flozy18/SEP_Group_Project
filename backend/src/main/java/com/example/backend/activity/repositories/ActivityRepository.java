@@ -28,7 +28,6 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
             @Param("activityName") String activityName
     );
 
-    //alle Aktivitäten eines bestimmten Typs für einen User finden
     @Query("SELECT a FROM Activity a " +
             "JOIN a.regularUser ru " +
             "WHERE ru.id = :userId " +
@@ -46,5 +45,13 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     Double getTotalDistanceByUserIdAndType(
             @Param("userId") Long userId,
             @Param("activityType") ActivityType activityType
+    );
+
+    @Query("SELECT a FROM Activity a " +
+            "WHERE a.userProfile.id = :userProfileId " +
+            "AND YEAR(a.date) = :year " )
+    List<Activity> findActivitiesByUserProfileAndYear(
+            @Param("userProfileId") Long userProfileId,
+            @Param("year") int year
     );
 }
