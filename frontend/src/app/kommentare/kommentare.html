@@ -12,8 +12,8 @@
                     <p>{{ comment.content }}</p>
                     <small>
                         Von: {{ comment.authorName }}
-                        <span *ngIf="comment.status === 'REMOVED_BY_AUTHOR'">[Vom Autor entfernt]</span>
-                        <span *ngIf="comment.status === 'REMOVED_BY_ADMIN'">[Vom Admin entfernt]</span>
+                        <span *ngIf="comment.commentStatus === 'REMOVED_BY_AUTHOR'">[Vom Autor entfernt]</span>
+                        <span *ngIf="comment.commentStatus === 'REMOVED_BY_ADMIN'">[Vom Admin entfernt]</span>
                     </small>
 
                     <!-- Bearbeiten und Löschen -->

@@ -11,7 +11,6 @@ import {ActivatedRoute} from "@angular/router";
 export class KommentareComponent implements OnInit {
   activityId!: number;
   entryId!: number;
-  commentId!: number;
   comments: any[] = [];
   newCommentContent: string = '';
 
@@ -75,17 +74,13 @@ export class KommentareComponent implements OnInit {
 
     this.kommentarService.removeComment(commentId).subscribe(
         () => {
-          console.log('Kommentar erfolgreich vom Backend entfernt.');
-          // Kommentar lokal entfernen
-          this.comments = this.comments.filter(comment => comment.id !== commentId);
+          console.log('Kommentar erfolgreich entfernt.');
         },
         (error) => {
-          console.error('Fehler beim Entfernen des Kommentars vom Backend:', error);
+          console.error('Fehler beim Entfernen des Kommentars:', error);
         }
     );
   }
-
-
 
   isAdmin(userId: number): boolean {
     // Stub to check admin role (replace with actual logic)
