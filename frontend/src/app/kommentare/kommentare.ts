@@ -40,10 +40,16 @@ export class KommentareComponent implements OnInit {
 
 
   addComment(): void {
-    const entryId = Number(this.route.snapshot.paramMap.get('socialFeedEntryId'));
     if (this.newCommentContent.trim()) {
+      const newComment = {
+        content: this.newCommentContent,
+        authorName: this.currentUserService.getUserName(), // Ersetzen Sie dies durch den tatsächlichen Benutzernamen
+        status: 'ACTIVE', // Standardstatus für einen neuen Kommentar
+      };
+      this.comments.push(newComment);
+
+      const entryId = Number(this.route.snapshot.paramMap.get('socialFeedEntryId'));
       this.kommentarService.addCommentbySocialFeedEntry(entryId, this.newCommentContent).subscribe(() => {
-        this.loadComments(); // Refresh comments after addition
         this.newCommentContent = ''; // Clear input
       });
     }

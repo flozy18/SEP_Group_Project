@@ -9,9 +9,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface SocialFeedEntryRepository extends JpaRepository<SocialFeedEntry, Long> {
 
-    @Query("SELECT s " +
-            "FROM SocialFeedEntry s " +
-            "JOIN Activity  a " +
-            "WHERE a.id = :activityId")
     SocialFeedEntry findByActivityId(@Param("activityId") Long activityId);
 }
