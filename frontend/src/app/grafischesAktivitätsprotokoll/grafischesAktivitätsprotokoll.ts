@@ -84,7 +84,6 @@ export class ActivityLogComponent implements OnInit {
           const chart = new Chart(ctx, {
             type: 'bar', // Balkendiagramm
             data: {
-              labels: this.months,
               datasets: [{
                 label: stat.label,
                 data: this.data.map(monthData => monthData[stat.key]), // Daten aus den Monats-JSONs extrahieren
