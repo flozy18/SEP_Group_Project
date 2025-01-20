@@ -8,6 +8,7 @@ import com.example.backend.activity.repositories.GpxPointRepository;
 import com.example.backend.gpxPoint.dtos.GpxPointPhotoResponse;
 import com.example.backend.gpxPoint.entities.GpxPointPhoto;
 import com.example.backend.gpxPoint.repositories.GpxPointPhotoRepository;
+import com.example.backend.socialFeed.services.SocialFeedEntryService;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.repositories.UserAccountRepository;
@@ -31,14 +32,16 @@ public class ActivityService {
     private final UserAccountRepository userAccountRepository;
     private final GpxPointRepository gpxPointRepository;
     private final GpxPointPhotoRepository gpxPointPhotoRepository;
+    private final SocialFeedEntryService socialFeedEntryService;
 
     @Autowired
-    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, GpxPointRepository gpxPointRepository, GpxPointPhotoRepository gpxPointPhotoRepository) {
+    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, GpxPointRepository gpxPointRepository, GpxPointPhotoRepository gpxPointPhotoRepository, SocialFeedEntryService socialFeedEntryService) {
         this.activityRepository = ActivityRepository;
         this.userAccountRepository = UserAccountRepository;
         this.userProfileRepository = UserProfileRepository;
         this.gpxPointRepository = gpxPointRepository;
         this.gpxPointPhotoRepository = gpxPointPhotoRepository;
+        this.socialFeedEntryService = socialFeedEntryService;
     }
 
     //Lydie: Anpassung
@@ -49,7 +52,7 @@ public class ActivityService {
         Activity activity = new Activity();
         activity.setName(activityRequest.getName());
         activity.setType(activityRequest.getType());
-        activity.setVisibility(activityRequest.isVisibility());
+        activity.setVisibility(activityRequest.getVisibility());
         activity.setDate(null);
 
         // Finde den User, caste user zu regular user und setzt user in activity
@@ -69,6 +72,14 @@ public class ActivityService {
 
         // Aktivität speichern und ID zurückgeben
         Activity savedActivity = activityRepository.save(activity);
+
+        try {
+            socialFeedEntryService.createSocialFeedEntry(savedActivity.getId());
+        }
+        catch(Exception e) {
+            System.out.println("ERROR: Für die Aktivität konnte kein SocialFeedEntry erstellt werden.");
+        }
+
         return savedActivity.getId();
     }
 
@@ -168,7 +179,7 @@ public class ActivityService {
         // Beispiel: Füge die Daten der Aktivität in eine Liste
         ActivityResponse response = new ActivityResponse();
         response.setName(activity.getName());
-        response.setVisibility(activity.isVisibility());
+        response.setVisibility(activity.getVisibility());
         response.setType(activity.getType());
         return response;
     }
@@ -180,7 +191,7 @@ public class ActivityService {
         Activity activity = activityRepository.findActivityByName(activityName);
         ActivityResponse response = new ActivityResponse();
         response.setName(activity.getName());
-        response.setVisibility(activity.isVisibility());
+        response.setVisibility(activity.getVisibility());
         response.setType(activity.getType());
         return response;
     }

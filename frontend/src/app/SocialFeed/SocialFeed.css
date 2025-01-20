@@ -1,0 +1,22 @@
+.public {
+  background-color: #e7f7ff; /* Blau für öffentliche Aktivitäten */
+}
+
+.friends-only {
+  background-color: #d2ffd2; /* Grün für "Nur Freunde"-Aktivitäten */
+}
+
+.private {
+  background-color: #fff5e5; /* Gelb für private Aktivitäten */
+}
+
+.like-button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.liked {
+  color: red; /* Rotes Herz, wenn der Benutzer die Aktivität mag */
+}

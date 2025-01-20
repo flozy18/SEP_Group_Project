@@ -1,0 +1,33 @@
+package com.example.backend.socialFeed.repositories;
+
+import com.example.backend.socialFeed.entities.Like;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface LikeRepository extends JpaRepository<Like, Long> {
+
+    @Query("SELECT l " +
+            "FROM Like l " +
+            "JOIN SocialFeedEntry  s " +
+            "WHERE s.id = :socialFeedEntryId " +
+            "AND l.userId = :userId")
+    Like findBySocialFeedEntryIdAndUserId(@Param("socialFeedEntryId") Long socialFeedEntryId,
+                                          @Param("userId") Long userId);
+
+    @Query("SELECT l " +
+            "FROM Like l " +
+            "JOIN SocialFeedEntry s " +
+            "JOIN Activity a " +
+            "WHERE a.id = :activityId")
+    List<Like> findByActivityId(@Param("activityId") Long activityId);
+
+    @Query("SELECT l " +
+            "FROM Like l " +
+            "WHERE l.userId = :userId")
+    List<Like> findByUserId(@Param("userId") Long userId);
+}

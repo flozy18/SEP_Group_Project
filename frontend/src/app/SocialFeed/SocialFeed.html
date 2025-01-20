@@ -1,0 +1,23 @@
+<div *ngFor="let entry of feedEntries" class="feed-entry" [ngClass]="getVisibilityClass(entry.visibility)">
+  <div class="entry-header">
+    <h3>{{ entry.activityName }}</h3>
+    <p>by {{ entry.username }} on <!--{{ entry.date | date: 'short' }}--></p>
+  </div>
+
+  <div class="entry-details">
+    <p>Type: {{ entry.activityType }}</p>
+    <p>Distance: {{ entry.totalDistance }} km</p>
+    <p>Duration: {{ entry.totalDuration }} mins</p>
+    <p>Calories Burned: {{ entry.caloriesBurned }}</p>
+  </div>
+
+  <div class="entry-actions">
+    <!--<button class="like-button" (click)="toggleLike(entry)">
+      <span [class.liked]="isLiked(entry)">❤️</span>
+      {{ entry.likes?.length || 0 }}
+    </button>-->
+    <button (click)="navigateToComments(entry.activityId)">
+      View Comments
+    </button>
+  </div>
+</div>

@@ -16,6 +16,12 @@ export enum ActivityType {
   RUNNING = 'RUNNING'
 }
 
+export enum ActivityVisibility {
+  PUBLIC='PUBLIC',
+  PRIVATE='PRIVATE',
+  FRIENDS_ONLY='FRIENDS_ONLY'
+}
+
 export interface User {
   id: number | undefined;
   profile_picture: string | undefined;
@@ -46,7 +52,7 @@ export interface ActivitySummary {
 export interface Activity {
   id: number | undefined;
   name: string | undefined;
-  visibility: boolean | undefined;
+  visibility: keyof typeof ActivityVisibility;
   type: keyof typeof ActivityType; // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
   date: Date | undefined;
   duration: number | undefined; // in Minuten
@@ -216,7 +222,7 @@ export class UserComponent implements OnInit {
     return activities.map(activity => ({
       id: activity.id,
       name: activity.activityName || '',
-      visibility: activity.activityVisibility,
+      visibility: activity.activityVisibility as keyof typeof ActivityVisibility,
       type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt
       date: activity.activityDate || new Date(), // Falls kein Datum vorhanden ist, können Sie ein Standarddatum verwenden oder das Datum vom Backend übernehmen.
       duration: activity.totalDuration || 0,
@@ -246,13 +252,13 @@ export class UserComponent implements OnInit {
   // Funktion zur Übersetzung des Activity-Typs
   public translateActivityType(activityType: keyof typeof ActivityType): string {
     switch (activityType) {
-      case 'CYCLING':
+      case ActivityType.CYCLING:
         return 'Radfahren';
-      case 'WALKING':
+      case ActivityType.HIKING:
         return 'Wandern';
-      case 'HIKING':
+      case ActivityType.WALKING:
         return 'Spazierengehen';
-      case 'RUNNING':
+      case ActivityType.RUNNING:
         return 'Laufen';
       default:
         return "Unbekannter Typ";

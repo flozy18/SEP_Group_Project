@@ -16,6 +16,8 @@ import { FriendListComponent } from "./Freundesliste/Freundesliste";
 import { FriendRequestComponent } from "./Freundschaftsanfragen/Freundschaftsanfragen";
 import {ChatComponent} from "./chat/chat.component";
 import { PublicFriendListComponent} from "./Freundesliste-öffentlich/Freundesliste-öffentlich";
+import { SocialFeedComponent } from "./SocialFeed/SocialFeed";
+
 
 export const routes: Routes = [
   { path: 'login', component: LoginServiceComponent },
@@ -37,5 +39,6 @@ export const routes: Routes = [
   { path: 'Requests', component: FriendRequestComponent },
   { path: 'friendlist', component: FriendListComponent},
   { path: 'public-friendlist/:userId/:friendId/:friendName', component: PublicFriendListComponent},
+  { path: 'socialFeed', component: SocialFeedComponent},
 
 ];

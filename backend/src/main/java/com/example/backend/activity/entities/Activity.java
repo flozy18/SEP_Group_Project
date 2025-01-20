@@ -1,6 +1,7 @@
 package com.example.backend.activity.entities;
 
 import com.example.backend.activity.entities.enums.ActivityType;
+import com.example.backend.activity.entities.enums.ActivityVisibility;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserProfile;
 import jakarta.persistence.*;
@@ -21,10 +22,9 @@ public class Activity {
     private String name;
     @Enumerated(EnumType.STRING)
     private ActivityType type;
-    private boolean visibility;
+    private ActivityVisibility visibility;
 
     private ZonedDateTime date;
-
 
     //eigentlich überflüssig, aber in vielen code teilen noch vorhanden
     @ManyToOne

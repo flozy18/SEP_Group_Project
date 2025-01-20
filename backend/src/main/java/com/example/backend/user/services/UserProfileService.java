@@ -141,7 +141,7 @@ public class UserProfileService {
                         .id(activity.getId())
                         .activityName(activity.getName())
                         .activityType(activity.getType())
-                        .activityVisibility(activity.isVisibility())
+                        .activityVisibility(activity.getVisibility())
                         .activityDate(activity.getDate())
                         .totalDuration(activity.getTotalDuration())
                         .totalDistance(activity.getTotalDistance())
@@ -237,7 +237,7 @@ public class UserProfileService {
                     ActivityStatsResponse response = new ActivityStatsResponse();
                     response.setActivityName(activity.getName());
                     response.setActivityType(activity.getType());
-                    response.setActivityVisibility(activity.isVisibility());
+                    response.setActivityVisibility(activity.getVisibility());
                     response.setActivityDate(activity.getDate());
                     response.setTotalDuration(activity.getTotalDuration());
                     response.setTotalDistance(activity.getTotalDistance());
