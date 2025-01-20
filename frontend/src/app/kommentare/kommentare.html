@@ -17,7 +17,7 @@
                     </small>
 
                     <!-- Bearbeiten und Löschen -->
-                    <button *ngIf="canDeleteComment(comment)" (click)="deleteComment(comment.id)" class="delete-btn">Löschen</button>
+                    <button *ngIf="canDeleteComment(comment)" (click)="deleteComment(comment.commentId)" class="delete-btn">Löschen</button>
                 </div>
             </div>
 

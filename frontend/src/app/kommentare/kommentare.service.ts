@@ -30,7 +30,7 @@ export class KommentarService {
 
   removeComment(commentId: number): Observable<void> {
     const removerId = this.currentUserService.getUserId(); // Aktuelle Benutzer-ID abrufen
-    return this.http.put<void>(
+    return this.http.delete<void>(
         `${this.apiUrl}/removeAComment/${commentId}/${removerId}`,
         {}
     );

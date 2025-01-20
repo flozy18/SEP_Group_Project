@@ -52,6 +52,8 @@ public class CommentService {
         return commentResponses;
     }
 
+    //Lydie: hab bisschen angepasst damit es mit Frontend passt
+
     public List<CommentResponse> getCommentsByActivityId(Long activityId) {
         SocialFeedEntry socialFeedEntry = socialFeedEntryRepository.findByActivityId(activityId);
 
@@ -64,6 +66,13 @@ public class CommentService {
             c.setContent(comment.getContent());
             c.setAuthorId(comment.getAuthorId());
             c.setCommentStatus(comment.getCommentStatus());
+           // c.setAuthorName(comment.getAuthorName());
+
+
+            // authorName korrekt setzen
+            UserAccount userAccount = userAccountRepository.findById(comment.getAuthorId())
+                    .orElseThrow(() -> new RuntimeException("Benutzer nicht gefunden"));
+            c.setAuthorName(userAccount.getUsername());
 
             commentResponses.add(c);
         }
