@@ -13,15 +13,16 @@ public interface LikeRepository extends JpaRepository<Like, Long> {
 
     @Query("SELECT l " +
             "FROM Like l " +
-            "JOIN SocialFeedEntry  s " +
+            "JOIN FETCH l.socialFeedEntry s " +
             "WHERE s.id = :socialFeedEntryId " +
             "AND l.userId = :userId")
     Like findBySocialFeedEntryIdAndUserId(@Param("socialFeedEntryId") Long socialFeedEntryId,
                                           @Param("userId") Long userId);
 
+
     @Query("SELECT l " +
             "FROM Like l " +
-            "JOIN SocialFeedEntry s " +
+            "JOIN FETCH SocialFeedEntry s " +
             "JOIN Activity a " +
             "WHERE a.id = :activityId")
     List<Like> findByActivityId(@Param("activityId") Long activityId);

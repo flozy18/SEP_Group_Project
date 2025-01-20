@@ -11,7 +11,16 @@ public interface SocialFeedEntryRepository extends JpaRepository<SocialFeedEntry
 
     @Query("SELECT s " +
             "FROM SocialFeedEntry s " +
-            "JOIN Activity  a " +
+            "JOIN Activity a " +
             "WHERE a.id = :activityId")
     SocialFeedEntry findByActivityId(@Param("activityId") Long activityId);
+
+    @Query("SELECT s " +
+            "FROM SocialFeedEntry s " +
+            "JOIN FETCH Like l " +
+            "JOIN FETCH Activity a " +
+            "JOIN FETCH UserProfile u " +
+            "ON l.socialFeedEntry = s " +
+            "WHERE s.id = :socialFeedEntryId")
+    SocialFeedEntry findByIdWithLikes(@Param("socialFeedEntryId") Long socialFeedEntryId);
 }

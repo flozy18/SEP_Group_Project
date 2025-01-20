@@ -13,6 +13,7 @@
       <th (click)="sortTable(4)">Verbrannte Kalorien (kcal)</th>
       <th (click)="sortTable(5)">Erklommene Höhe (m)</th>
       <th (click)="sortTable(7)">Höchstgeschwindigkeit (km/h)</th>
+      <th (click)="sortTable(8)">Likes</th>
     </tr>
     </thead>
     <tbody>
@@ -25,6 +26,7 @@
       <td>{{ user.totalCalories }}</td>
       <td>{{ user.totalElevation }}</td>
       <td>{{ user.maxAverageSpeed }}</td>
+      <td>{{totalLikes}}</td>
     </tr>
     </tbody>
   </table>

@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CurrentUserService } from "../current-user-service/current-user.service";
-import {NgClass, NgForOf} from "@angular/common";
+import {NgClass, NgForOf, NgIf} from "@angular/common";
+import {LikesComponent} from "../likes/likes.component";
 
 
 export enum ActivityVisibility {
@@ -26,7 +27,7 @@ export enum ActivityType {
 
 interface SocialFeedEntry {
   socialFeedEntryId: number;
-  likes: { id: number}[];
+  likes: { id: number }[];
   username: string;
   activityId: number;
   activityName: string;
@@ -46,7 +47,9 @@ interface SocialFeedEntry {
   standalone: true,
   imports: [
     NgForOf,
-    NgClass
+    NgClass,
+    LikesComponent,
+    NgIf
   ],
   styleUrls: ['./SocialFeed.css']
 })
@@ -61,17 +64,19 @@ export class SocialFeedComponent implements OnInit {
   ) {}
   ngOnInit(): void {
     this.userId = this.currentUserService.getUserId();
-    this.getSocialFeedEntries().subscribe(
-      (entries) => {
-        this.feedEntries = entries.map(entry => ({
-          ...entry,
-          date: new Date(entry.date).toISOString()
-        }));
-      },
-      error => {
-        console.error('Fehler beim Laden der Social Feed-Daten:', error);
-      }
-    );
+    if (this.userId) {
+      this.getSocialFeedEntries().subscribe(
+        (entries) => {
+          this.feedEntries = entries.map(entry => ({
+            ...entry,
+            date: new Date(entry.date).toISOString()
+          }));
+        },
+        error => {
+          console.error('Fehler beim Laden der Social Feed-Daten:', error);
+        }
+      );
+    }
   }
 
   getSocialFeedEntries(): Observable<any[]> {

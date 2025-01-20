@@ -1,13 +1,13 @@
-import { Component, Input } from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import { LikeService } from './likes.service';
 
 @Component({
-  selector: 'app-like',
+  selector: 'app-likes',
   templateUrl: './likes.component.html',
   standalone: true,
-  styleUrls: ['./like.component.scss']
+  styleUrls: ['./likes.component.scss']
 })
-export class LikesComponent {
+export class LikesComponent implements OnInit{
   @Input() entryId!: number;
   @Input() userId!: number;
   likes: number = 0;
@@ -28,12 +28,12 @@ export class LikesComponent {
 
   toggleLike() {
     if (this.liked) {
-      this.likeService.removeLike(this.entryId, this.userId).subscribe(() => {
+      this.likeService.removeLike(this.entryId, this.userId).then(() => {
         this.liked = false;
         this.likes--;
       });
     } else {
-      this.likeService.addLike(this.entryId, this.userId).subscribe(() => {
+      this.likeService.addLike(this.entryId, this.userId).then(() => {
         this.liked = true;
         this.likes++;
       });

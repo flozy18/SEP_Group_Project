@@ -19,5 +19,8 @@
     <button (click)="navigateToComments(entry.activityId)">
       View Comments
     </button>
+    <div *ngIf=this.userId>
+      <app-likes [entryId]=entry.socialFeedEntryId [userId]=this.userId></app-likes>
+    </div>
   </div>
 </div>

@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { LeaderboardService } from './LeaderboardService';
 import { LeaderboardResponse } from './LeaderboardService';
 import { CommonModule } from '@angular/common';
+import {CurrentUserService} from "../current-user-service/current-user.service";
+import {HttpClient} from "@angular/common/http";
 
 @Component({
   selector: 'app-leaderboard',
@@ -15,12 +17,14 @@ export class LeaderboardComponent implements OnInit {
   loading = true;
   errorMessage = '';
   sortDirections: { [key: number]: boolean } = {}; // True = Ascending, False = Descending
+  totalLikes: number = 0;
 
-  constructor(private leaderboardService: LeaderboardService) {}
+  constructor(private leaderboardService: LeaderboardService, private currentUserService: CurrentUserService, private http: HttpClient) {}
 
   ngOnInit(): void {
     this.initializeSortDirections();
     this.loadLeaderboard();
+    this.getTotalLikes();
   }
 
   loadLeaderboard(): void {
@@ -74,5 +78,13 @@ export class LeaderboardComponent implements OnInit {
       'totalCalories', 'totalElevation', 'maxAverageSpeed',
     ];
     return columnKeys[index];
+  }
+
+  private getTotalLikes() {
+    const userId = Number(this.currentUserService.getUserId());
+
+    this.http.get<number>(`http://localhost:8080/socialFeed/user/${userId}/likes`).subscribe((data) => {
+      this.totalLikes = data;
+    });
   }
 }

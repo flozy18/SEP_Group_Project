@@ -10,15 +10,15 @@ export class LikeService {
 
   constructor(private http: HttpClient) {}
 
-  getLikes(entryId: number): Observable<number[]> {
-    return this.http.get<number[]>(`${this.apiUrl}/${entryId}/likes`);
+  getLikes(socialFeedEntryId: number){
+    return this.http.get<number[]>(`${this.apiUrl}/${socialFeedEntryId}/likes`);
   }
 
-  addLike(entryId: number, userId: number): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/${entryId}/addALike/${userId}`, {});
+  async addLike(socialFeedEntryId: number, userId: number) {
+    this.http.post<string>(`${this.apiUrl}/${socialFeedEntryId}/addALike/${userId}`, {});
   }
 
-  removeLike(entryId: number, userId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${entryId}/removeALike/${userId}`);
+  async removeLike(socialFeedEntryId: number, userId: number) {
+    this.http.delete<string>(`${this.apiUrl}/${socialFeedEntryId}/removeALike/${userId}`);
   }
 }
