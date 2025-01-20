@@ -98,7 +98,7 @@ export class ActivityLogComponent implements OnInit {
     });
   }
 
-  // Wenn das Jahr gewechselt wird, Daten erneut holen
+  // enn das Jahr gewechselt wird, Daten erneut holen
   onYearChange(year: number) {
     const userId = this.currentUserService.getUserId();  // Abrufen der userId
     if (userId) {
