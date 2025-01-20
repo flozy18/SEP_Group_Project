@@ -103,6 +103,8 @@ public class ChatService {
 
         // Nachricht in der Datenbank speichern
         Message savedMessage = messageRepository.save(newMessage);
+        System.out.println("Gespeicherte Nachricht ID: " + savedMessage.getId()); // Debug
+
 
         // Nachricht nur an die Teilnehmer des aktuellen Chats senden
         try {
@@ -148,30 +150,21 @@ public class ChatService {
 
 
     @Transactional
-    public Message markMessageAsRead(Long chatId, Long messageId, Long userId) {
+    public void markMessageAsRead(Long chatId, Long messageId, Long userId) {
         Message message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
 
-        message.setRead(true);
-        messageRepository.save(message);
-
-        // Benachrichtigung über WebSocket
-        try {
-            WebSocketMessage readNotification = new WebSocketMessage();
-            readNotification.setAction("markRead");
-            readNotification.setMessageId(String.valueOf(messageId));
-            readNotification.setChatId(String.valueOf(chatId));
-            readNotification.setSenderId(String.valueOf(userId));
-
-            chatWebSocketHandler.sendMessageToChat(
-                    String.valueOf(chatId),
-                    new TextMessage(new ObjectMapper().writeValueAsString(readNotification))
-            );
-        } catch (Exception e) {
-            e.printStackTrace();
+        if (!message.getReadBy().contains(userId)) {
+            message.getReadBy().add(userId);
+            message.setRead(true);
+            messageRepository.save(message);
         }
+    }
 
-        return message;
+    @Transactional(readOnly = true)
+    public Message getMessageById(Long messageId) {
+        return messageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
     }
 
 }

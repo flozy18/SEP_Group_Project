@@ -59,11 +59,7 @@ export class ChatComponent implements OnInit {
 
       // Abonniert den WebSocket für eingehende Nachrichten
       this.webSocketService.getMessage().subscribe((msg) => {
-        console.log('Message received via WebSocket', msg);
-
         if (msg.action === 'newMessage') {
-          console.log(`Nachricht empfangen für Chat-ID: ${msg.chatId}`);
-
           if (String(msg.chatId) === String(this.currentChatId)) {
             const newMessage: Message = {
               id: msg.messageId,
@@ -86,7 +82,7 @@ export class ChatComponent implements OnInit {
             // Markiere nur empfangene Nachrichten (nicht gesendet) als gelesen
             this.messages.forEach((message) => {
               if (!message.read && message.sender !== this.userId) {
-                this.markMessageAsRead(message.id.toString());
+                this.markMessageAsRead(message.id);
               }
             });
 
@@ -97,19 +93,7 @@ export class ChatComponent implements OnInit {
       });
 
 
-      // Abonniere den Nachrichtenstrom aus dem ChatService
-      this.chatService.getMessagesStream().subscribe((newMessage: Message) => {
-        console.log('Neue Nachricht aus dem Nachrichtenstrom:', newMessage);
 
-        const chat = this.chats.find((c)=> c.id === newMessage.chatId)
-
-        if(chat){
-          // Aktualisiere die Nachrichtenliste des aktiven Chats
-          if (newMessage.chatId === this.currentChatId) {
-            this.messages.push(newMessage);
-          }
-        }
-      });
     }
   }
 
@@ -143,7 +127,7 @@ export class ChatComponent implements OnInit {
     // Lade Nachrichten
     this.chatService.getChatMessages(chatId).subscribe(
         (messages) => {
-          this.messages = messages;  // Alle Nachrichten des ausgewählten Chats
+          this.messages = messages;
         },
         (error) => {
           console.error('Fehler beim Laden der Nachrichten:', error);
@@ -286,18 +270,18 @@ export class ChatComponent implements OnInit {
 
   markMessageAsRead(messageId: string): void {
     if (this.currentChatId) {
-      this.webSocketService.sendMessage({
-        action: 'markRead',
-        chatId: this.currentChatId,
-        senderId: this.userId,
-        messageId: messageId,
-      });
+     // this.webSocketService.sendMessage({
+     //   action: 'markRead',
+     //   chatId: this.currentChatId,
+    //    sender: this.userId,
+    //    messageId: messageId,
+     // });
 
       this.chatService.markMessageAsRead(this.currentChatId, messageId)
 
       // Nachricht lokal als gelesen markieren
       const message = this.messages.find(msg => msg.id === messageId);
-      if (message && !message.readBy.includes(this.userId)) {
+      if (message) {
         message.read = true; // Status aktualisieren
         message.readBy.push(this.userId); // Benutzer zur Liste hinzufügen
       }
@@ -310,11 +294,14 @@ export class ChatComponent implements OnInit {
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
+      // Temporäre ID für die Nachricht generieren
+      const tempId = uuidv4();
       // Nachricht vorbereiten
       const messagePayload = {
         action: 'newMessage',
         chatId: this.currentChatId,
-        senderId: this.userId,
+        sender: this.userId,
+        tempMessageId: tempId,
         text: this.newMessage,
       };
 
@@ -324,12 +311,10 @@ export class ChatComponent implements OnInit {
       // Nachricht an das Backend senden (damit sie auch persistent gespeichert wird)
       this.chatService.sendMessageToBackend(this.currentChatId, messagePayload).subscribe(
         (savedMessage) => {
-          // Nachricht erst nach erfolgreicher Speicherung im Backend hinzufügen
-          this.messages.push(savedMessage);
-          console.log('Nachricht erfolgreich gesendet:', savedMessage);
+          console.log('Nachricht erfolgreich gespeichert:', savedMessage);
         },
         (error) => {
-          console.error('Fehler beim Senden der Nachricht ans Backend:', error);
+          console.error('Fehler beim Speichern der Nachricht im Backend:', error);
         }
       );
 
@@ -338,16 +323,13 @@ export class ChatComponent implements OnInit {
     }
   }
 
-
-
-
   deleteMessage(messageId: string): void {
     if (this.currentChatId) {
       // Nachricht über WebSocket löschen
       this.webSocketService.sendMessage({
         action: 'deleteMessage',
         chatId: this.currentChatId,
-        senderId: this.userId,
+        sender: this.userId,
         messageId: messageId,
       });
 
@@ -398,9 +380,18 @@ export class ChatComponent implements OnInit {
     }
   }
 
-  getSenderName(senderId: number): string {
-    const sender = this.friends.find(friend => friend.id === senderId);
-    return sender ? sender.username : 'Unbekannt';
+  getSenderName(sender: number): string {
+    if (sender === this.userId) {
+      return 'Du';
+    }
+
+    const friend = this.friends.find((friend) => friend.id === sender);
+    return friend ? friend.username : 'Unbekannt';
+  }
+
+
+  trackByMessageId(index: number, message: any): number {
+    return message.id;
   }
 
 }

@@ -18,37 +18,47 @@ export class WebSocketService {
     this.socket = new WebSocket('ws://localhost:8080/ws');
 
     this.socket.onmessage = (event) => {
-      try {
-        const receivedMessage = JSON.parse(event.data);
+      const receivedMessage = JSON.parse(event.data);
+      console.log('Empfangene Nachricht:', receivedMessage);
+
+      if (!receivedMessage.action) {
+        console.error('Nachricht ohne gültige Aktion empfangen:', receivedMessage);
+        return; // Ignorieren, falls keine Aktion vorhanden
+      }
+
+      switch (receivedMessage.action) {
+        case 'newMessage':
+          console.log('Aktion empfangen: newMessage');
+          this.messageSubject.next(receivedMessage);
+          break;
+
+        case 'deleteMessage':
+          console.log('Nachricht gelöscht:', receivedMessage.messageId);
+          this.messageSubject.next({
+            type: 'delete',
+            messageId: receivedMessage.messageId,
+            chatId: receivedMessage.chatId,
+          });
+          break;
+
+        default:
+          console.error('Unbekannte Aktion empfangen:', receivedMessage.action);
+          break;
 
         // Nachricht basierend auf Aktion verarbeiten
-        switch (receivedMessage.action) {
-          case 'deleteMessage':
-            console.log('Nachricht gelöscht:', receivedMessage.messageId);
-            this.messageSubject.next({
-              type: 'delete',
-              messageId: receivedMessage.messageId,
-              chatId: receivedMessage.chatId,
-            });
-            break;
 
-          case 'markRead':
-            console.log('Nachricht als gelesen markiert:', receivedMessage.messageId);
-            this.messageSubject.next({
-              type: 'read',
-              messageId: receivedMessage.messageId,
-              chatId: receivedMessage.chatId,
-              userId: receivedMessage.senderId,
-            });
-            break;
 
-          default:
-            console.log('Unbekannte Aktion empfangen:', receivedMessage.action);
-            this.messageSubject.next(receivedMessage);
-        }
-      } catch (error) {
-        console.error('Fehler beim Verarbeiten der Nachricht:', error, event.data);
-        this.messageSubject.next(event.data);
+        //    case 'markRead':
+        //      console.log('Nachricht als gelesen markiert:', receivedMessage.messageId);
+        //     this.messageSubject.next({
+        //        type: 'read',
+        //       messageId: receivedMessage.messageId,
+        //       chatId: receivedMessage.chatId,
+        //       userId: receivedMessage.senderId,
+        //     });
+        //    break;
+
+
       }
     };
 
@@ -82,8 +92,6 @@ export class WebSocketService {
   sendMessage(message: any) {
     this.socket.send(JSON.stringify(message));
     console.log('Nachricht gesendet:', message);
-
-    // Wenn du möchtest, dass die Nachricht auch sofort in der UI angezeigt wird
   }
 
 

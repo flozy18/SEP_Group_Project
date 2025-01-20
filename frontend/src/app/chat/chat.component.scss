@@ -1,7 +1,7 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #f0f0f0; /* Hellgrauer Hintergrund */
+  background-color: #f0f0f0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -13,41 +13,35 @@ body {
   justify-content: center;
   align-items: center;
   width: 80%;
-  max-width: 1200px; /* Begrenzte Breite */
+  max-width: 1200px;
   height: 70%;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-  background-color: white; /* Weißer Hintergrund für den Chat */
+  background-color: white;
   border-radius: 10px;
-  overflow: hidden; /* Schneidet überflüssigen Inhalt ab */
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-
 .chat-sidebar {
-  width: 250px; /* Feste Breite für die Sidebar */
+  width: 250px;
   background-color: #f4f4f4;
   border-right: 1px solid #ddd;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  height: 80%;
-  overflow-y: auto;
   padding: 20px;
-  border-radius: 8px;
+  overflow-y: auto;
 }
 
 .chat-sidebar h2 {
-  margin: 0 0 20px;
+  margin-bottom: 20px;
 }
 
 .new-chat-btn {
-  display: block;
-  width: 100%;
   padding: 10px;
   margin-bottom: 20px;
   background-color: #007bff;
+  color: white;
   border: none;
   cursor: pointer;
-  color: white;
   text-align: center;
 }
 
@@ -58,7 +52,7 @@ body {
 .chat-header {
   padding: 10px 20px;
   background-color: #333;
-  color: #fff;
+  color: white;
 }
 
 .chat-messages {
@@ -69,44 +63,38 @@ body {
 }
 
 .message {
-  margin-bottom: 25px; /* Abstand zwischen Nachrichten */
-  max-width: 60%; /* Begrenzte Breite der Nachrichten */
-  display: flex; /* Ermöglicht Flex-Positionierung */
+  margin-bottom: 25px;
+  max-width: 60%;
+  display: flex;
   flex-direction: column;
-  position: relative;
 }
 
-/* Nachrichten des Absenders */
 .sender {
-  align-self: flex-end; /* Nachricht rechtsbündig */
+  align-self: flex-end;
   text-align: right;
 }
 
 .sender p {
-  background-color: #009bff; /* Blaue Farbe für gesendete Nachrichten */
-  color: #fff; /* Weißer Text */
-  text-align: left;
+  background-color: #009bff;
+  color: white;
   border-radius: 10px;
   padding: 10px;
   margin: 0;
 }
 
-/* Nachrichten des Empfängers */
 .receiver {
-  align-self: flex-start; /* Nachricht linksbündig */
+  align-self: flex-start;
   text-align: left;
 }
 
 .receiver p {
-  background-color: #f1f1f1; /* Heller Hintergrund für empfangene Nachrichten */
-  color: #000; /* Schwarzer Text */
-  text-align: left;
+  background-color: #f1f1f1;
+  color: black;
   border-radius: 10px;
   padding: 10px;
   margin: 0;
 }
 
-/* Name des Absenders über der Nachricht */
 .message .message-sender {
   font-size: 0.85rem;
   font-weight: bold;
@@ -114,28 +102,26 @@ body {
   color: #555;
 }
 
-/* Zeitstempel */
 .timestamp {
   font-size: 0.8rem;
   color: #777;
   margin-top: 5px;
 }
 
-/* Nachricht anpassen, wenn sie gelesen wurde */
-.read::after {
-  content: '\2713'; /* Unicode für das Häkchen */
+.read::after,
+.unread::after {
+  content: '\2713';
   font-size: 12px;
-  color: green;
   margin-left: 5px;
+}
+
+.read::after {
+  color: green;
 }
 
 .unread::after {
-  content: '\2713'; /* Unicode für das Häkchen */
-  font-size: 12px;
   color: gray;
-  margin-left: 5px;
 }
-
 
 .chat-input {
   display: flex;
@@ -153,10 +139,9 @@ body {
 }
 
 .chat-input .send-btn {
-  margin-left: 10px;
   padding: 10px 20px;
   background-color: #007bff;
-  color: #fff;
+  color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
@@ -172,6 +157,7 @@ body {
   margin: 20px;
   width: 80%;
 }
+
 .chat-main {
   flex: 1;
   display: flex;
@@ -184,128 +170,64 @@ body {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
-.delete-btn {
-  background: transparent;
-  border: none;
-  color: red;
-  font-size: 12px;
-  cursor: pointer;
-  margin-left: 10px;
-}
-
-.delete-btn:hover {
-  text-decoration: underline;
-}
-
+.delete-btn,
 .edit-btn {
   background: transparent;
   border: none;
-  color: hotpink;
   font-size: 12px;
   cursor: pointer;
   margin-left: 10px;
 }
 
+.delete-btn {
+  color: red;
+}
+
+.edit-btn {
+  color: hotpink;
+}
+
+.delete-btn:hover,
 .edit-btn:hover {
   text-decoration: underline;
 }
 
-.new-chat-section {
-  margin-top: 20px;
-  padding: 10px;
-  border-top: 1px solid #ccc;
-}
-
-.chat-type-selector {
-  display: block;
-  margin: 10px 0;
-  padding: 5px;
-  width: 100%;
-}
-
-.new-chat-input {
-  display: block;
-  margin: 10px 0;
-  padding: 5px;
-  width: 100%;
-}
-
 .chat-list {
   list-style: none;
-  margin: 0;
   padding: 0;
   border-top: 1px solid #ddd;
-
-  .chat-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 15px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    border-bottom: 1px solid #ddd;
-    border-bottom: 1px solid #ccc;
-
-    &:hover {
-      background-color: #f4f4f4;
-    }
-
-    &.active {
-      background-color: #d1e7ff;
-      font-weight: bold;
-    }
-
-    .chat-item-content {
-      display: flex;
-      flex-direction: column;
-
-      .chat-name {
-        font-size: 1rem;
-        font-weight: 500;
-        margin-bottom: 3px;
-      }
-
-      .chat-type {
-        font-size: 0.875rem;
-        color: #555;
-      }
-    }
-  }
 }
 
-/* Liste der Freunde */
-.friends-list {
-  display: flex;
-  flex-direction: column;
-  margin: 10px 0;
-}
-
-.friends-list label {
-  margin: 5px 0;
+.chat-list .chat-item {
   display: flex;
   align-items: center;
+  padding: 10px 15px;
   cursor: pointer;
+  border-bottom: 1px solid #ddd;
 }
 
-.friends-list input[type="checkbox"] {
-  margin-right: 10px;
+.chat-list .chat-item:hover {
+  background-color: #f4f4f4;
 }
 
-/* Hintergrund für das Popup */
+.chat-list .chat-item.active {
+  background-color: #d1e7ff;
+  font-weight: bold;
+}
+
 .modal-backdrop {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); /* Transparenter Hintergrund */
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
 }
 
-/* Popup-Fenster */
 .modal {
   background: white;
   padding: 20px;
@@ -313,35 +235,27 @@ body {
   width: 400px;
   max-width: 90%;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  text-align: center;
 }
 
-
-
-/* Aktionen im Modal */
 .modal-actions {
   margin-top: 20px;
-
-  button {
-    margin: 0 10px;
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 14px;
-  }
-
-  button:first-of-type {
-    background-color: #007bff;
-    color: white;
-  }
-
-  button:last-of-type {
-    background-color: #ccc;
-    color: black;
-  }
-
-  button:hover {
-    opacity: 0.9;
-  }
 }
+
+.modal-actions button {
+  margin: 0 10px;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.modal-actions button:first-of-type {
+  background-color: #007bff;
+  color: white;
+}
+
+.modal-actions button:last-of-type {
+  background-color: #ccc;
+  color: black;
+}
+

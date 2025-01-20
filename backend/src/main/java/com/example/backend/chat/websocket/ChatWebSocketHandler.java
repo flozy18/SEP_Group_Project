@@ -50,27 +50,34 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
             // Weitere Logik für "newMessage"
             if ("newMessage".equals(receivedMessage.getAction())) {
-                sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
-            }
-
-            // Neue Logik für "markRead"
-            if ("markRead".equals(receivedMessage.getAction())) {
-                long messageId = receivedMessage.getMessageId().hashCode(); // Hashing verwenden
-                Long userId = Long.valueOf(receivedMessage.getSenderId());
+                // Nachricht verarbeiten und weiterleiten
+                Long sender = Long.valueOf(receivedMessage.getSender()); // Sicherstellen, dass senderId vorhanden ist
                 Long chatId = Long.valueOf(receivedMessage.getChatId());
 
-                // Nachricht als gelesen markieren
-                chatService.markMessageAsRead(chatId, messageId, userId);
+                WebSocketMessage newMessageNotification = new WebSocketMessage();
+                newMessageNotification.setAction("newMessage");
+                newMessageNotification.setSender(String.valueOf(sender)); // Sicherstellen, dass senderId gesetzt ist
+                newMessageNotification.setChatId(String.valueOf(chatId));
+                newMessageNotification.setText(receivedMessage.getText());
+                newMessageNotification.setMessageId(receivedMessage.getMessageId());
 
-                // Broadcast an alle Clients
-                WebSocketMessage readNotification = new WebSocketMessage();
-                readNotification.setAction("markRead");
-                readNotification.setMessageId(receivedMessage.getMessageId());
-                readNotification.setChatId(receivedMessage.getChatId());
-                readNotification.setSenderId(receivedMessage.getSenderId());
+                System.out.println("WebSocket Nachricht: " + newMessageNotification);
 
-                sendMessageToChat(String.valueOf(chatId), new TextMessage(objectMapper.writeValueAsString(readNotification)));
+
+                sendMessageToChat(String.valueOf(chatId), new TextMessage(objectMapper.writeValueAsString(newMessageNotification)));
             }
+
+
+            // Neue Logik für "markRead"
+           // if ("markRead".equals(receivedMessage.getAction())) {
+              //  Long chatId = Long.valueOf(receivedMessage.getChatId());
+            //    Long messageId = Long.valueOf(receivedMessage.getMessageId());
+             //   Long userId = Long.valueOf(receivedMessage.getSenderId());
+//
+             //   chatService.markMessageAsRead(chatId, messageId, userId);
+
+             //   sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
+          //  }
 
             if ("deleteMessage".equals(receivedMessage.getAction())) {
                 long messageId = receivedMessage.getMessageId().hashCode(); // Hashing verwenden
@@ -79,13 +86,8 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                 // Nachricht löschen
                 chatService.deleteMessage(messageId);
 
-                // Broadcast: Löschaktion an alle Teilnehmer senden
-                WebSocketMessage deleteNotification = new WebSocketMessage();
-                deleteNotification.setAction("deleteMessage");
-                deleteNotification.setMessageId(receivedMessage.getMessageId());
-                deleteNotification.setChatId(receivedMessage.getChatId());
 
-                sendMessageToChat(String.valueOf(chatId), new TextMessage(objectMapper.writeValueAsString(deleteNotification)));
+                sendMessageToChat(String.valueOf(chatId), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
             }
 
         } catch (Exception e) {
