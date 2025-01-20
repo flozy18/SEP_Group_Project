@@ -46,7 +46,7 @@ export class ActivityLogComponent implements OnInit {
 
   // API-Aufruf, um die Daten zu holen, und Übergabe der userId als Parameter
   fetchData(userId: number, year: number) {
-    const apiUrl = `http://localhost:8080/activity/yearly/${userId}/${year}`;
+    const apiUrl = `http://localhost:8080/activity/yearly/${year}/${userId}`;
     this.http.get(apiUrl).subscribe((response: any) => {
       this.data = response;
       this.updateCharts();
