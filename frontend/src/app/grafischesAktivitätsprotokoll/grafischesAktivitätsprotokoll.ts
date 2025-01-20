@@ -2,15 +2,25 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CurrentUserService } from "../current-user-service/current-user.service";
 import { Chart } from 'chart.js';
-import {FormsModule} from "@angular/forms";
-import {CommonModule} from "@angular/common";
+import { FormsModule } from "@angular/forms";
+import { CommonModule } from "@angular/common";
+
+interface MonthlyData {
+  activityCount: number;
+  totalDuration: number;
+  totalDistance: number;
+  averageSpeed: number;
+  maxSpeed: number;
+  caloriesBurned: number;
+  elevationGain: number;
+}
 
 @Component({
   selector: 'app-activity-log',
   templateUrl: './grafischesAktivitätsprotokoll.html',
   standalone: true,
   imports: [
-    FormsModule,CommonModule
+    FormsModule, CommonModule
   ],
   styleUrls: ['./grafischesAktivitätsprotokoll.css']
 })
@@ -18,7 +28,7 @@ export class ActivityLogComponent implements OnInit {
   selectedYear: number = 2024; // Standardjahr
   years: number[] = [2023, 2024, 2025]; // Verfügbare Jahre
   months: string[] = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
-  data: any; // Die empfangenen Daten
+  data: any[] = []; // Array für die empfangenen Monatsdaten
   statistics = [
     { label: 'Anzahl der Aktivitäten', id: 'activityChart', key: 'activityCount' },
     { label: 'Gesamtdauer (Minuten)', id: 'durationChart', key: 'totalDuration' },
@@ -32,28 +42,32 @@ export class ActivityLogComponent implements OnInit {
 
   constructor(
     private http: HttpClient,
-    private currentUserService: CurrentUserService  // Injizieren des Services
+    private currentUserService: CurrentUserService // Injizieren des Services
   ) { }
 
   ngOnInit() {
-    const userId = this.currentUserService.getUserId();  // Abrufen der userId
+    const userId = this.currentUserService.getUserId(); // Abrufen der userId
     if (userId) {
-      this.fetchData(this.selectedYear, userId);  // Übergeben der userId bei der API-Anfrage
+      this.fetchData(this.selectedYear, userId); // Übergeben der userId bei der API-Anfrage
     } else {
       console.error('User ID ist nicht verfügbar');
     }
   }
 
-  // API-Aufruf, um die Daten zu holen, und Übergabe der userId als Parameter
-  fetchData(userId: number, year: number) {
+  fetchData(year: number, userId: number) {
     const apiUrl = `http://localhost:8080/activity/yearly/${year}/${userId}`;
-    this.http.get(apiUrl).subscribe((response: any) => {
-      this.data = response;
-      this.updateCharts();
+    this.http.get<MonthlyData[]>(apiUrl).subscribe((response: MonthlyData[]) => {
+      if (response.length === 12) { // Sicherstellen, dass 12 Monatsdaten vorliegen
+        this.data = response;
+        this.updateCharts();
+      } else {
+        console.error('Unerwartete Anzahl von Monatsdaten:', response.length);
+      }
     }, (error) => {
       console.error('Fehler beim Abrufen der Daten:', error);
     });
   }
+
 
   // Diagramme für jede Statistik aktualisieren
   updateCharts() {
@@ -68,18 +82,20 @@ export class ActivityLogComponent implements OnInit {
         const ctx = canvas.getContext('2d');
         if (ctx) {
           const chart = new Chart(ctx, {
-            type: 'bar',  // Balkendiagramm
+            type: 'bar', // Balkendiagramm
             data: {
               labels: this.months,
               datasets: [{
                 label: stat.label,
-                data: this.data[stat.key],
+                data: this.data.map(monthData => monthData[stat.key]), // Daten aus den Monats-JSONs extrahieren
                 backgroundColor: 'rgba(54, 162, 235, 0.5)',
                 borderColor: 'rgba(54, 162, 235, 1)',
                 borderWidth: 1
               }]
             },
             options: {
+              responsive: true,
+              maintainAspectRatio: false,
               scales: {
                 y: {
                   beginAtZero: true
@@ -98,11 +114,11 @@ export class ActivityLogComponent implements OnInit {
     });
   }
 
-  // enn das Jahr gewechselt wird, Daten erneut holen
+  // Wenn das Jahr gewechselt wird, Daten erneut holen
   onYearChange(year: number) {
-    const userId = this.currentUserService.getUserId();  // Abrufen der userId
+    const userId = this.currentUserService.getUserId(); // Abrufen der userId
     if (userId) {
-      this.fetchData(year, userId);  // API-Aufruf mit der neuen year und userId
+      this.fetchData(year, userId); // API-Aufruf mit der neuen year und userId
     } else {
       console.error('User ID ist nicht verfügbar');
     }
