@@ -8,6 +8,7 @@ import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
 import {HttpClient} from "@angular/common/http";
 import {ChatModule} from "./chat/chat.module";
+import {KommentareModule} from "./kommentare/kommentare.module";
 //import { MapViewerComponent } from "./map/map";
 
 @Component({
@@ -24,7 +25,8 @@ import {ChatModule} from "./chat/chat.module";
     RouterModule,
     FormsModule,
     CommonModule,
-    ChatModule
+    ChatModule,
+    KommentareModule
   ]
 })
 

@@ -22,7 +22,8 @@ import { DiagrammComponentComponent } from "./diagramm-component/diagramm-compon
 import { SocialFeedComponent } from "./SocialFeed/SocialFeed";
 import { CommonModule } from '@angular/common';
 import {KommentareModule} from "./kommentare/kommentare.module";
-import {KommentareService} from "./kommentare/kommentare.service";  // CommonModule importieren
+import {KommentarService} from "./kommentare/kommentare.service";
+import {KommentareComponent} from "./kommentare/kommentare";  // CommonModule importieren
 
 
 @NgModule({
@@ -46,7 +47,7 @@ import {KommentareService} from "./kommentare/kommentare.service";  // CommonMod
     CommonModule,
     KommentareModule
   ],
-  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService, ChatService, KommentareService],
+  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService, ChatService, KommentarService],
   exports: [
   ],
   bootstrap: []

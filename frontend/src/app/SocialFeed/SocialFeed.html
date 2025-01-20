@@ -16,7 +16,7 @@
       <span [class.liked]="isLiked(entry)">❤️</span>
       {{ entry.likes?.length || 0 }}
     </button>-->
-    <button (click)="navigateToComments(entry.activityId)">
+    <button (click)="navigateToComments(entry.activityId, entry.socialFeedEntryId)">
       View Comments
     </button>
   </div>

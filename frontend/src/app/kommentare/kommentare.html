@@ -1,26 +1,30 @@
 <div class="comment-wrapper">
-  <div class="comments-container">
-    <!-- Sidebar -->
-    <div class="comment-sidebar">
-      <h3>Kommentare</h3>
-    </div>
-
-    <!-- Main Comment Section -->
-    <div class="comments-main">
-      <div class="comments">
-        <div *ngFor="let comment of comments" class="comment">
-          <p>{{ comment.content }}</p>
-          <small>Von: {{ comment.authorName }}</small>
-
-          <!-- Bearbeiten und Löschen -->
-          <button *ngIf="canDeleteComment(comment)" (click)="deleteComment(comment.id)" class="delete-btn">Löschen</button>
+    <div class="comments-container">
+        <!-- Sidebar -->
+        <div class="comment-sidebar">
+            <h3>Kommentare</h3>
         </div>
-      </div>
 
-      <div class="comment-input">
-        <textarea placeholder="Kommentar eingeben..."></textarea>
-        <button (click)="addComment()">Senden</button>
-      </div>
+        <!-- Main Comment Section -->
+        <div class="comments-main">
+            <div class="comments">
+                <div *ngFor="let comment of comments" >
+                    <p>{{ comment.content }}</p>
+                    <small>
+                        Von: {{ comment.authorName }}
+                        <span *ngIf="comment.status === 'REMOVED_BY_AUTHOR'">[Vom Autor entfernt]</span>
+                        <span *ngIf="comment.status === 'REMOVED_BY_ADMIN'">[Vom Admin entfernt]</span>
+                    </small>
+
+                    <!-- Bearbeiten und Löschen -->
+                    <button *ngIf="canDeleteComment(comment)" (click)="deleteComment(comment.id)" class="delete-btn">Löschen</button>
+                </div>
+            </div>
+
+            <div class="comment-input">
+                <textarea [(ngModel)]="newCommentContent"  placeholder="Kommentar eingeben..."></textarea>
+                <button (click)="addComment()">Senden</button>
+            </div>
+        </div>
     </div>
-  </div>
 </div>

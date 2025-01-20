@@ -41,6 +41,6 @@ export const routes: Routes = [
   { path: 'friendlist', component: FriendListComponent},
   { path: 'public-friendlist/:userId/:friendId/:friendName', component: PublicFriendListComponent},
   { path: 'socialFeed', component: SocialFeedComponent},
-  { path: 'kommentare', component: KommentareComponent},
+  { path: 'comments/:activityId/:entryId', component: KommentareComponent},
 
 ];

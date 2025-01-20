@@ -1,52 +1,70 @@
 import { Component, OnInit } from '@angular/core';
-import { KommentareService } from './kommentare.service';
+import { KommentarService } from './kommentare.service';
+import {CurrentUserService} from "../current-user-service/current-user.service";
+import {ActivatedRoute} from "@angular/router";
 
 @Component({
-  selector: 'app-comments',
+  selector: 'app-kommentare',
   templateUrl: './kommentare.html',
-  styleUrls: ['./kommentare.css']
+  styleUrls: ['./kommentare.css'],
 })
 export class KommentareComponent implements OnInit {
   activityId!: number;
+  entryId!: number;
   comments: any[] = [];
-  text: string = '';
-  userId!: number;
+  newCommentContent: string = '';
 
-  constructor(private kommentareService: KommentareService) {}
+  constructor(private kommentarService: KommentarService, private currentUserService: CurrentUserService, private route: ActivatedRoute) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
+    // Extrahiere die activityId aus der URL
+    this.activityId = Number(this.route.snapshot.paramMap.get('activityId'));
+    this.entryId = Number(this.route.snapshot.paramMap.get('socialFeedEntryId'));
     this.loadComments();
   }
 
-  loadComments() {
-    this.kommentareService.getCommentsByActivityId(this.activityId)
-      .subscribe((data: any) => {
-        this.comments = data;
-      });
+  loadComments(): void {
+    if (this.activityId) {
+      this.kommentarService.getCommentsByActivityId(this.activityId).subscribe(
+          (data) => {
+            this.comments = data;
+          },
+          (error) => {
+            console.error('Fehler beim Laden der Kommentare:', error);
+          }
+      );
+    } else {
+      console.error('Keine gültige Activity ID gefunden.');
+    }
   }
 
-  addComment() {
-    if (!this.text.trim()) return;
 
-    this.kommentareService.addComment(this.activityId, this.text.trim())
-      .subscribe(() => {
-        this.text = '';
-        this.loadComments();
+  addComment(): void {
+    const entryId = Number(this.route.snapshot.paramMap.get('socialFeedEntryId'));
+    if (this.newCommentContent.trim()) {
+      this.kommentarService.addCommentbySocialFeedEntry(entryId, this.newCommentContent).subscribe(() => {
+        this.loadComments(); // Refresh comments after addition
+        this.newCommentContent = ''; // Clear input
       });
-  }
-
-  deleteComment(commentId: number) {
-    this.kommentareService.removeComment(commentId)
-      .subscribe(() => {
-        this.loadComments();
-      });
+    }
   }
 
   canDeleteComment(comment: any): boolean {
-    return comment.authorId === this.userId || this.isAdmin();
+    // Check if the user is the author or an admin
+    const currentUserId = <number> this.currentUserService.getUserId()
+    return (
+        comment.authorId === currentUserId || this.isAdmin(currentUserId)
+    );
   }
 
-  isAdmin(): boolean {
-    return true; // Admin-Logik
+  deleteComment(commentId: number): void {
+    this.kommentarService.removeComment(commentId).subscribe(() => {
+      this.loadComments(); // Refresh comments after deletion
+    });
+  }
+
+  isAdmin(userId: number): boolean {
+    // Stub to check admin role (replace with actual logic)
+    return userId === 1; // Replace with actual admin check
   }
 }
