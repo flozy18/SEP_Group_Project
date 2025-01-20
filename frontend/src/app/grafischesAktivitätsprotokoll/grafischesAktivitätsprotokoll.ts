@@ -15,6 +15,11 @@ interface MonthlyData {
   elevationGain: number;
 }
 
+// Zuerst ein Interface für die Response erstellen
+interface YearlyStatsResponse {
+  monthlyStats: MonthlyData[];
+}
+
 @Component({
   selector: 'app-activity-log',
   templateUrl: './grafischesAktivitätsprotokoll.html',
@@ -55,13 +60,11 @@ export class ActivityLogComponent implements OnInit {
   }
 
   fetchData(year: number, userId: number) {
-    const apiUrl = `http://localhost:8080/activity/yearly/${year}/${userId}`;
-    this.http.get<MonthlyData[]>(apiUrl).subscribe((response: MonthlyData[]) => {
-      if (response.length === 12) { // Sicherstellen, dass 12 Monatsdaten vorliegen
-        this.data = response;
+    const apiUrl = `http://localhost:8080/activity/yearly/${userId}/${year}`;
+    this.http.get<YearlyStatsResponse>(apiUrl).subscribe((response: YearlyStatsResponse) => {
+      if (response.monthlyStats) {
+        this.data = response.monthlyStats;
         this.updateCharts();
-      } else {
-        console.error('Unerwartete Anzahl von Monatsdaten:', response.length);
       }
     }, (error) => {
       console.error('Fehler beim Abrufen der Daten:', error);
