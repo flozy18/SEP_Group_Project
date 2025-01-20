@@ -103,16 +103,16 @@ public class CommentService {
                         new RuntimeException("Ein Kommentar mit der id:" + commentId + " konnte nicht gefunden werden.")
                 );
 
-        if(comment.getAuthorId().equals(removerId)) {
+        if (comment.getAuthorId().equals(removerId)) {
             comment.setCommentStatus(CommentStatus.REMOVED_BY_AUTHOR);
             commentRepository.save(comment);
-        }
-        else {
+        } else {
             UserAccount userAccount = userAccountRepository.findUserAccountById(removerId);
-            if(userAccount.getRole().equals(Role.ADMIN)) {
+            if (userAccount.getRole().equals(Role.ADMIN)) {
                 comment.setCommentStatus(CommentStatus.REMOVED_BY_ADMIN);
                 commentRepository.save(comment);
             }
         }
     }
+
 }

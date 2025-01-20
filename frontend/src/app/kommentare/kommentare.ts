@@ -47,22 +47,25 @@ export class KommentareComponent implements OnInit {
         status: 'ACTIVE', // Standardstatus für einen neuen Kommentar
       };
       this.comments.push(newComment);
-      this.loadComments();
 
       const entryId = Number(this.route.snapshot.paramMap.get('socialFeedEntryId'));
       this.kommentarService.addCommentbySocialFeedEntry(entryId, this.newCommentContent).subscribe(() => {
+        this.loadComments();
         this.newCommentContent = ''; // Clear input
       });
     }
   }
 
   canDeleteComment(comment: any): boolean {
-    // Check if the user is the author or an admin
-    const currentUserId = <number> this.currentUserService.getUserId()
-    return (
-        comment.authorId === currentUserId || this.isAdmin(currentUserId)
-    );
+    const isAuthor = comment.authorId === this.currentUserService.getUserId() ?? -1; // Default-Wert -1
+    const isAdmin = this.currentUserService.isUserAdmin() ?? false; // Default-Wert false
+    const isActive = comment.commentStatus === 'ACTIVE'; // Optionalprüfung
+
+    // Sicherstellen, dass alle Werte boolean sind
+    return Boolean((isAuthor || isAdmin) && isActive);
   }
+
+
 
   deleteComment(commentId: number): void {
     console.log('Zu löschende Kommentar-ID:', commentId); // Debugging
@@ -74,6 +77,7 @@ export class KommentareComponent implements OnInit {
 
     this.kommentarService.removeComment(commentId).subscribe(
         () => {
+          this.loadComments();
           console.log('Kommentar erfolgreich entfernt.');
         },
         (error) => {
@@ -82,8 +86,4 @@ export class KommentareComponent implements OnInit {
     );
   }
 
-  isAdmin(userId: number): boolean {
-    // Stub to check admin role (replace with actual logic)
-    return userId === 1; // Replace with actual admin check
-  }
 }
