@@ -217,7 +217,7 @@ public class ActivityService {
                 });
 
         return YearlyActivityStatsResponse.builder()
-                .year(year)
+                //.year(year)
                 .monthlyStats(monthlyStats)
                 .build();
     }

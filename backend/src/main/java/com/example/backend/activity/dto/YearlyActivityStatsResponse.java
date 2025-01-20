@@ -14,7 +14,6 @@ import java.util.List;
 
 public class YearlyActivityStatsResponse {
 
-    private int year;
     private List<MonthlyStatsResponse> monthlyStats;  // Index 0-11 für Jan-Dez
 
 }
