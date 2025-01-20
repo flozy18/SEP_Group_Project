@@ -72,24 +72,26 @@ export class ActivityLogComponent implements OnInit {
   }
 
 
-  // Diagramme für jede Statistik aktualisieren
   updateCharts() {
-    // Alle bestehenden Diagramme zerstören, bevor neue erstellt werden
+    // Alle bestehenden Diagramme zerstören
     this.charts.forEach(chart => chart.destroy());
     this.charts = []; // Leeren des Arrays, bevor neue Charts hinzugefügt werden
 
-    // Für jede Statistik ein eigenes Diagramm erstellen
     this.statistics.forEach(stat => {
       const canvas = <HTMLCanvasElement>document.getElementById(stat.id);
       if (canvas) {
         const ctx = canvas.getContext('2d');
         if (ctx) {
+          // Maximale Höhe für diese Statistik berechnen
+          const statMaxValue = Math.max(...this.data.map(monthData => monthData[stat.key]));
+
           const chart = new Chart(ctx, {
             type: 'bar', // Balkendiagramm
             data: {
+              labels: this.months,
               datasets: [{
                 label: stat.label,
-                data: this.data.map(monthData => monthData[stat.key]), // Daten aus den Monats-JSONs extrahieren
+                data: this.data.map(monthData => monthData[stat.key]), // Originaldaten verwenden
                 backgroundColor: 'rgba(54, 162, 235, 0.5)',
                 borderColor: 'rgba(54, 162, 235, 1)',
                 borderWidth: 1
@@ -100,7 +102,8 @@ export class ActivityLogComponent implements OnInit {
               maintainAspectRatio: false,
               scales: {
                 y: {
-                  beginAtZero: true
+                  beginAtZero: true,
+                  max: statMaxValue > 0 ? statMaxValue : 10 // Sicherstellen, dass der Maximalwert nie 0 ist
                 }
               }
             }
@@ -115,6 +118,8 @@ export class ActivityLogComponent implements OnInit {
       }
     });
   }
+
+
 
   // Wenn das Jahr gewechselt wird, Daten erneut holen
   onYearChange(year: number) {

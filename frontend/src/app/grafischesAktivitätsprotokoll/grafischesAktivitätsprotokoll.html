@@ -2,7 +2,7 @@
   <h1>Grafisches Aktivitätsprotokoll</h1>
 
   <label for="yearSelect">Wählen Sie das Jahr:</label>
-  <select id="yearSelect" [(ngModel)]="selectedYear" (change)="updateCharts()">
+  <select id="yearSelect" [(ngModel)]="selectedYear" (change)="onYearChange(selectedYear)">
     <option *ngFor="let year of years" [value]="year">{{ year }}</option>
   </select>
 

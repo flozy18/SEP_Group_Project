@@ -14,11 +14,6 @@ h1 {
   align-items: center;
 }
 
-.chart-container {
-  width: 80%;
-  max-width: 900px;
-  margin-top: 30px;
-}
 
 select {
   padding: 10px;
@@ -26,8 +21,15 @@ select {
   margin-top: 20px;
 }
 
+
+.chart-container {
+  width: 300px; /* Feste Breite für jedes Diagramm */
+  height: 200px; /* Feste Höhe für jedes Diagramm */
+  margin: 10px; /* Abstand zwischen den Diagrammen */
+  display: inline-block; /* Nebeneinander anordnen */
+}
+
 canvas {
-  background-color: #fff;
-  border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  width: 100% !important; /* Passt das Canvas an den Container an */
+  height: 100% !important; /* Passt das Canvas an den Container an */
 }
