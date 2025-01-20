@@ -100,7 +100,7 @@
 
       <div class="chat-messages">
         <div
-          *ngFor="let message of messages; trackBy: trackByMessageId"
+          *ngFor="let message of messages"
           [class.sender]="message.sender === userId"
           [class.receiver]="message.sender !== userId"
           [class.read]="message.read"

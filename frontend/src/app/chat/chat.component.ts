@@ -49,13 +49,27 @@ export class ChatComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.userId = <number>this.currentUserService.getUserId();
 
-    this.userId = <number> this.currentUserService.getUserId();
-
-    if(this.userId) {
-
+    if (this.userId) {
       this.loadChats(); // Lädt die Liste der verfügbaren Chats
       this.loadFriendList(); // Lädt die Freundesliste
+
+      this.chatService.getChatMessages(this.currentChatId).subscribe(
+        (messages) => {
+          this.messages = messages;
+
+          // Markiere alle empfangenen Nachrichten als gelesen
+          this.messages.forEach((message) => {
+            if (!message.read && message.sender !== this.userId) {
+              this.markMessageAsRead(message.id);
+            }
+          });
+        },
+        (error) => {
+          console.error('Fehler beim Laden der Nachrichten:', error);
+        }
+      );
 
       // Abonniert den WebSocket für eingehende Nachrichten
       this.webSocketService.getMessage().subscribe((msg) => {
@@ -79,20 +93,11 @@ export class ChatComponent implements OnInit {
               this.setCurrentChatPartner(selectedChat);  // Bestimme den Partner für den ausgewählten Chat
             }
 
-            // Markiere nur empfangene Nachrichten (nicht gesendet) als gelesen
-            this.messages.forEach((message) => {
-              if (!message.read && message.sender !== this.userId) {
-                this.markMessageAsRead(message.id);
-              }
-            });
-
           } else {
             console.log('Neue Nachricht in einem anderen Chat:', msg.chatId);
           }
         }
       });
-
-
 
     }
   }
@@ -387,11 +392,6 @@ export class ChatComponent implements OnInit {
 
     const friend = this.friends.find((friend) => friend.id === sender);
     return friend ? friend.username : 'Unbekannt';
-  }
-
-
-  trackByMessageId(index: number, message: any): number {
-    return message.id;
   }
 
 }

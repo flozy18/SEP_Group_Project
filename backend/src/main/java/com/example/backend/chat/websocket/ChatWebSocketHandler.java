@@ -69,15 +69,15 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
 
             // Neue Logik für "markRead"
-           // if ("markRead".equals(receivedMessage.getAction())) {
-              //  Long chatId = Long.valueOf(receivedMessage.getChatId());
-            //    Long messageId = Long.valueOf(receivedMessage.getMessageId());
-             //   Long userId = Long.valueOf(receivedMessage.getSenderId());
-//
-             //   chatService.markMessageAsRead(chatId, messageId, userId);
+            if ("markRead".equals(receivedMessage.getAction())) {
+                Long chatId = Long.valueOf(receivedMessage.getChatId());
+                Long messageId = Long.valueOf(receivedMessage.getMessageId());
+                Long userId = Long.valueOf(receivedMessage.getSender());
 
-             //   sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
-          //  }
+                chatService.markMessageAsRead(chatId, messageId, userId);
+
+                sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
+            }
 
             if ("deleteMessage".equals(receivedMessage.getAction())) {
                 long messageId = receivedMessage.getMessageId().hashCode(); // Hashing verwenden
