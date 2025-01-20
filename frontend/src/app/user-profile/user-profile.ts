@@ -54,6 +54,7 @@ export interface Activity {
   averageSpeed: number | undefined; // in km/h
   elevation: number | undefined; // in Metern
   calories: number | undefined; // in kcal
+  likes: number | undefined;
 }
 
 export interface Achievement {
@@ -90,6 +91,7 @@ export class UserComponent implements OnInit {
     'averageSpeed',
     'elevation',
     'calories',
+    'likes',
   ];
 
   user: User = {
@@ -221,7 +223,8 @@ export class UserComponent implements OnInit {
       distance: activity.totalDistance || 0,
       averageSpeed: activity.avgSpeed || 0,
       elevation: activity.totalHeightGain || 0,
-      calories: activity.caloriesBurned || 0
+      calories: activity.caloriesBurned || 0,
+      likes: activity.totalLikes || 0,
     }));
   }
 

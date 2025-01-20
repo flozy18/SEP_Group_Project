@@ -67,6 +67,7 @@
         <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
         <th (click)="sortTable(7)">Erklommene Höhe (Meter)</th>
         <th (click)="sortTable(8)">Verbrannte Kalorien (kcal)</th>
+        <th (click)="sortTable(9)">Likes</th>
         <th></th>
         <th></th>
         <th></th>
@@ -82,6 +83,8 @@
         <td>{{ activity.averageSpeed }}</td>
         <td>{{ activity.elevation }}</td>
         <td>{{ activity.calories }}</td>
+        <td>{{ activity.likes || 0 }}</td> <!-- Anzahl der Likes anzeigen -->
+
         <td *ngIf="activity.id">
           <button class="activity-map" (click)="showMap(activity.id)"> Aktivitätskarte anzeigen </button>
         </td>
