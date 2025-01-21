@@ -31,7 +31,7 @@ interface YearlyStatsResponse {
 })
 export class ActivityLogComponent implements OnInit {
   selectedYear: number = 2024; // Standardjahr
-  years: number[] = [2023, 2024, 2025]; // Verfügbare Jahre
+  years: number[] = [2019, 2020, 2021, 2022, 2023, 2024, 2025]; // Verfügbare Jahre
   months: string[] = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
   data: any[] = []; // Array für die empfangenen Monatsdaten
   statistics = [
@@ -53,7 +53,8 @@ export class ActivityLogComponent implements OnInit {
   ngOnInit() {
     const userId = this.currentUserService.getUserId(); // Abrufen der userId
     if (userId) {
-      this.fetchData(this.selectedYear, userId); // Übergeben der userId bei der API-Anfrage
+      this.fetchData(this.selectedYear, userId);
+
     } else {
       console.error('User ID ist nicht verfügbar');
     }
@@ -61,15 +62,24 @@ export class ActivityLogComponent implements OnInit {
 
   fetchData(year: number, userId: number) {
     const apiUrl = `http://localhost:8080/activity/yearly/${userId}/${year}`;
-    this.http.get<YearlyStatsResponse>(apiUrl).subscribe((response: YearlyStatsResponse) => {
-      if (response.monthlyStats) {
-        this.data = response.monthlyStats;
+    this.http.get<YearlyStatsResponse>(apiUrl).subscribe(
+      (response: YearlyStatsResponse) => {
+        if (response.monthlyStats && response.monthlyStats.length > 0) {
+          this.data = response.monthlyStats;
+          this.updateCharts();
+        } else {
+          alert('Die Daten sind leer oder nicht verfügbar.');
+        }
+      },
+      (error) => {
+        console.error('Fehler beim Abrufen der Daten:', error);
+        alert('Es gab einen Fehler beim Abrufen der Daten.Ggf bestehen keine Einträgefür dieses Jahr');
+        this.data = [];
         this.updateCharts();
       }
-    }, (error) => {
-      console.error('Fehler beim Abrufen der Daten:', error);
-    });
+    );
   }
+
 
 
   updateCharts() {
@@ -112,6 +122,7 @@ export class ActivityLogComponent implements OnInit {
           this.charts.push(chart);
         } else {
           console.error('Konnte den 2D-Kontext für Canvas nicht abrufen:', stat.id);
+
         }
       } else {
         console.error('Canvas-Element nicht gefunden für ID:', stat.id);
