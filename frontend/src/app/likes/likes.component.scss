@@ -6,7 +6,7 @@
 }
 
 .like-button {
-  background: none;
+  background: #000000; /* Standardfarbe des Buttons */
   border: none;
   cursor: pointer;
   display: flex;
@@ -14,28 +14,33 @@
   justify-content: center;
   padding: 8px;
   border-radius: 50%;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, transform 0.2s ease-in-out;
 
   &:hover {
-    background-color: #f2f2f2;
+    background-color: #ff3333; /* Hellere Farbe beim Hover */
   }
 
   &:active {
-    background-color: #e0e0e0;
+    transform: scale(1.1);
+  }
+
+  &.liked {
+    background-color: #ff0000; /* Bleibt rot, wenn geliked */
   }
 }
 
 .heart-icon {
   font-size: 24px;
-  color: #ccc; /* Standardfarbe für das Herz-Icon */
+  color: #ff0000; /* Standardfarbe für das Herz-Icon */
   transition: color 0.3s ease;
 
   &.filled {
-    color: red; /* Farbe für ein geliktes Herz */
+    color: #ff0000; /* Weißes Herz, wenn geliked */
   }
 }
 
 .like-count {
   font-size: 14px;
   color: #555;
+  font-weight: bold;
 }

@@ -1,6 +1,6 @@
 <div class="like-container">
-  <button class="like-button" (click)="toggleLike()">
-    <i class="heart-icon" [class.filled]="liked"></i>
-  </button>
-  <span class="like-count">{{ likes }} Likes</span>
+    <button class="like-button" [class.liked]="liked" (click)="toggleLike()">
+        <i class="heart-icon" [class.filled]="liked">&#10084;</i>
+    </button>
+    <span class="like-count">{{ likes }} Likes</span>
 </div>
