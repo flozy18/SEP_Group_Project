@@ -14,6 +14,7 @@ interface Message {
   readBy: number[]; // IDs der Benutzer, die die Nachricht gelesen haben
 }
 
+
 interface Chat {
   id: string;
   name: string;
@@ -55,21 +56,25 @@ export class ChatComponent implements OnInit {
       this.loadChats(); // Lädt die Liste der verfügbaren Chats
       this.loadFriendList(); // Lädt die Freundesliste
 
-      this.chatService.getChatMessages(this.currentChatId).subscribe(
-        (messages) => {
-          this.messages = messages;
 
-          // Markiere alle empfangenen Nachrichten als gelesen
-          this.messages.forEach((message) => {
-            if (!message.read && message.sender !== this.userId) {
-              this.markMessageAsRead(message.id);
-            }
-          });
-        },
-        (error) => {
-          console.error('Fehler beim Laden der Nachrichten:', error);
-        }
-      );
+      if (this.currentChatId){
+        this.chatService.getChatMessages(this.currentChatId).subscribe(
+          (messages) => {
+            this.messages = messages;
+
+            // Markiere alle empfangenen Nachrichten als gelesen
+            this.messages.forEach((message) => {
+              if (!message.read && message.sender !== this.userId) {
+                this.markMessageAsRead(message.id);
+              }
+            });
+          },
+          (error) => {
+            console.error('Fehler beim Laden der Nachrichten:', error);
+          }
+        );
+      }
+
 
       // Abonniert den WebSocket für eingehende Nachrichten
       this.webSocketService.getMessage().subscribe((msg) => {
@@ -290,6 +295,8 @@ export class ChatComponent implements OnInit {
         message.read = true; // Status aktualisieren
         message.readBy.push(this.userId); // Benutzer zur Liste hinzufügen
       }
+
+      this.webSocketService.getMessage()
     }
   }
 
@@ -323,6 +330,15 @@ export class ChatComponent implements OnInit {
         }
       );
 
+      // Lade Nachrichten
+      this.chatService.getChatMessages(this.currentChatId).subscribe(
+        (messages) => {
+          this.messages = messages;
+        },
+        (error) => {
+          console.error('Fehler beim Laden der Nachrichten:', error);
+        }
+      );
       // Eingabefeld leeren
       this.newMessage = '';
     }
@@ -350,6 +366,8 @@ export class ChatComponent implements OnInit {
 
       // Nachricht lokal entfernen
       this.messages = this.messages.filter((message) => message.id !== messageId);
+
+      this.webSocketService.getMessage()
     }
   }
 
