@@ -10,7 +10,6 @@ import {ActivatedRoute} from "@angular/router";
 })
 export class KommentareComponent implements OnInit {
   activityId!: number;
-  entryId!: number;
   comments: any[] = [];
   newCommentContent: string = '';
 
@@ -19,7 +18,6 @@ export class KommentareComponent implements OnInit {
   ngOnInit(): void {
     // Extrahiere die activityId aus der URL
     this.activityId = Number(this.route.snapshot.paramMap.get('activityId'));
-    this.entryId = Number(this.route.snapshot.paramMap.get('socialFeedEntryId'));
     this.loadComments();
   }
 
@@ -48,8 +46,7 @@ export class KommentareComponent implements OnInit {
       };
       this.comments.push(newComment);
 
-      const entryId = Number(this.route.snapshot.paramMap.get('socialFeedEntryId'));
-      this.kommentarService.addCommentbySocialFeedEntry(entryId, this.newCommentContent).subscribe(() => {
+      this.kommentarService.addCommentbySocialFeedEntry(this.activityId, this.newCommentContent).subscribe(() => {
         this.loadComments();
         this.newCommentContent = ''; // Clear input
       });

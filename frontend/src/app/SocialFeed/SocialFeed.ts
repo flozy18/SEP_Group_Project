@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CurrentUserService } from "../current-user-service/current-user.service";
@@ -93,8 +93,8 @@ export class SocialFeedComponent implements OnInit {
     }
   }*/
 
-  navigateToComments(activityId: number, socialFeedEntryId:number): void {
-    window.location.href = `/comments/${activityId}/${socialFeedEntryId}`;
+  navigateToComments(activityId: number): void {
+    window.location.href = `/comments/${activityId}`;
   }
 
   getVisibilityClass(visibility: ActivityVisibility): string {

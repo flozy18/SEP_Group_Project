@@ -63,7 +63,7 @@ export class UserDetailsComponent implements OnInit {
 
   navigateToComments(activityId: number | undefined): void {
     console.log("ID:" + activityId);
-    window.location.href = `/activity/${activityId}/comments`;
+    window.location.href = `/comments/${activityId}`;
   }
 
   private getUserIdFromRoute(): void {

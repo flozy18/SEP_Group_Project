@@ -80,11 +80,8 @@ public class CommentService {
         return commentResponses;
     }
 
-    public void addAComment(Long socialFeedEntryId, Long authorId, String content) {
-        SocialFeedEntry socialFeedEntry = socialFeedEntryRepository.findById(socialFeedEntryId)
-                .orElseThrow(() ->
-                        new RuntimeException("Ein SocialFeed mit der id:" + socialFeedEntryId + " konnte nicht gefunden werden.")
-                );
+    public void addAComment(Long activityId, Long authorId, String content) {
+        SocialFeedEntry socialFeedEntry = socialFeedEntryRepository.findByActivityId(activityId);
 
         Comment comment = new Comment();
         comment.setCommentStatus(CommentStatus.ACTIVE);

@@ -16,8 +16,8 @@
       <span [class.liked]="isLiked(entry)">❤️</span>
       {{ entry.likes?.length || 0 }}
     </button>-->
-    <button (click)="navigateToComments(entry.activityId, entry.socialFeedEntryId)">
-      View Comments
+    <button (click)="navigateToComments(entry.activityId)">
+      Kommentare anschauen
     </button>
     <div *ngIf=this.userId>
       <app-likes [entryId]=entry.socialFeedEntryId [userId]=this.userId></app-likes>

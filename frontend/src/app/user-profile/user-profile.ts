@@ -384,4 +384,9 @@ export class UserComponent implements OnInit {
       );
     });
   }
+
+  navigateToComments(activityId: number | undefined): void {
+    console.log("ID:" + activityId);
+    window.location.href = `/comments/${activityId}`;
+  }
 }

@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -142,10 +141,10 @@ public class SocialFeedEntryController {
         }
     }
 
-    @PostMapping("/{socialFeedEntryId}/addAComment/{authorId}")
-    public ResponseEntity<Map<String, String>> addAComment(@PathVariable Long socialFeedEntryId, @PathVariable Long authorId, @RequestParam String content) {
+    @PostMapping("/{activityId}/addAComment/{authorId}")
+    public ResponseEntity<Map<String, String>> addAComment(@PathVariable Long activityId, @PathVariable Long authorId, @RequestParam String content) {
         try {
-            this.commentService.addAComment(socialFeedEntryId, authorId, content);
+            this.commentService.addAComment(activityId, authorId, content);
             Map<String, String> response = new HashMap<>();
             response.put("message", "Der Kommentar wurde erfolgreich hinzugefügt.");
             return ResponseEntity.ok(response);

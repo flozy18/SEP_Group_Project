@@ -20,9 +20,9 @@ export class KommentarService {
   }
 
 
-  addCommentbySocialFeedEntry(socialFeedEntryId: number, content: string): Observable<void> {
+  addCommentbySocialFeedEntry(activityId: number, content: string): Observable<void> {
     const authorId = this.currentUserService.getUserId(); // Abrufen der aktuellen Benutzer-ID
-    const url = `${this.apiUrl}/${socialFeedEntryId}/addAComment/${authorId}`;
+    const url = `${this.apiUrl}/${activityId}/addAComment/${authorId}`;
     const params = new HttpParams().set('content', content); // Als Query-Parameter senden
     return this.http.post<void>(url, null, { params });
   }
