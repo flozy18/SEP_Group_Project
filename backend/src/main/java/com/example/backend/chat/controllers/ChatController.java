@@ -37,8 +37,6 @@ public class ChatController {
         return ResponseEntity.ok(message);
     }
 
-
-
     // Neuen Chat erstellen
     @PostMapping
     public ResponseEntity<ChatDto> createChat(@RequestBody ChatRequest chatRequest) {
@@ -65,8 +63,11 @@ public class ChatController {
     // Nachricht bearbeiten
     @PutMapping("/{chatId}/messages/{messageId}")
     public ResponseEntity<Message> editMessage(@PathVariable Long messageId, @RequestBody MessageRequest messageRequest) {
-        Message updatedMessage = chatService.editMessage(messageId, messageRequest);
-        return ResponseEntity.ok(updatedMessage);
+        Message message = chatService.getMessageById(messageId);
+        if (message.isRead()) {
+            throw new RuntimeException("Nachricht wurde bereits gelesen und kann nicht bearbeitet werden.");
+        }
+        return ResponseEntity.ok(chatService.editMessage(messageId, messageRequest));
     }
 
     // Nachricht löschen
@@ -80,7 +81,7 @@ public class ChatController {
     public ResponseEntity<Void> markMessageAsRead( @PathVariable Long chatId,
                                                    @PathVariable Long messageId,
                                                    @RequestParam Long userId) {
-        chatService.markMessageAsRead(messageId, userId);
+        chatService.markMessageAsRead(chatId, messageId, userId);
         return ResponseEntity.noContent().build();
     }
 

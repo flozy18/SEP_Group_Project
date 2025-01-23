@@ -8,6 +8,7 @@ import com.example.backend.chat.entities.Message;
 import com.example.backend.chat.repositories.ChatRepository;
 import com.example.backend.chat.repositories.MessageRepository;
 import com.example.backend.chat.websocket.ChatWebSocketHandler;
+import com.example.backend.chat.websocket.WebSocketMessage;
 import com.example.backend.user.entities.UserAccount;
 import com.example.backend.chat.dtos.ChatDto;
 
@@ -24,7 +25,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class ChatService {
-
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -57,8 +57,6 @@ public class ChatService {
                 .map(chat -> new ChatDto(chat, user)) // Übergibt den aktuellen Benutzer
                 .collect(Collectors.toList());
     }
-
-
 
     @Transactional
     // Methode zum Erstellen eines Chats
@@ -105,13 +103,14 @@ public class ChatService {
 
         // Nachricht in der Datenbank speichern
         Message savedMessage = messageRepository.save(newMessage);
+        System.out.println("Gespeicherte Nachricht ID: " + savedMessage.getId()); // Debug
+
 
         // Nachricht nur an die Teilnehmer des aktuellen Chats senden
         try {
             // Umwandlung von Long in String für den WebSocket
             chatWebSocketHandler.sendMessageToChat(String.valueOf(chatId), new TextMessage(new ObjectMapper().writeValueAsString(savedMessage)));
         } catch (Exception e) {
-            System.err.println("Error sending message via WebSocket: " + e.getMessage());
         }
 
         return savedMessage;
@@ -121,27 +120,51 @@ public class ChatService {
     @Transactional
     // Nachricht bearbeiten
     public Message editMessage(Long messageId, MessageRequest messageRequest) {
-        Message message = messageRepository.findById(messageId).orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
+        Message message = messageRepository.findById(messageId).orElseThrow(() -> new RuntimeException());
         message.setText(messageRequest.getText());
         return messageRepository.save(message);
     }
 
     @Transactional
-    // Nachricht löschen
     public void deleteMessage(Long messageId) {
-        messageRepository.deleteById(messageId);
-    }
-
-    @Transactional
-    public void markMessageAsRead(Long messageId, Long userId) {
         Message message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
 
-        // Nachricht als gelesen markieren
+        messageRepository.deleteById(messageId);
+
+        // Benachrichtigung über WebSocket
+        try {
+            WebSocketMessage deleteNotification = new WebSocketMessage();
+            deleteNotification.setAction("deleteMessage");
+            deleteNotification.setMessageId(String.valueOf(messageId));
+            deleteNotification.setChatId(String.valueOf(message.getChat().getId()));
+
+            chatWebSocketHandler.sendMessageToChat(
+                    String.valueOf(message.getChat().getId()),
+                    new TextMessage(new ObjectMapper().writeValueAsString(deleteNotification))
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    @Transactional
+    public void markMessageAsRead(Long chatId, Long messageId, Long userId) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
+
         if (!message.getReadBy().contains(userId)) {
-            message.getReadBy().add(userId); // Benutzer-ID hinzufügen
-            message.setRead(true); // Allgemeiner gelesen-Status
+            message.getReadBy().add(userId);
+            message.setRead(true);
             messageRepository.save(message);
         }
     }
+
+    @Transactional(readOnly = true)
+    public Message getMessageById(Long messageId) {
+        return messageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
+    }
+
 }
