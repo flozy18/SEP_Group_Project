@@ -55,6 +55,7 @@
           <th (click)="sortTable(7)">Erklommene Höhe (Meter)</th>
           <th (click)="sortTable(8)">Verbrannte Kalorien (kcal)</th>
           <th (click)="sortTable(9)">Likes</th>
+          <th (click)="sortTable(9)">Kommentare</th>
         </tr>
         </thead>
         <tbody>
@@ -68,9 +69,7 @@
           <td>{{ activity.elevation }}</td>
           <td>{{ activity.calories }}</td>
           <td>{{ activity.totalLikes }}</td>
-          <button (click)="navigateToComments(activity.id)">
-            View Comments
-          </button>
+          <td><button (click)="navigateToComments(activity.id)"> View Comments </button></td>
         </tr>
         </tbody>
       </table>
