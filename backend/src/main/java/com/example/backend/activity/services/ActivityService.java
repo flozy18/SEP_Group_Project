@@ -199,16 +199,16 @@ public class ActivityService {
 
     /// Aktivitätsprotokoll methoden
     public YearlyActivityStatsResponse getYearlyStatistics(Long userProfileId, int year) {
-        // Aktivitäten für das gewählte Jahr laden
+        //aktivitäten für den user und das jahr laden
         List<Activity> activities = activityRepository.findActivitiesByUserProfileAndYear(userProfileId, year);
         if (activities == null || activities.isEmpty()) {
             throw new IllegalArgumentException("Es wurden keine Aktivitäten für das Jahr " + year + " gefunden.");
         }
 
-        // Initialisiere die monatlichen Statistiken
+        //die monatlichen statistiken initialisieren, objekt erstllen
         List<MonthlyStatsResponse> monthlyStats = initializeMonthlyStats();
 
-        // Gruppiere und mappe die Aktivitäten nach Monaten
+        //aktivitäten gruppieren nach monaten und mappen
         activities.stream()
                 .collect(Collectors.groupingBy(
                         activity -> activity.getDate().getMonthValue() - 1))
@@ -217,11 +217,11 @@ public class ActivityService {
                 });
 
         return YearlyActivityStatsResponse.builder()
-                //.year(year)
                 .monthlyStats(monthlyStats)
                 .build();
     }
 
+    //monatliche statistiken initialisieren
     private List<MonthlyStatsResponse> initializeMonthlyStats() {
         List<MonthlyStatsResponse> stats = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
@@ -238,33 +238,41 @@ public class ActivityService {
         return stats;
     }
 
+    //monatliche statistiken berechnen pro wert
     private MonthlyStatsResponse calculateMonthlyStatistics(List<Activity> activities) {
+        //gesamtdauer mittels summe der einzeldauern berechnen
         double totalDistance = activities.stream()
                 .mapToDouble(Activity::getTotalDistance)
                 .sum();
 
+        //gesamtdistanz mittels summe der einzeldistanzen berchnen
         long totalDuration = activities.stream()
                 .mapToLong(Activity::getTotalDuration)
                 .sum();
 
+        //durchschnitts speed von allen aktivitäten berechnen
         double averageSpeed = activities.stream()
                 .mapToDouble(Activity::getAvgSpeed)
                 .average()
                 .orElse(0.0);
 
+        //maximalen speed von allen aktivitäten berechnen
         double maxSpeed = activities.stream()
                 .mapToDouble(Activity::getAvgSpeed)
                 .max()
                 .orElse(0.0);
 
+        //gesamtanzahl der kalorien von allen aktivitäten berechnen
         double totalCalories = activities.stream()
                 .mapToDouble(Activity::getCaloriesBurned)
                 .sum();
 
+        //gesamten höhengewinn von allen aktivitäten berechnen
         double totalElevation = activities.stream()
                 .mapToDouble(Activity::getTotalHeightGain)
                 .sum();
 
+        //MonthlyStatsResponse-objekt mit den berechneten statistiken erstellen
         return MonthlyStatsResponse.builder()
                 .activityCount(activities.size())
                 .totalDuration(totalDuration)
