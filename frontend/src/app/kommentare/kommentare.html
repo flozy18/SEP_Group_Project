@@ -8,7 +8,7 @@
         <!-- Main Comment Section -->
         <div class="comments-main">
             <div class="comments">
-                <div *ngFor="let comment of comments" >
+              <div *ngFor="let comment of comments" class="comment">
                     <p>{{ comment.content }}</p>
                     <small>
                         Von: {{ comment.authorName }}
