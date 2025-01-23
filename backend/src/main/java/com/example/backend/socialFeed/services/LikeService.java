@@ -6,6 +6,7 @@ import com.example.backend.socialFeed.repositories.LikeRepository;
 import com.example.backend.socialFeed.repositories.SocialFeedEntryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -63,11 +64,8 @@ public class LikeService {
         }
     }
 
+    @Transactional
     public void removeALike(Long socialFeedEntryId, Long userId) {
-        Like like = likeRepository.findBySocialFeedEntryIdAndUserId(socialFeedEntryId, userId);
-        SocialFeedEntry socialFeedEntry = socialFeedEntryRepository.findByIdWithLikes(socialFeedEntryId);
-//        socialFeedEntry.getLikes().remove(like);
-//        socialFeedEntryRepository.save(socialFeedEntry);
-        likeRepository.delete(like);
+        likeRepository.deleteBySocialFeedEntryIdAndUserId(socialFeedEntryId, userId);
     }
 }

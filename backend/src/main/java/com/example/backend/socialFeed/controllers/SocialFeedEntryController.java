@@ -88,10 +88,10 @@ public class SocialFeedEntryController {
     }
 
     @PostMapping("/{socialFeedEntryId}/addALike/{userId}")
-    public ResponseEntity<String> addALike(@PathVariable Long socialFeedEntryId, @PathVariable Long userId) {
+    public ResponseEntity<Void> addALike(@PathVariable Long socialFeedEntryId, @PathVariable Long userId) {
         try {
             this.likeService.addALike(socialFeedEntryId, userId);
-            return ResponseEntity.ok("Der Like wurde erfolgreich hinzugefügt.");
+            return ResponseEntity.ok().build();
         }
         catch (Exception e) {
             e.printStackTrace();
@@ -100,10 +100,10 @@ public class SocialFeedEntryController {
     }
 
     @DeleteMapping("/{socialFeedEntryId}/removeALike/{userId}")
-    public ResponseEntity<String> removeALike(@PathVariable Long socialFeedEntryId, @PathVariable Long userId) {
+    public ResponseEntity<Void> removeALike(@PathVariable Long socialFeedEntryId, @PathVariable Long userId) {
         try {
             this.likeService.removeALike(socialFeedEntryId, userId);
-            return ResponseEntity.ok("Der Like wurde erfolgreich entfernt.");
+            return ResponseEntity.ok().build();
         }
         catch (Exception e) {
             e.printStackTrace();

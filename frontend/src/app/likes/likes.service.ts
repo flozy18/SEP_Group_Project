@@ -14,11 +14,11 @@ export class LikeService {
     return this.http.get<number[]>(`${this.apiUrl}/${socialFeedEntryId}/likes`);
   }
 
-  addLike(socialFeedEntryId: number, userId: number): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/${socialFeedEntryId}/addALike/${userId}`, {});
+  addLike(socialFeedEntryId: number, userId: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${socialFeedEntryId}/addALike/${userId}`, {});
   }
 
-  removeLike(socialFeedEntryId: number, userId: number): Observable<string> {
-    return this.http.delete<string>(`${this.apiUrl}/${socialFeedEntryId}/removeALike/${userId}`);
+  removeLike(socialFeedEntryId: number, userId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${socialFeedEntryId}/removeALike/${userId}`);
   }
 }

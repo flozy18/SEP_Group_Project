@@ -32,10 +32,8 @@ public class SocialFeedEntryService {
     }
 
     public void createSocialFeedEntry(Long activityId) {
-        Activity activity = activityRepository.findActivityById(activityId);
-
         SocialFeedEntry s = new SocialFeedEntry();
-        s.setActivity(activity);
+        s.setActivityId(activityId);
         s.setComments(new ArrayList<>());
         s.setLikes(new ArrayList<>());
 
@@ -54,23 +52,24 @@ public class SocialFeedEntryService {
         }
         else {
             for (SocialFeedEntry socialFeedEntry : allSocialFeedEntries) {
-                if (socialFeedEntry.getActivity()
-                        .getRegularUser()
+                Activity activity = activityRepository.findById(socialFeedEntry.getActivityId())
+                        .orElseThrow(() ->
+                                new RuntimeException("Eine Aktivität mit der id:" + socialFeedEntry.getActivityId() + " konnte nicht gefunden werden.")
+                        );
+
+                if (activity.getRegularUser()
                         .getId()
                         .equals(userId)) {
                     socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
                 }
                 else {
-                    if (socialFeedEntry.getActivity()
-                            .getVisibility()
+                    if (activity.getVisibility()
                             .equals(ActivityVisibility.PUBLIC)) {
                         socialFeedEntryResponses.add(this.createSocialFeedEntryResponse(socialFeedEntry));
                     }
-                    else if (socialFeedEntry.getActivity()
-                            .getVisibility()
+                    else if (activity.getVisibility()
                             .equals(ActivityVisibility.FRIENDS_ONLY)) {
-                        if (socialFeedEntry.getActivity()
-                                .getRegularUser()
+                        if (activity.getRegularUser()
                                 .getFriends()
                                 .stream()
                                 .anyMatch(x -> x.getId().equals(userId))) {
@@ -87,22 +86,27 @@ public class SocialFeedEntryService {
     private SocialFeedEntryResponse createSocialFeedEntryResponse(SocialFeedEntry socialFeedEntry) {
         SocialFeedEntryResponse s = new SocialFeedEntryResponse();
 
+        Activity activity = activityRepository.findById(socialFeedEntry.getActivityId())
+                .orElseThrow(() ->
+                        new RuntimeException("Eine Aktivität mit der id:" + socialFeedEntry.getActivityId() + " konnte nicht gefunden werden.")
+                );
+
         s.setSocialFeedEntryId(socialFeedEntry.getId());
         s.setLikes(socialFeedEntry.getLikes()
                 .parallelStream()
                 .map(Like::getUserId)
                 .collect(Collectors.toList()));
-        s.setUsername(socialFeedEntry.getActivity().getRegularUser().getUsername());
-        s.setActivityId(socialFeedEntry.getActivity().getId());
-        s.setActivityName(socialFeedEntry.getActivity().getName());
-        s.setActivityType(socialFeedEntry.getActivity().getType());
-        s.setVisibility(socialFeedEntry.getActivity().getVisibility());
-        s.setDate(socialFeedEntry.getActivity().getDate());
-        s.setTotalDuration(socialFeedEntry.getActivity().getTotalDuration());
-        s.setTotalDistance(socialFeedEntry.getActivity().getTotalDistance());
-        s.setTotalHeightGain(socialFeedEntry.getActivity().getTotalHeightGain());
-        s.setAvgSpeed(socialFeedEntry.getActivity().getAvgSpeed());
-        s.setCaloriesBurned(socialFeedEntry.getActivity().getCaloriesBurned());
+        s.setUsername(activity.getRegularUser().getUsername());
+        s.setActivityId(activity.getId());
+        s.setActivityName(activity.getName());
+        s.setActivityType(activity.getType());
+        s.setVisibility(activity.getVisibility());
+        s.setDate(activity.getDate());
+        s.setTotalDuration(activity.getTotalDuration());
+        s.setTotalDistance(activity.getTotalDistance());
+        s.setTotalHeightGain(activity.getTotalHeightGain());
+        s.setAvgSpeed(activity.getAvgSpeed());
+        s.setCaloriesBurned(activity.getCaloriesBurned());
 
         return s;
     }
