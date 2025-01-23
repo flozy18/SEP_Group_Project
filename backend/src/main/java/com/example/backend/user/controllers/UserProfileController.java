@@ -1,6 +1,5 @@
 package com.example.backend.user.controllers;
 
-import com.example.backend.activity.dto.ActivityResponse;
 import com.example.backend.activity.dto.ActivityStatsResponse;
 import com.example.backend.user.dto.LeaderboardResponse;
 import com.example.backend.user.dto.UserProfileResponse;
@@ -28,6 +27,17 @@ public class UserProfileController {
     public ResponseEntity<UserProfileResponse> getUserProfileById(@PathVariable Long userId) {
         try {
             UserProfileResponse userProfileResponse = userProfileService.getUserProfileByUserId(userId);
+            return ResponseEntity.ok(userProfileResponse);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @GetMapping("/profile/{userId}/currentUser/{currentUserId}")
+    public ResponseEntity<UserProfileResponse> getUserDetailsForCurrentUser(@PathVariable Long userId, @PathVariable Long currentUserId) {
+        try {
+            UserProfileResponse userProfileResponse = userProfileService.getUserDetailsForCurrentUser(userId, currentUserId);
             return ResponseEntity.ok(userProfileResponse);
         } catch (Exception e) {
             e.printStackTrace();

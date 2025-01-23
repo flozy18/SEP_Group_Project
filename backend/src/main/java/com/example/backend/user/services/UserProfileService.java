@@ -5,12 +5,15 @@ import com.example.backend.activity.dto.ActivitySummaryResponse;
 import com.example.backend.activity.entities.Activity;
 import com.example.backend.activity.entities.ActivitySummary;
 import com.example.backend.activity.entities.enums.ActivityType;
+import com.example.backend.activity.entities.enums.ActivityVisibility;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.activity.services.ActivitySummaryService;
 import com.example.backend.socialFeed.repositories.LikeRepository;
 import com.example.backend.user.dto.*;
+import com.example.backend.user.entities.UserAccount;
 import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.entities.enums.Role;
+import com.example.backend.user.repositories.UserAccountRepository;
 import com.example.backend.user.repositories.UserProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,13 +31,15 @@ public class UserProfileService {
     private final ActivitySummaryService activitySummaryService;
     private final ActivityRepository activityRepository;
     private final LikeRepository likeRepository;
+    private final UserAccountRepository userAccountRepository;
 
     @Autowired
-    public UserProfileService(UserProfileRepository userProfileRepository, ActivitySummaryService activitySummaryService, ActivityRepository activityRepository, LikeRepository likeRepository) {
+    public UserProfileService(UserProfileRepository userProfileRepository, ActivitySummaryService activitySummaryService, ActivityRepository activityRepository, LikeRepository likeRepository, UserAccountRepository userAccountRepository) {
         this.userProfileRepository = userProfileRepository;
         this.activitySummaryService = activitySummaryService;
         this.activityRepository = activityRepository;
         this.likeRepository = likeRepository;
+        this.userAccountRepository = userAccountRepository;
     }
 
     @Transactional
@@ -64,6 +69,30 @@ public class UserProfileService {
                 .activityStatisticsResponse(mapToActivityStatisticsResponse(activities))
                 .achievementsResponse(calculateAchievements(userProfile.getUserAccount().getId()))
                 .build();
+    }
+
+    @Transactional
+    public UserProfileResponse getUserDetailsForCurrentUser(Long userId, Long currentUserId) {
+        UserProfileResponse userProfileResponse = getUserProfileByUserId(userId);
+        UserAccount userAccount = userAccountRepository.findUserAccountById(currentUserId);
+
+        if (!userAccount.getRole().equals(Role.ADMIN) && !userId.equals(currentUserId)) {
+            userProfileResponse.setActivityStatisticsResponse(
+                    userProfileResponse.getActivityStatisticsResponse().stream()
+                            .filter(activityStatsResponse -> {
+                                if (activityStatsResponse.getActivityVisibility().equals(ActivityVisibility.PRIVATE)) {
+                                    return false;
+                                } else if (activityStatsResponse.getActivityVisibility().equals(ActivityVisibility.PUBLIC)) {
+                                    return true;
+                                } else {
+                                    return userAccount.getFriends().stream()
+                                            .anyMatch(friend -> friend.getId().equals(userId));
+                                }
+                            }).collect(Collectors.toList())
+            );
+        }
+
+        return userProfileResponse;
     }
 
     //WICHTIG so wie es programmiert ist, muss das UserProfile IMMER über die ID aufgerufen werden

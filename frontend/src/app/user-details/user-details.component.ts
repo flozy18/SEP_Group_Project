@@ -177,7 +177,7 @@ export class UserDetailsComponent implements OnInit {
   }
 
   getUser(id: number): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`);
+    return this.http.get<User>(`${this.apiUrl}/${id}/currentUser/${this.currentUserId}`);
   }
 
   loadProfilePicture(): void {
