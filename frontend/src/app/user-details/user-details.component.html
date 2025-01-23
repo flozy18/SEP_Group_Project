@@ -54,6 +54,7 @@
           <th (click)="sortTable(6)">Durchschnittsgeschwindigkeit (km/h)</th>
           <th (click)="sortTable(7)">Erklommene Höhe (Meter)</th>
           <th (click)="sortTable(8)">Verbrannte Kalorien (kcal)</th>
+          <th (click)="sortTable(9)">Kommentare</th>
         </tr>
         </thead>
         <tbody>
@@ -66,9 +67,7 @@
           <td>{{ activity.averageSpeed }}</td>
           <td>{{ activity.elevation }}</td>
           <td>{{ activity.calories }}</td>
-          <button (click)="navigateToComments(activity.id)">
-            View Comments
-          </button>
+          <td><button (click)="navigateToComments(activity.id)"> View Comments </button></td>
         </tr>
         </tbody>
       </table>
