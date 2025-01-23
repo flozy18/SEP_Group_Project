@@ -8,6 +8,7 @@ import com.example.backend.activity.repositories.GpxPointRepository;
 import com.example.backend.gpxPoint.dtos.GpxPointPhotoResponse;
 import com.example.backend.gpxPoint.entities.GpxPointPhoto;
 import com.example.backend.gpxPoint.repositories.GpxPointPhotoRepository;
+import com.example.backend.socialFeed.repositories.LikeRepository;
 import com.example.backend.socialFeed.services.SocialFeedEntryService;
 import com.example.backend.user.entities.RegularUser;
 import com.example.backend.user.entities.UserAccount;
@@ -33,15 +34,17 @@ public class ActivityService {
     private final GpxPointRepository gpxPointRepository;
     private final GpxPointPhotoRepository gpxPointPhotoRepository;
     private final SocialFeedEntryService socialFeedEntryService;
+    private final LikeRepository likeRepository;
 
     @Autowired
-    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, GpxPointRepository gpxPointRepository, GpxPointPhotoRepository gpxPointPhotoRepository, SocialFeedEntryService socialFeedEntryService) {
+    public ActivityService(ActivityRepository ActivityRepository, UserAccountRepository UserAccountRepository, UserProfileRepository UserProfileRepository, GpxPointRepository gpxPointRepository, GpxPointPhotoRepository gpxPointPhotoRepository, SocialFeedEntryService socialFeedEntryService, LikeRepository likeRepository) {
         this.activityRepository = ActivityRepository;
         this.userAccountRepository = UserAccountRepository;
         this.userProfileRepository = UserProfileRepository;
         this.gpxPointRepository = gpxPointRepository;
         this.gpxPointPhotoRepository = gpxPointPhotoRepository;
         this.socialFeedEntryService = socialFeedEntryService;
+        this.likeRepository = likeRepository;
     }
 
     //Lydie: Anpassung
@@ -99,6 +102,9 @@ public class ActivityService {
                         .elevation(gpxPoint.getElevation())
                         .build())
                 .collect(Collectors.toList());
+
+        int totalLikes = likeRepository.findByActivityId(activityId).size();
+
         return ActivityElevationResponse.builder()
                 .activityName(activity.getName())
                 .activityType(activity.getType())
@@ -108,6 +114,7 @@ public class ActivityService {
                 .totalHeightGain(activity.getTotalHeightGain())
                 .caloriesBurned(activity.getCaloriesBurned())
                 .elevationPoints(elevations)
+                .totalLikes(totalLikes)
                 .build();
     }
 
@@ -157,6 +164,8 @@ public class ActivityService {
                     .collect(Collectors.toList());
         }
 
+        int totalLikes = likeRepository.findByActivityId(activityId).size();
+
         //mappe aktiviätsstatistiken in activityMapresponse
         return ActivityMapResponse.builder()
                 .activityName(activity.getName())
@@ -168,6 +177,7 @@ public class ActivityService {
                 .caloriesBurned(activity.getCaloriesBurned())
                 .coordinates(coords)
                 .photos(photos)
+                .totalLikes(totalLikes)
                 .build();
     }
 

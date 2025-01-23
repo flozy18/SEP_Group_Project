@@ -7,6 +7,7 @@ import lombok.Data;
 public class LeaderboardResponse {
 
     private String username;
+    private int totalLikes;
 
     //zusammenfassung der aktivitäten wie in activitySummary
     private int totalActivities;

@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 export interface LeaderboardResponse {
   username: string;
+  totalLikes: number;
   totalActivities: number;
   totalDuration: number;
   totalDistance: number;

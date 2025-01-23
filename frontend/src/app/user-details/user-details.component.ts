@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CurrentUserService } from "../current-user-service/current-user.service";
 import { ActivatedRoute, Router } from "@angular/router";
-import {Activity, ActivityType, ActivityVisibility, User} from "./user-details";
+import { Activity, ActivityType, ActivityVisibility, User } from "./user-details";
 
 @Component({
   selector: 'app-user-details',
@@ -28,6 +28,7 @@ export class UserDetailsComponent implements OnInit {
     'averageSpeed',
     'elevation',
     'calories',
+    'totalLikes'
   ];
 
   user: User = {
@@ -142,7 +143,8 @@ export class UserDetailsComponent implements OnInit {
       distance: activity.totalDistance || 0,
       averageSpeed: activity.avgSpeed || 0,
       elevation: activity.totalHeightGain || 0,
-      calories: activity.caloriesBurned || 0
+      calories: activity.caloriesBurned || 0,
+      totalLikes: activity.totalLikes || 0
     }));
   }
 

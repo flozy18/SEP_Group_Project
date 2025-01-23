@@ -83,7 +83,7 @@
         <td>{{ activity.averageSpeed }}</td>
         <td>{{ activity.elevation }}</td>
         <td>{{ activity.calories }}</td>
-        <td>{{ activity.likes || 0 }}</td> <!-- Anzahl der Likes anzeigen -->
+        <td>{{ activity.totalLikes }}</td> <!-- Anzahl der Likes anzeigen -->
 
         <td *ngIf="activity.id">
           <button class="activity-map" (click)="showMap(activity.id)"> Aktivitätskarte anzeigen </button>

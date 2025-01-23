@@ -84,7 +84,8 @@ export class MapViewerComponent implements OnInit {
           avgSpeed: data.avgSpeed,
           caloriesBurned: data.caloriesBurned,
           coordinates: data.coordinates,
-          photos: data.photos
+          photos: data.photos,
+          totalLikes: data.totalLikes
         };
       });
   }
@@ -141,6 +142,7 @@ export class MapViewerComponent implements OnInit {
           <p><strong>Durchschnittsgeschwindigkeit:</strong> ${this.activityMapData.avgSpeed}</p>
           <p><strong>Höhenmeter:</strong> ${this.activityMapData.totalHeightGain}</p>
           <p><strong>Verbrannte Kalorien:</strong> ${this.activityMapData.caloriesBurned}</p>
+          <p><strong>Likes:</strong> ${this.activityMapData.totalLikes}</p>
         </div>`;
 
     polyline.bindPopup(activityDetails);

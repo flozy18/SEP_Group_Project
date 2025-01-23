@@ -23,4 +23,5 @@ public class ActivityMapResponse {
     private double totalHeightGain;
     private double avgSpeed;
     private double caloriesBurned;
+    private int totalLikes;
 }

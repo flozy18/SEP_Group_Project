@@ -9,6 +9,7 @@ export interface ActivityElevationResponse {
   avgSpeed: number;
   caloriesBurned: number;
   elevationPoints: ElevationPointResponse[];
+  totalLikes: number;
 }
 
 export interface ElevationPointResponse {

@@ -19,4 +19,5 @@ public class ActivityElevationResponse {
     private double totalHeightGain;
     private double avgSpeed;
     private double caloriesBurned;
+    private int totalLikes;
 }

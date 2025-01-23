@@ -109,7 +109,8 @@ export class DiagrammComponentComponent implements OnInit {
       <strong>Gesamtdistanz:</strong> ${activity.totalDistance}<br>
       <strong>Durchschnittsgeschwindigkeit:</strong> ${activity.avgSpeed}<br>
       <strong>Erklommene Höhe:</strong> ${activity.totalHeightGain}<br>
-      <strong>Verbrannte Kalorien:</strong> ${activity.caloriesBurned}
+      <strong>Verbrannte Kalorien:</strong> ${activity.caloriesBurned}<br>
+      <strong>Likes:</strong> ${activity.totalLikes}
     `;
     document.getElementById('popup-details')!.innerHTML = content;
     document.getElementById('popup')!.style.display = 'block';

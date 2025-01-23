@@ -48,6 +48,7 @@ export interface Activity {
   averageSpeed: number | undefined; // in km/h
   elevation: number | undefined; // in Metern
   calories: number | undefined; // in kcal
+  totalLikes: number | undefined;
 }
 
 export interface UserProfileResponse {

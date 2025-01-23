@@ -7,6 +7,7 @@ import com.example.backend.activity.entities.ActivitySummary;
 import com.example.backend.activity.entities.enums.ActivityType;
 import com.example.backend.activity.repositories.ActivityRepository;
 import com.example.backend.activity.services.ActivitySummaryService;
+import com.example.backend.socialFeed.repositories.LikeRepository;
 import com.example.backend.user.dto.*;
 import com.example.backend.user.entities.UserProfile;
 import com.example.backend.user.entities.enums.Role;
@@ -26,12 +27,14 @@ public class UserProfileService {
     private final UserProfileRepository userProfileRepository;
     private final ActivitySummaryService activitySummaryService;
     private final ActivityRepository activityRepository;
+    private final LikeRepository likeRepository;
 
     @Autowired
-    public UserProfileService(UserProfileRepository userProfileRepository, ActivitySummaryService activitySummaryService, ActivityRepository activityRepository) {
+    public UserProfileService(UserProfileRepository userProfileRepository, ActivitySummaryService activitySummaryService, ActivityRepository activityRepository, LikeRepository likeRepository) {
         this.userProfileRepository = userProfileRepository;
         this.activitySummaryService = activitySummaryService;
         this.activityRepository = activityRepository;
+        this.likeRepository = likeRepository;
     }
 
     @Transactional
@@ -137,18 +140,24 @@ public class UserProfileService {
         // Hole alle Aktivitäten für den User
         // Mapping zu DTOs
         return activities.stream()
-                .map(activity -> ActivityStatsResponse.builder()
-                        .id(activity.getId())
-                        .activityName(activity.getName())
-                        .activityType(activity.getType())
-                        .activityVisibility(activity.getVisibility())
-                        .activityDate(activity.getDate())
-                        .totalDuration(activity.getTotalDuration())
-                        .totalDistance(activity.getTotalDistance())
-                        .totalHeightGain(activity.getTotalHeightGain())
-                        .avgSpeed(activity.getAvgSpeed())
-                        .caloriesBurned(activity.getCaloriesBurned())
-                        .build())
+                .map(activity -> {
+                    int totalLikes = likeRepository.findByActivityId(activity.getId()).size();
+
+                    return ActivityStatsResponse.builder()
+                            .id(activity.getId())
+                            .activityName(activity.getName())
+                            .activityType(activity.getType())
+                            .activityVisibility(activity.getVisibility())
+                            .activityDate(activity.getDate())
+                            .totalDuration(activity.getTotalDuration())
+                            .totalDistance(activity.getTotalDistance())
+                            .totalHeightGain(activity.getTotalHeightGain())
+                            .avgSpeed(activity.getAvgSpeed())
+                            .caloriesBurned(activity.getCaloriesBurned())
+                            .totalLikes(totalLikes)
+                            .build();
+
+                })
                 .collect(Collectors.toList());
     }
 
@@ -201,6 +210,8 @@ public class UserProfileService {
             userProfiles.forEach(u -> {
                 LeaderboardResponse response = new LeaderboardResponse();
             response.setUsername(u.getUsername());
+            int totalLikes = likeRepository.findByUserId(u.getId()).size();
+            response.setTotalLikes(totalLikes);
             response.setTotalActivities(u.getActivitySummary().getTotalActivities());
             response.setTotalDuration(u.getActivitySummary().getTotalDuration()/60);
             response.setTotalDistance(u.getActivitySummary().getTotalDistance()/1000);
