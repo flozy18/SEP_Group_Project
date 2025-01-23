@@ -60,6 +60,11 @@ export class UserDetailsComponent implements OnInit {
     this.getUserIdFromRoute();
   }
 
+  navigateToComments(activityId: number | undefined): void {
+    console.log("ID:" + activityId);
+    window.location.href = `/activity/${activityId}/comments`;
+  }
+
   private getUserIdFromRoute(): void {
     this.activatedRoute.params.subscribe((params) => {
       this.userId = +params['userId'];

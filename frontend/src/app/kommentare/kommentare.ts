@@ -57,14 +57,13 @@ export class KommentareComponent implements OnInit {
   }
 
   canDeleteComment(comment: any): boolean {
-    const isAuthor = comment.authorId === this.currentUserService.getUserId() ?? -1; // Default-Wert -1
+    const isAuthor = comment.authorId === this.currentUserService.getUserId(); // Default-Wert -1
     const isAdmin = this.currentUserService.isUserAdmin() ?? false; // Default-Wert false
     const isActive = comment.commentStatus === 'ACTIVE'; // Optionalprüfung
 
     // Sicherstellen, dass alle Werte boolean sind
     return Boolean((isAuthor || isAdmin) && isActive);
   }
-
 
 
   deleteComment(commentId: number): void {
