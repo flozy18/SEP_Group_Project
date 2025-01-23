@@ -1,0 +1,35 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background-color: #f4f4f4;
+}
+
+h1 {
+  text-align: center;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+select {
+  padding: 10px;
+  font-size: 16px;
+  margin-top: 20px;
+}
+
+
+.chart-container {
+  width: 300px; /* Feste Breite für jedes Diagramm */
+  height: 200px; /* Feste Höhe für jedes Diagramm */
+  margin: 10px; /* Abstand zwischen den Diagrammen */
+  display: inline-block; /* Nebeneinander anordnen */
+}
+
+canvas {
+  width: 100% !important; /* Passt das Canvas an den Container an */
+  height: 100% !important; /* Passt das Canvas an den Container an */
+}

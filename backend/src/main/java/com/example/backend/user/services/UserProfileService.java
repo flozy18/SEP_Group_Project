@@ -263,7 +263,7 @@ public class UserProfileService {
 
     /// AB HIER ACHIEVEMENTS
 
-    // Hauptmethode zum Abrufen der Achievements
+    //Abrufen bzw- berechnen der Achievements
     private List<AchievementsResponse> calculateAchievements(Long userId) {
         List<AchievementsResponse> achievements = new ArrayList<>();
 
@@ -276,22 +276,24 @@ public class UserProfileService {
         return achievements;
     }
 
+    //wandern-achievements zur AchievementsResponse hinzufügen
     private void addWalkingAchievements(Long userId, List<AchievementsResponse> achievements) {
         List<Activity> walkingActivities = activityRepository.findActivitiesByUserIdAndType(userId, ActivityType.WALKING);
         Double totalWalkingDistance = activityRepository.getTotalDistanceByUserIdAndType(userId, ActivityType.WALKING);
 
-        // Single Activity Achievements
+        //einzelne aktivitäts-achievements für 2, bzw- 5 km prüfen
         boolean achieved2km = walkingActivities.stream()
                 .anyMatch(a -> a.getTotalDistance() >= 2000); // 2km in Metern
         boolean achieved5km = walkingActivities.stream()
                 .anyMatch(a -> a.getTotalDistance() >= 5000);
 
+        //und zur liste hinzufügen
         achievements.add(new AchievementsResponse(
                 ActivityType.WALKING, "SINGLE", 2.0, achieved2km));
         achievements.add(new AchievementsResponse(
                 ActivityType.WALKING, "SINGLE", 5.0, achieved5km));
 
-        // Total Distance Achievement
+        //gesamtdistanz achievement für 100 km prüfen und zur liste hinzufügen
         boolean achieved100kmTotal = totalWalkingDistance != null && totalWalkingDistance >= 100000;
         achievements.add(new AchievementsResponse(
                 ActivityType.WALKING, "TOTAL", 100.0, achieved100kmTotal));

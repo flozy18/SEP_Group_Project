@@ -22,6 +22,7 @@ import { DiagrammComponentComponent } from "./diagramm-component/diagramm-compon
 import { SocialFeedComponent } from "./SocialFeed/SocialFeed";
 import { CommonModule } from '@angular/common';  // CommonModule importieren
 
+import { ActivityLogComponent } from "./grafischesAktivitätsprotokoll/grafischesAktivitätsprotokoll";
 
 @NgModule({
   declarations: [
@@ -42,6 +43,7 @@ import { CommonModule } from '@angular/common';  // CommonModule importieren
     ChatModule,
     SocialFeedComponent,
     CommonModule,
+    ActivityLogComponent
   ],
   providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService, ChatService],
   exports: [
