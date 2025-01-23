@@ -93,8 +93,8 @@ export class SocialFeedComponent implements OnInit {
     }
   }*/
 
-  navigateToComments(activityId: number): void {
-    window.location.href = `/comments/${activityId}`;
+  navigateToComments(activityId: number, socialFeedEntryId:number): void {
+    window.location.href = `/comments/${activityId}/${socialFeedEntryId}`;
   }
 
   getVisibilityClass(visibility: ActivityVisibility): string {

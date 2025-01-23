@@ -61,6 +61,11 @@ export class UserDetailsComponent implements OnInit {
     this.getUserIdFromRoute();
   }
 
+  navigateToComments(activityId: number | undefined): void {
+    console.log("ID:" + activityId);
+    window.location.href = `/activity/${activityId}/comments`;
+  }
+
   private getUserIdFromRoute(): void {
     this.activatedRoute.params.subscribe((params) => {
       this.userId = +params['userId'];
@@ -134,7 +139,7 @@ export class UserDetailsComponent implements OnInit {
 // Funktion zum Mappen der Aktivitäten
   private mapActivities(activities: any[]): Activity[] {
     return activities.map(activity => ({
-      id: undefined,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
+      id: activity.id,  // Da keine ID in den Daten enthalten ist, können wir es als undefined setzen oder eine generieren.
       name: activity.activityName || '',
       visibility: activity.activityVisibility as keyof typeof ActivityVisibility,
       type: activity.activityType as keyof typeof ActivityType, // Hier wird der Typ auf den Enumwert von ActivityType begrenzt

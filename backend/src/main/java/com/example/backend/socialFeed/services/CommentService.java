@@ -52,6 +52,8 @@ public class CommentService {
         return commentResponses;
     }
 
+    //Lydie: hab bisschen angepasst damit es mit Frontend passt
+
     public List<CommentResponse> getCommentsByActivityId(Long activityId) {
         SocialFeedEntry socialFeedEntry = socialFeedEntryRepository.findByActivityId(activityId);
 
@@ -64,6 +66,13 @@ public class CommentService {
             c.setContent(comment.getContent());
             c.setAuthorId(comment.getAuthorId());
             c.setCommentStatus(comment.getCommentStatus());
+           // c.setAuthorName(comment.getAuthorName());
+
+
+            // authorName korrekt setzen
+            UserAccount userAccount = userAccountRepository.findById(comment.getAuthorId())
+                    .orElseThrow(() -> new RuntimeException("Benutzer nicht gefunden"));
+            c.setAuthorName(userAccount.getUsername());
 
             commentResponses.add(c);
         }
@@ -94,16 +103,16 @@ public class CommentService {
                         new RuntimeException("Ein Kommentar mit der id:" + commentId + " konnte nicht gefunden werden.")
                 );
 
-        if(comment.getAuthorId().equals(removerId)) {
+        if (comment.getAuthorId().equals(removerId)) {
             comment.setCommentStatus(CommentStatus.REMOVED_BY_AUTHOR);
             commentRepository.save(comment);
-        }
-        else {
+        } else {
             UserAccount userAccount = userAccountRepository.findUserAccountById(removerId);
-            if(userAccount.getRole().equals(Role.ADMIN)) {
+            if (userAccount.getRole().equals(Role.ADMIN)) {
                 comment.setCommentStatus(CommentStatus.REMOVED_BY_ADMIN);
                 commentRepository.save(comment);
             }
         }
     }
+
 }

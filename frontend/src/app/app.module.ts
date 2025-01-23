@@ -20,8 +20,10 @@ import { LeaderboardComponent } from "./leaderboard-component/leaderboard-compon
 import { LeaderboardService } from "./leaderboard-component/LeaderboardService";
 import { DiagrammComponentComponent } from "./diagramm-component/diagramm-component.component";
 import { SocialFeedComponent } from "./SocialFeed/SocialFeed";
-import { CommonModule } from '@angular/common';  // CommonModule importieren
-
+import { CommonModule } from '@angular/common';
+import {KommentareModule} from "./kommentare/kommentare.module";
+import {KommentarService} from "./kommentare/kommentare.service";
+import {KommentareComponent} from "./kommentare/kommentare";  // CommonModule importieren
 import { ActivityLogComponent } from "./grafischesAktivitätsprotokoll/grafischesAktivitätsprotokoll";
 
 @NgModule({
@@ -43,9 +45,10 @@ import { ActivityLogComponent } from "./grafischesAktivitätsprotokoll/grafische
     ChatModule,
     SocialFeedComponent,
     CommonModule,
-    ActivityLogComponent
+    ActivityLogComponent,
+    KommentareModule
   ],
-  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService, ChatService],
+  providers: [BenutzerService, AktivitaetService, LoginService, ZweifaktorService, CurrentUserService, LeaderboardService, ChatService, KommentarService],
   exports: [
   ],
   bootstrap: []

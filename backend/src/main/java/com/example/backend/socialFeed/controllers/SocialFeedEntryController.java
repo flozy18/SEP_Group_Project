@@ -17,7 +17,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/socialFeed")
@@ -141,26 +143,32 @@ public class SocialFeedEntryController {
     }
 
     @PostMapping("/{socialFeedEntryId}/addAComment/{authorId}")
-    public ResponseEntity<String> addAComment(@PathVariable Long socialFeedEntryId, @PathVariable Long authorId, @RequestParam String content) {
+    public ResponseEntity<Map<String, String>> addAComment(@PathVariable Long socialFeedEntryId, @PathVariable Long authorId, @RequestParam String content) {
         try {
             this.commentService.addAComment(socialFeedEntryId, authorId, content);
-            return ResponseEntity.ok("Der Kommentar wurde erfolgreich hinzugefügt.");
-        }
-        catch (Exception e) {
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Der Kommentar wurde erfolgreich hinzugefügt.");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.badRequest().build();
         }
     }
 
-    @PutMapping("/removeAComment/{commentId}/{removerId}")
-    public ResponseEntity<String> removeAComment(@PathVariable Long commentId, @PathVariable Long removerId) {
+//Lydie: hab bisschen angepasst damit es mit Frontend passt
+    @DeleteMapping("/removeAComment/{commentId}/{removerId}")
+    public ResponseEntity<Map<String, String>> removeAComment(@PathVariable Long commentId, @PathVariable Long removerId) {
         try {
-            this.commentService.removeAComment(commentId, removerId);
-            return ResponseEntity.ok("Der Kommentar wurde erfolgreich gelöscht.");
-        }
-        catch (Exception e) {
+            commentService.removeAComment(commentId, removerId);
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Der Kommentar wurde erfolgreich gelöscht.");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.badRequest().build();
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Fehler beim Löschen des Kommentars.");
+            return ResponseEntity.badRequest().body(errorResponse);
         }
     }
+
 }
