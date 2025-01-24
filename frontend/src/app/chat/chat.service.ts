@@ -115,10 +115,6 @@ export class ChatService {
     );
   }
 
-  // Nachrichtenstrom bereitstellen
-  getMessagesStream(): Observable<Message> {
-    return this.messageStream.asObservable();
-  }
 
   // Abrufen der Nachrichten für einen bestimmten Chat
   getChatMessages(chatId: string): Observable<Message[]> {

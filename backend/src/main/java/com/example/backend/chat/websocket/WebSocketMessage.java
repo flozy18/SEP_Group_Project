@@ -21,8 +21,8 @@ public class WebSocketMessage {
     @JsonProperty("chatId")
     private String chatId;
 
-    @JsonProperty("senderId")
-    private String senderId;
+    @JsonProperty("sender")
+    private String sender;
 
     @JsonProperty("messageId")
     private String messageId;

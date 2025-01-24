@@ -11,8 +11,9 @@ interface Message {
   sender: number;
   chatId: string;
   read: boolean;
-  readBy: number[]; // IDs der Benutzer, die die Nachricht gelesen haben
+  readBy: number[];
 }
+
 
 interface Chat {
   id: string;
@@ -49,55 +50,84 @@ export class ChatComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.userId = <number>this.currentUserService.getUserId();
 
-    this.userId = <number> this.currentUserService.getUserId();
+    if (this.userId) {
+      this.loadFriendList();
+      this.loadChats();
 
-    if(this.userId) {
+      // Starte das Polling für neue Chats
+      this.startPollingForChats();
 
-      this.loadChats(); // Lädt die Liste der verfügbaren Chats
-      this.loadFriendList(); // Lädt die Freundesliste
-
-      // Abonniert den WebSocket für eingehende Nachrichten
-      this.webSocketService.getMessage().subscribe((msg) => {
-        console.log('Message received via WebSocket', msg);
-
-        // Prüfen, ob die empfangene Nachricht das richtige Format hat
-        if (msg.action === 'newMessage') {
-          console.log(`Nachricht empfangen für Chat-ID: ${msg.chatId}`);
-
-          // Prüfen, ob die Nachricht für den aktuell ausgewählten Chat ist
-          if (String(msg.chatId) === String(this.currentChatId)) {
-            this.messages.push({
-              id: msg.messageId,
-              text: msg.text,
-              sender: msg.senderId,
-              chatId: msg.chatId,
-              read: false,
-              readBy: []
-            });
-
-            // Direkt als gelesen markieren
-            this.markMessageAsRead(msg.messageId);
-
-          } else {
-            console.log('Neue Nachricht in einem anderen Chat:', msg.chatId);
+      if (this.currentChatId) {
+        this.chatService.getChatMessages(this.currentChatId).subscribe(
+          (messages) => {
+            this.messages = messages;
+          },
+          (error) => {
+            console.error('Fehler beim Laden der Nachrichten:', error);
           }
-        }
-      });
+        );
+      }
 
-      // Abonniere den Nachrichtenstrom aus dem ChatService
-      this.chatService.getMessagesStream().subscribe((newMessage: Message) => {
-        console.log('Neue Nachricht aus dem Nachrichtenstrom:', newMessage);
+    }
+  }
 
-        const chat = this.chats.find((c)=> c.id === newMessage.chatId)
 
-        if(chat){
-          // Aktualisiere die Nachrichtenliste des aktiven Chats
-          if (newMessage.chatId === this.currentChatId) {
-            this.messages.push(newMessage);
-          }
-        }
-      });
+  ngOnDestroy(): void {
+    this.stopPolling(); // Polling stoppen, wenn die Komponente zerstört wird
+  }
+
+  private pollingInterval: any; // Variable für den Intervall
+
+
+  startPolling(): void {
+    this.stopPolling(); // Vorheriges Polling stoppen (falls aktiv)
+    this.pollingInterval = setInterval(() => {
+      this.loadMessages();
+    }, 1000);
+  }
+
+  stopPolling(): void {
+    if (this.pollingInterval) {
+      clearInterval(this.pollingInterval);
+      this.pollingInterval = null;
+    }
+  }
+
+  private pollingChatsInterval: any; // Variable für den Chat-Polling-Intervall
+
+  startPollingForChats(): void {
+    this.stopPollingForChats(); // Stelle sicher, dass kein doppeltes Polling läuft
+    this.pollingChatsInterval = setInterval(() => {
+      this.loadChats(); // Lade alle Chats und prüfe auf neue
+    }, 3000);
+  }
+
+  stopPollingForChats(): void {
+    if (this.pollingChatsInterval) {
+      clearInterval(this.pollingChatsInterval);
+      this.pollingChatsInterval = null;
+    }
+  }
+
+
+
+  loadMessages(): void {
+    if (this.currentChatId) {
+      this.chatService.getChatMessages(this.currentChatId).subscribe(
+        (messages) => {
+          this.messages = messages;
+
+          // Nur empfangene Nachrichten als gelesen markieren
+          this.messages.forEach((message) => {
+            if (!message.read && message.sender !== this.userId) {
+              this.markMessageAsRead(message.id);
+            }
+          });
+        },
+        (error) => console.error('Fehler beim Laden der Nachrichten:', error)
+      );
     }
   }
 
@@ -109,65 +139,53 @@ export class ChatComponent implements OnInit {
         this.filteredChats = chats;
 
         if (this.chats.length > 0) {
-          this.selectChat(this.chats[0].id); // Erster Chat wird ausgewählt
+          // Prüfen, ob ein aktueller Chat geöffnet ist
+          if (this.currentChatId) {
+            const chatExists = this.chats.some(chat => chat.id === this.currentChatId);
+            if (chatExists) {
+            } else {
+              this.selectChat(this.chats[0].id);
+            }
+          } else {
+            this.selectChat(this.chats[0].id);
+          }
         } else {
-          console.log('Keine Chats vorhanden.'); // Fallback für leere Chat-Liste
+          console.log('Keine Chats vorhanden.');
         }
       },
       (error) => {
         console.error('Fehler beim Laden der Chats:', error);
       }
     );
+
+    this.loadFriendList();
   }
+
 
   selectChat(chatId: string): void {
     this.currentChatId = chatId;
 
     // WebSocket über den aktiven Chat informieren
     this.webSocketService.sendMessage(
-        ({ action: 'subscribe', chatId: this.currentChatId })
+      ({ action: 'subscribe', chatId: this.currentChatId })
     );
 
-    // Lade Nachrichten
+    // Lade Nachrichten und markiere sie als gelesen
     this.chatService.getChatMessages(chatId).subscribe(
-        (messages) => {
-          this.messages = messages;  // Alle Nachrichten des ausgewählten Chats
-
-          // Markiere nur empfangene Nachrichten (nicht gesendet) als gelesen
-          this.messages.forEach((message) => {
-            if (!message.read && message.sender !== this.userId) {
-              this.markMessageAsRead(message.id);  // Markiere die Nachricht als gelesen
-            }
-          });
-
-          // Setze aktuellen Chat-Partner
-          const selectedChat = this.filteredChats.find(chat => chat.id === chatId);
-          if (selectedChat) {
-            this.setCurrentChatPartner(selectedChat);  // Bestimme den Partner für den ausgewählten Chat
-          }
-        },
-        (error) => {
-          console.error('Fehler beim Laden der Nachrichten:', error);
-        }
+      (messages) => {
+        this.messages = messages;
+      },
+      (error) => {
+        console.error('Fehler beim Laden der Nachrichten:', error);
+      }
     );
+    // Starte das Polling für den neuen Chat
+    this.startPolling()
 
   }
 
   // Variable für den aktuellen Gesprächspartner
   currentChatPartner: string = '';
-
-  // Methode zum Bestimmen des Chat-Partners
-  setCurrentChatPartner(chat: Chat): void {
-    if (chat.type === 'single' && chat.participants.length === 2) {
-      // Einzelchat: Den Namen des anderen Teilnehmers anzeigen
-      const friendId = chat.participants.find((p) => p !== this.userId.toString());
-      const friend = this.friends.find((f) => f.id.toString() === friendId);
-      this.currentChatPartner = friend ? `Chat mit ${friend.username}` : 'Unbekannter Nutzer';
-    } else if (chat.type === 'group') {
-      // Gruppenchat: Namen der Teilnehmer als Chatnamen
-      this.currentChatPartner = chat.name;
-    }
-  }
 
 
   loadFriendList(): void {
@@ -211,13 +229,14 @@ export class ChatComponent implements OnInit {
         this.filteredChats = this.chats;
         this.showSingleChatPopup = false; // Modal schließen
 
-        console.log('Neuer Einzelchat erstellt:', chatData, this.selectedFriendId);
-        this.loadChats();
+        this.selectChat(newChat.id);
+
       },
       (error) => {
         console.error('Fehler beim Erstellen des Einzelchats:', error);
       }
     );
+
   }
 
   showGroupChatPopup = false; // Kontrolliert das Modal
@@ -287,67 +306,64 @@ export class ChatComponent implements OnInit {
 
   markMessageAsRead(messageId: string): void {
     if (this.currentChatId) {
-      // Über WebSocket eine "read"-Aktion senden
-      this.webSocketService.sendMessage({
-        action: 'markRead',
-        messageId: messageId,
-        userId: this.userId
-      });
+      const message = this.messages.find((msg) => msg.id === messageId);
 
-      // Nachricht lokal als gelesen markieren
-      const message = this.messages.find(msg => msg.id === messageId);
-      if (message && !message.readBy.includes(this.userId)) {
-        message.readBy.push(this.userId); // Benutzer zur Liste hinzufügen
-        message.read = true; // Status aktualisieren
+
+      // Prüfen, ob die Nachricht nicht vom Benutzer gesendet wurde
+      if (message && message.sender !== this.userId) {
+        console.log("Sender: " + message.sender);
+        console.log("User: " + this.userId);
+
+        message.read = true; // Status lokal aktualisieren
+        if (!message.readBy.includes(this.userId)) {
+          message.readBy.push(this.userId); // Benutzer-ID hinzufügen
+        }
+
+        // Nachricht im Backend als gelesen markieren
+        this.chatService.markMessageAsRead(this.currentChatId, messageId).subscribe(
+          () => {
+            console.log(`Nachricht ${messageId} erfolgreich als gelesen markiert.`);
+          },
+          (error) => {
+            console.error(`Fehler beim Markieren der Nachricht ${messageId} als gelesen:`, error);
+
+            // Rückgängig machen bei Fehler
+            message.read = false;
+            message.readBy = message.readBy.filter((id) => id !== this.userId);
+          }
+        );
       }
     }
   }
 
 
-  hasChatPartnerReadMessage(message: Message): boolean {
-    return message.readBy.length > 0; // Wenn mindestens ein Benutzer die Nachricht gelesen hat
-  }
 
+  hasChatPartnerReadMessage(message: Message): boolean {
+    // Prüfe, ob die Nachricht von mindestens einem anderen Benutzer gelesen wurde
+    return message.readBy.some((userId) => userId !== this.userId);
+  }
 
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
-      const messageId = uuidv4(); // Temporäre ID für die Nachricht
-      const tempMessage = {
-        id: messageId,
-        text: this.newMessage,
-        sender: this.userId,
-        chatId: this.currentChatId,
-        read: false,
-        readBy: []
-      };
-
-      // 1. Nachricht lokal hinzufügen
-      //this.messages.push(tempMessage);
-
-      // 2. Nachricht an alle Teilnehmer über WebSocket senden
-      this.webSocketService.sendMessage({
+      // Nachricht erstellen und über WebSocket senden
+      const messagePayload = {
         action: 'newMessage',
         chatId: this.currentChatId,
-        senderId: this.userId,
-        messageId: messageId,
-        text: this.newMessage
-      });
+        sender: this.userId,
+        text: this.newMessage,
+      };
 
-      // 3. Nachricht ans Backend senden und dort speichern
-      this.chatService.sendMessageToBackend(this.currentChatId, tempMessage).subscribe(
-          (savedMessage) => {
-            // 4. Backend-Antwort zurückgeben und temporäre Nachricht mit den gespeicherten Daten ersetzen
-            const index = this.messages.findIndex(msg => msg.id === messageId);
-            if (index !== -1) {
-              this.messages[index] = savedMessage; // Ersetze die temporäre Nachricht mit der gespeicherten Nachricht
-            }
-          },
-          (error) => {
-            console.error('Fehler beim Senden der Nachricht ans Backend:', error);
-            // Optional: Fehlerbehandlung - z.B. Nachricht entfernen oder Fehlerzustand anzeigen
-            this.messages = this.messages.filter(msg => msg.id !== messageId); // Optional: Nachricht bei Fehler löschen
-          }
+      this.webSocketService.sendMessage(messagePayload);
+
+      // Nachricht an das Backend senden
+      this.chatService.sendMessageToBackend(this.currentChatId, messagePayload).subscribe(
+        () => {
+          console.log('Nachricht erfolgreich gesendet.');
+        },
+        (error) => {
+          console.error('Fehler beim Senden der Nachricht:', error);
+        }
       );
 
       // Eingabefeld leeren
@@ -356,19 +372,26 @@ export class ChatComponent implements OnInit {
   }
 
 
+
   deleteMessage(messageId: string): void {
     if (this.currentChatId) {
+      // Nachricht über REST-API löschen und lokal aktualisieren
       this.chatService.deleteMessage(this.currentChatId, messageId).subscribe(
         () => {
-          // Nachricht erfolgreich gelöscht, lokal aktualisieren
-          this.messages = this.messages.filter((message) => message.id !== messageId);
+          console.log('Nachricht erfolgreich über REST gelöscht.');
         },
         (error) => {
-          console.error('Fehler beim Löschen der Nachricht:', error);
+          console.error('Fehler beim Löschen der Nachricht über REST:', error);
         }
       );
+
+      // Nachricht lokal entfernen
+      this.messages = this.messages.filter((message) => message.id !== messageId);
+
+      this.webSocketService.getMessage()
     }
   }
+
 
 
   editMessage(messageId: string): void {
@@ -401,9 +424,12 @@ export class ChatComponent implements OnInit {
     }
   }
 
-  getSenderName(senderId: number): string {
-    const sender = this.friends.find(friend => friend.id === senderId);
-    return sender ? sender.username : 'Unbekannt';
+  getSenderName(sender: number): string {
+    if (sender === this.userId) {
+      return 'Du';
+    }
+    const friend = this.friends.find((friend) => friend.id === sender);
+    return friend ? friend.username : 'Unbekannt';
   }
 
 }
