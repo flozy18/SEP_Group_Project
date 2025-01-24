@@ -53,8 +53,8 @@ export class ChatComponent implements OnInit {
     this.userId = <number>this.currentUserService.getUserId();
 
     if (this.userId) {
-      this.loadChats();
       this.loadFriendList();
+      this.loadChats();
 
       // Starte das Polling für neue Chats
       this.startPollingForChats();
@@ -70,21 +70,6 @@ export class ChatComponent implements OnInit {
         );
       }
 
-      this.webSocketService.getMessage().subscribe((msg) => {
-        if (msg.action === 'newMessage' && String(msg.chatId) === String(this.currentChatId)) {
-          const existingIndex = this.messages.findIndex(
-            (message) => message.id === msg.messageId || message.id === msg.tempMessageId
-          );
-
-          if (existingIndex !== -1) {
-            // Aktualisiere die optimistische Nachricht
-            this.messages[existingIndex] = { ...this.messages[existingIndex], ...msg };
-          } else {
-            // Nachricht hinzufügen, wenn sie nicht existiert
-            this.messages.push(msg);
-          }
-        }
-      });
     }
   }
 
@@ -159,19 +144,21 @@ export class ChatComponent implements OnInit {
             const chatExists = this.chats.some(chat => chat.id === this.currentChatId);
             if (chatExists) {
             } else {
-              this.selectChat(this.chats[0].id); // Fallback: Erster Chat wird geöffnet
+              this.selectChat(this.chats[0].id);
             }
           } else {
-            this.selectChat(this.chats[0].id); // Fallback: Erster Chat wird geöffnet
+            this.selectChat(this.chats[0].id);
           }
         } else {
-          console.log('Keine Chats vorhanden.'); // Fallback für leere Chat-Liste
+          console.log('Keine Chats vorhanden.');
         }
       },
       (error) => {
         console.error('Fehler beim Laden der Chats:', error);
       }
     );
+
+    this.loadFriendList();
   }
 
 
@@ -359,51 +346,31 @@ export class ChatComponent implements OnInit {
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
-      const tempId = uuidv4();
-
-      // Temporäre Nachricht erstellen
-      const tempMessage: Message = {
-        id: tempId,
-        text: this.newMessage,
-        sender: this.userId,
-        chatId: this.currentChatId,
-        read: false,
-        readBy: [],
-      };
-
-      // Nachricht optimistisch zur Liste hinzufügen
-      this.messages.push(tempMessage);
-
-      // Nachricht über WebSocket senden
+      // Nachricht erstellen und über WebSocket senden
       const messagePayload = {
         action: 'newMessage',
         chatId: this.currentChatId,
         sender: this.userId,
-        tempMessageId: tempId,
         text: this.newMessage,
       };
+
       this.webSocketService.sendMessage(messagePayload);
 
       // Nachricht an das Backend senden
       this.chatService.sendMessageToBackend(this.currentChatId, messagePayload).subscribe(
-        (savedMessage) => {
-          // Synchronisiere die optimistische Nachricht mit der endgültigen Nachricht
-          const index = this.messages.findIndex((msg) => msg.id === tempId);
-          if (index !== -1) {
-            this.messages[index] = savedMessage;
-          }
+        () => {
+          console.log('Nachricht erfolgreich gesendet.');
         },
         (error) => {
           console.error('Fehler beim Senden der Nachricht:', error);
-
-          // Entferne die temporäre Nachricht, falls ein Fehler auftritt
-          this.messages = this.messages.filter((msg) => msg.id !== tempId);
         }
       );
 
+      // Eingabefeld leeren
       this.newMessage = '';
     }
   }
+
 
 
   deleteMessage(messageId: string): void {
@@ -461,7 +428,6 @@ export class ChatComponent implements OnInit {
     if (sender === this.userId) {
       return 'Du';
     }
-
     const friend = this.friends.find((friend) => friend.id === sender);
     return friend ? friend.username : 'Unbekannt';
   }
