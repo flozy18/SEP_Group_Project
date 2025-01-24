@@ -56,10 +56,8 @@ export class ChatComponent implements OnInit {
       this.loadChats();
       this.loadFriendList();
 
-      if (this.currentChatId) {
-        this.startPolling(); // Starte das Polling, sobald der Chat geöffnet ist
-      }
-
+      // Starte das Polling für neue Chats
+      this.startPollingForChats();
 
       if (this.currentChatId) {
         this.chatService.getChatMessages(this.currentChatId).subscribe(
@@ -112,6 +110,23 @@ export class ChatComponent implements OnInit {
     }
   }
 
+  private pollingChatsInterval: any; // Variable für den Chat-Polling-Intervall
+
+  startPollingForChats(): void {
+    this.stopPollingForChats(); // Stelle sicher, dass kein doppeltes Polling läuft
+    this.pollingChatsInterval = setInterval(() => {
+      this.loadChats(); // Lade alle Chats und prüfe auf neue
+    }, 3000);
+  }
+
+  stopPollingForChats(): void {
+    if (this.pollingChatsInterval) {
+      clearInterval(this.pollingChatsInterval);
+      this.pollingChatsInterval = null;
+    }
+  }
+
+
 
   loadMessages(): void {
     if (this.currentChatId) {
@@ -139,7 +154,16 @@ export class ChatComponent implements OnInit {
         this.filteredChats = chats;
 
         if (this.chats.length > 0) {
-          this.selectChat(this.chats[0].id); // Erster Chat wird ausgewählt
+          // Prüfen, ob ein aktueller Chat geöffnet ist
+          if (this.currentChatId) {
+            const chatExists = this.chats.some(chat => chat.id === this.currentChatId);
+            if (chatExists) {
+            } else {
+              this.selectChat(this.chats[0].id); // Fallback: Erster Chat wird geöffnet
+            }
+          } else {
+            this.selectChat(this.chats[0].id); // Fallback: Erster Chat wird geöffnet
+          }
         } else {
           console.log('Keine Chats vorhanden.'); // Fallback für leere Chat-Liste
         }
@@ -149,6 +173,7 @@ export class ChatComponent implements OnInit {
       }
     );
   }
+
 
   selectChat(chatId: string): void {
     this.currentChatId = chatId;
@@ -217,13 +242,14 @@ export class ChatComponent implements OnInit {
         this.filteredChats = this.chats;
         this.showSingleChatPopup = false; // Modal schließen
 
-        console.log('Neuer Einzelchat erstellt:', chatData, this.selectedFriendId);
-        this.loadChats();
+        this.selectChat(newChat.id);
+
       },
       (error) => {
         console.error('Fehler beim Erstellen des Einzelchats:', error);
       }
     );
+
   }
 
   showGroupChatPopup = false; // Kontrolliert das Modal
@@ -295,8 +321,12 @@ export class ChatComponent implements OnInit {
     if (this.currentChatId) {
       const message = this.messages.find((msg) => msg.id === messageId);
 
+
       // Prüfen, ob die Nachricht nicht vom Benutzer gesendet wurde
       if (message && message.sender !== this.userId) {
+        console.log("Sender: " + message.sender);
+        console.log("User: " + this.userId);
+
         message.read = true; // Status lokal aktualisieren
         if (!message.readBy.includes(this.userId)) {
           message.readBy.push(this.userId); // Benutzer-ID hinzufügen
