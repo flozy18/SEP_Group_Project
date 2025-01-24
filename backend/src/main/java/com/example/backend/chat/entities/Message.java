@@ -31,6 +31,8 @@ public class Message {
 
     private boolean read;
 
+    private LocalDateTime timestamp;
+
     @ElementCollection(fetch = FetchType.EAGER)
     private List<Long> readBy = new ArrayList<>(); // Liste der IDs der Benutzer, die die Nachricht gelesen haben
 

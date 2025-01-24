@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.socket.TextMessage;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -100,6 +101,8 @@ public class ChatService {
         newMessage.setSender(messageRequest.getSender());
         newMessage.setRead(false);
         newMessage.setChat(chat);
+        newMessage.setTimestamp(LocalDateTime.now());
+
 
         // Nachricht in der Datenbank speichern
         Message savedMessage = messageRepository.save(newMessage);
@@ -127,26 +130,6 @@ public class ChatService {
 
     @Transactional
     public void deleteMessage(Long messageId) {
-        Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException());
-
-        System.out.println("Zu löschende Message ID: " + messageId);
-
-        // Benachrichtigung über WebSocket
-        try {
-            WebSocketMessage deleteNotification = new WebSocketMessage();
-            deleteNotification.setAction("deleteMessage");
-            deleteNotification.setMessageId(String.valueOf(messageId));
-            deleteNotification.setChatId(String.valueOf(message.getChat().getId()));
-
-            chatWebSocketHandler.sendMessageToChat(
-                    String.valueOf(message.getChat().getId()),
-                    new TextMessage(new ObjectMapper().writeValueAsString(deleteNotification))
-            );
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
         messageRepository.deleteById(messageId);
     }
 

@@ -11,7 +11,7 @@ interface Message {
   sender: number;
   chatId: string;
   read: boolean;
-  readBy: number[]; // IDs der Benutzer, die die Nachricht gelesen haben
+  readBy: number[];
 }
 
 
@@ -65,12 +65,6 @@ export class ChatComponent implements OnInit {
         this.chatService.getChatMessages(this.currentChatId).subscribe(
           (messages) => {
             this.messages = messages;
-
-            this.messages.forEach((message) => {
-              if (!message.read && message.sender !== this.userId) {
-                this.markMessageAsRead(message.id);
-              }
-            });
           },
           (error) => {
             console.error('Fehler beim Laden der Nachrichten:', error);
@@ -124,6 +118,8 @@ export class ChatComponent implements OnInit {
       this.chatService.getChatMessages(this.currentChatId).subscribe(
         (messages) => {
           this.messages = messages;
+
+          // Nur empfangene Nachrichten als gelesen markieren
           this.messages.forEach((message) => {
             if (!message.read && message.sender !== this.userId) {
               this.markMessageAsRead(message.id);
@@ -166,13 +162,6 @@ export class ChatComponent implements OnInit {
     this.chatService.getChatMessages(chatId).subscribe(
       (messages) => {
         this.messages = messages;
-
-        // Markiere Nachrichten als gelesen
-        this.messages.forEach((message) => {
-          if (!message.read && message.sender !== this.userId) {
-            this.markMessageAsRead(message.id);
-          }
-        });
       },
       (error) => {
         console.error('Fehler beim Laden der Nachrichten:', error);
@@ -304,12 +293,13 @@ export class ChatComponent implements OnInit {
 
   markMessageAsRead(messageId: string): void {
     if (this.currentChatId) {
-      // Nachricht lokal als gelesen markieren (nur empfangene Nachrichten)
-      const message = this.messages.find(msg => msg.id === messageId);
-      if (message && message.sender !== this.userId) { // Prüfen, ob die Nachricht nicht vom Benutzer stammt
+      const message = this.messages.find((msg) => msg.id === messageId);
+
+      // Prüfen, ob die Nachricht nicht vom Benutzer gesendet wurde
+      if (message && message.sender !== this.userId) {
         message.read = true; // Status lokal aktualisieren
         if (!message.readBy.includes(this.userId)) {
-          message.readBy.push(this.userId); // Benutzer-ID hinzufügen, falls noch nicht vorhanden
+          message.readBy.push(this.userId); // Benutzer-ID hinzufügen
         }
 
         // Nachricht im Backend als gelesen markieren
@@ -320,9 +310,9 @@ export class ChatComponent implements OnInit {
           (error) => {
             console.error(`Fehler beim Markieren der Nachricht ${messageId} als gelesen:`, error);
 
-            // Rückgängig machen, falls der API-Aufruf fehlschlägt
+            // Rückgängig machen bei Fehler
             message.read = false;
-            message.readBy = message.readBy.filter(id => id !== this.userId);
+            message.readBy = message.readBy.filter((id) => id !== this.userId);
           }
         );
       }
@@ -332,8 +322,10 @@ export class ChatComponent implements OnInit {
 
 
   hasChatPartnerReadMessage(message: Message): boolean {
-    return message.readBy.length > 0; // Wenn mindestens ein Benutzer die Nachricht gelesen hat
+    // Prüfe, ob die Nachricht von mindestens einem anderen Benutzer gelesen wurde
+    return message.readBy.some((userId) => userId !== this.userId);
   }
+
 
   sendMessage(): void {
     if (this.newMessage.trim() && this.currentChatId) {
@@ -384,17 +376,8 @@ export class ChatComponent implements OnInit {
   }
 
 
-
   deleteMessage(messageId: string): void {
     if (this.currentChatId) {
-      // Nachricht über WebSocket löschen
-      this.webSocketService.sendMessage({
-        action: 'deleteMessage',
-        chatId: this.currentChatId,
-        sender: this.userId,
-        messageId: messageId,
-      });
-
       // Nachricht über REST-API löschen und lokal aktualisieren
       this.chatService.deleteMessage(this.currentChatId, messageId).subscribe(
         () => {

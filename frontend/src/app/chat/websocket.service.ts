@@ -32,15 +32,6 @@ export class WebSocketService {
           this.messageSubject.next(receivedMessage);
           break;
 
-        case 'deleteMessage':
-          console.log('Nachricht gelöscht:', receivedMessage.messageId);
-          this.messageSubject.next({
-            type: 'delete',
-            messageId: receivedMessage.messageId,
-            chatId: receivedMessage.chatId,
-          });
-          break;
-
         default:
           console.error('Unbekannte Aktion empfangen:', receivedMessage.action);
           break;

@@ -114,8 +114,10 @@
           <p>{{ message.text }}</p>
 
           <!-- Häkchen nur für gesendete Nachrichten -->
-          <span *ngIf="message.sender === userId && hasChatPartnerReadMessage(message)" class="read"></span>
-          <span *ngIf="message.sender === userId && !hasChatPartnerReadMessage(message)" class="unread"></span>
+          <div *ngIf="message.sender === userId" class="message-status">
+            <span *ngIf="hasChatPartnerReadMessage(message)" class="read">✔✔</span>
+            <span *ngIf="!hasChatPartnerReadMessage(message)" class="unread">✔</span>
+          </div>
 
           <!-- Bearbeiten und Löschen -->
           <button *ngIf="message.sender === userId && !message.read" (click)="deleteMessage(message.id)" class="delete-btn">

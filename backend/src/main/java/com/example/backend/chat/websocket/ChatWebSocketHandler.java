@@ -68,28 +68,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             }
 
 
-            // Neue Logik für "markRead"
-            if ("markRead".equals(receivedMessage.getAction())) {
-                Long chatId = Long.valueOf(receivedMessage.getChatId());
-                Long messageId = Long.valueOf(receivedMessage.getMessageId());
-                Long userId = Long.valueOf(receivedMessage.getSender());
-
-                chatService.markMessageAsRead(chatId, messageId, userId);
-
-                sendMessageToChat(receivedMessage.getChatId(), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
-            }
-
-            if ("deleteMessage".equals(receivedMessage.getAction())) {
-                long messageId = receivedMessage.getMessageId().hashCode(); // Hashing verwenden
-                Long chatId = Long.valueOf(receivedMessage.getChatId());
-
-                // Nachricht löschen
-                chatService.deleteMessage(messageId);
-
-
-                sendMessageToChat(String.valueOf(chatId), new TextMessage(objectMapper.writeValueAsString(receivedMessage)));
-            }
-
         } catch (Exception e) {
             e.printStackTrace();
             session.sendMessage(new TextMessage("Fehler beim Verarbeiten der Nachricht: " + e.getMessage()));
