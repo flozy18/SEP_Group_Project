@@ -45,20 +45,6 @@ export class WebSocketService {
           console.error('Unbekannte Aktion empfangen:', receivedMessage.action);
           break;
 
-        // Nachricht basierend auf Aktion verarbeiten
-
-
-        //    case 'markRead':
-        //      console.log('Nachricht als gelesen markiert:', receivedMessage.messageId);
-        //     this.messageSubject.next({
-        //        type: 'read',
-        //       messageId: receivedMessage.messageId,
-        //       chatId: receivedMessage.chatId,
-        //       userId: receivedMessage.senderId,
-        //     });
-        //    break;
-
-
       }
     };
 

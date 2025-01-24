@@ -128,9 +128,9 @@ public class ChatService {
     @Transactional
     public void deleteMessage(Long messageId) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
+                .orElseThrow(() -> new RuntimeException());
 
-        messageRepository.deleteById(messageId);
+        System.out.println("Zu löschende Message ID: " + messageId);
 
         // Benachrichtigung über WebSocket
         try {
@@ -146,6 +146,8 @@ public class ChatService {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        messageRepository.deleteById(messageId);
     }
 
 
@@ -166,5 +168,13 @@ public class ChatService {
         return messageRepository.findById(messageId)
                 .orElseThrow(() -> new RuntimeException("Nachricht nicht gefunden"));
     }
+
+    @Transactional(readOnly = true)
+    public List<Message> getUnreadMessages(Long chatId, Long userId) {
+        return messageRepository.findByChatId(chatId).stream()
+                .filter(message -> !message.getReadBy().contains(userId))
+                .collect(Collectors.toList());
+    }
+
 
 }

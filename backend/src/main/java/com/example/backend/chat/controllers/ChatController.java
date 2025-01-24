@@ -85,4 +85,13 @@ public class ChatController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/{chatId}/unread-messages")
+    public ResponseEntity<List<Message>> getUnreadMessages(
+            @PathVariable Long chatId,
+            @RequestParam Long userId) {
+        List<Message> unreadMessages = chatService.getUnreadMessages(chatId, userId);
+        return ResponseEntity.ok(unreadMessages);
+    }
+
+
 }
