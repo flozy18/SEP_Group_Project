@@ -41,7 +41,7 @@ services:
 
   db:
     image: postgres:latest
-    container_name: sepmove_db
+    container_name: db-container
     environment:
       - POSTGRES_DB=sepmove_db
       - POSTGRES_PASSWORD=123456

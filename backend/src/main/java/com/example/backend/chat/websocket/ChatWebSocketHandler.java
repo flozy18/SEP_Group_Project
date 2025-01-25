@@ -1,6 +1,5 @@
 package com.example.backend.chat.websocket;
 
-import com.example.backend.chat.services.ChatService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -17,12 +16,10 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final CopyOnWriteArraySet<WebSocketSession> sessions = new CopyOnWriteArraySet<>();
     private final ObjectMapper objectMapper;
-    private final ChatService chatService;
 
     @Autowired
-    public ChatWebSocketHandler(ObjectMapper objectMapper, ChatService chatService) {
+    public ChatWebSocketHandler(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
-        this.chatService = chatService;
     }
 
     @Override
