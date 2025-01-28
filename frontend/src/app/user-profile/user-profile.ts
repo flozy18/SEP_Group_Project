@@ -117,6 +117,7 @@ export class UserComponent implements OnInit {
   searchQuery: string = '';
   filteredActivities: Activity[] = [];
   private apiUrl = 'http://localhost:8080/user/profile';
+  likes!: number;
 
   private isAscending = true;
   private sortColumn: number | null = null;
@@ -142,6 +143,12 @@ export class UserComponent implements OnInit {
     });
   }
 
+  getTotalLikes(userId: number) {
+    this.http.get<number>(`http://localhost:8080/socialFeed/user/${userId}/likes`).subscribe((data) => {
+      this.likes = data;
+    })
+  }
+
   private getUserIdFromSessionStorage(): void {
     const storedUserID = this.currentUserService.getUserId();
     if (storedUserID) {
@@ -153,6 +160,7 @@ export class UserComponent implements OnInit {
   }
 
   loadUserProfile(userId: number): void {
+    this.getTotalLikes(userId);
     this.getUser(userId)
       .pipe(
         tap((data: any) => {

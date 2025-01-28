@@ -52,6 +52,7 @@ export class UserDetailsComponent implements OnInit {
 
   userId!: number | undefined;
   currentUserId: number | undefined = undefined;
+  likes!: number;
 
   constructor(private http: HttpClient, private currentUserService: CurrentUserService, private router: Router, private activatedRoute:ActivatedRoute) {
   }
@@ -69,7 +70,7 @@ export class UserDetailsComponent implements OnInit {
   private getUserIdFromRoute(): void {
     this.activatedRoute.params.subscribe((params) => {
       this.userId = +params['userId'];
-      this.loadUserProfile()
+      this.loadUserProfile();
     });
   }
 
@@ -126,6 +127,7 @@ export class UserDetailsComponent implements OnInit {
         )
         .subscribe({
           next: () => {
+            this.getTotalLikes();
             console.log('Benutzerprofil erfolgreich geladen:', this.user);
           },
           error: (error) => {
@@ -178,6 +180,12 @@ export class UserDetailsComponent implements OnInit {
 
   getUser(id: number): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/${id}/currentUser/${this.currentUserId}`);
+  }
+
+  getTotalLikes() {
+    this.http.get<number>(`http://localhost:8080/socialFeed/user/${this.userId}/likes`).subscribe((data) => {
+      this.likes = data;
+    })
   }
 
   loadProfilePicture(): void {

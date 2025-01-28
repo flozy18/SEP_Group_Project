@@ -37,6 +37,7 @@
         <li>Erklommene Höhe: {{ user.activitySummary.totalElevation }} m</li>
         <li>Durchschnittsgeschwindigkeit: {{ user.activitySummary.averageSpeed }} km/h</li>
         <li>Höchste Durchschnittsgeschwindigkeit: {{ user.activitySummary.maxAverageSpeed }} km/h</li>
+        <li *ngIf="this.likes>=0">Gesamten Likes: {{this.likes}}</li>
       </ul>
     </div>
 
